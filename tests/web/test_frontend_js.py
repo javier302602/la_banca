@@ -60,22 +60,23 @@ const nodo = (id) => {
     addEventListener(tipo, fn) { (n.oyentes[tipo] = n.oyentes[tipo] || []).push(fn); },
     dispatchEvent(e) { (n.oyentes[e.type] || []).forEach((fn) => fn(e)); },
     click() { n.dispatchEvent({ type: "click" }); },
-    replaceChildren() {}, append() {} };
+    replaceChildren() {}, append() {}, querySelectorAll: () => [] };
   return n;
 };
 const nodos = {};
-["lista", "vacio", "centinela", "filtro-tipo", "quitar-filtro", "actualizar", "mensajes"].forEach((id) => { nodos[id] = nodo(id); });
+["lista", "vacio", "centinela", "filtro-tipo", "quitar-filtro", "actualizar", "mensajes", "panel-detalle", "panel-vacio", "titulo", "dato-visibles", "dato-cupo"].forEach((id) => { nodos[id] = nodo(id); });
 const llamadas = [], intervalos = [];
 const Banca = {
   TIPOS: { NECESITO: "Necesito", OFREZCO: "Ofrezco", ACTIVIDAD: "Actividad" },
   api: async (url, opciones = {}) => {
-    llamadas.push({ url, automatica: !!opciones.automatica });
+    if (url.startsWith("/api/feed")) llamadas.push({ url, automatica: !!opciones.automatica });  // el cupo del resumen no cuenta
     return { items: [], siguiente_cursor: null, tamano_bloque: 20, mensaje_vacio: null };
   },
   alerta() {}, limpiar() {}, el: () => ({}), restante: () => "", refrescarRestantes() {},
 };
 const ctx = { console, Banca, Event: class { constructor(type) { this.type = type; } }, URLSearchParams, Math,
   location: { search: "", pathname: "/feed" }, history: { replaceState() {} },  // filtro en la URL (S19)
+  window: { matchMedia: () => ({ matches: false }) },  // móvil: sin panel de detalle (ADR-020)
   setInterval: (fn, ms) => intervalos.push({ fn, ms }),
   IntersectionObserver: class { observe() {} },
   document: { visibilityState: "visible", body: { dataset: { pagina: "feed" } }, getElementById: (id) => nodos[id] } };

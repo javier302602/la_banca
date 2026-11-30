@@ -25,6 +25,8 @@
 {% set ruta = request.url.path %}
 <body class="d-flex flex-column min-vh-100" data-pagina="{% block pagina %}{% endblock %}"
       data-idioma="{{ idioma }}" data-zona-horaria="{{ zona_horaria }}">
+  {# ADR-020 (S20): primer elemento enfocable; lleva al contenido sin recorrer el menú #}
+  <a class="salto-contenido" href="#contenido">{{ t("nav.saltar_contenido") }}</a>
   <nav class="navbar navbar-expand-md barra">
     <div class="container">
       <a class="navbar-brand" href="{{ '/feed' if sesion else '/' }}"><i class="bi bi-cup-hot-fill" aria-hidden="true"></i>
@@ -35,9 +37,10 @@
           <i class="bi bi-moon-stars" aria-hidden="true"></i>
         </button>
         {% if sesion or ruta != "/" %}
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav-principal"
-                aria-controls="nav-principal" aria-expanded="false" aria-label="{{ t('nav.mostrar_menu') }}">
-          <i class="bi bi-list" aria-hidden="true"></i>
+        {# ADR-020: botón «Menú» de 44×44 por debajo de 768 px; Escape lo cierra y devuelve el foco (app.js) #}
+        <button class="navbar-toggler boton-menu" type="button" data-bs-toggle="collapse" data-bs-target="#nav-principal"
+                aria-controls="nav-principal" aria-expanded="false" id="boton-menu">
+          <i class="bi bi-list" aria-hidden="true"></i> {{ t("nav.menu") }}
         </button>
         {% endif %}
       </div>
@@ -80,7 +83,7 @@
     </div>
   </nav>
 
-  <main class="container py-4 flex-grow-1">
+  <main class="container py-4 flex-grow-1" id="contenido" tabindex="-1">
     {% if sesion and sesion.aviso %}
     {# Fase 5: advertencia de un administrador; se muestra hasta que la persona la marca como leída #}
     <div class="alert alert-warning d-flex flex-wrap gap-2 align-items-start" role="alert" id="aviso-moderacion">

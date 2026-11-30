@@ -1,0 +1,26 @@
+{# Detalle de una publicación (CU-09). Una sola plantilla para dos lugares (ADR-022, decisión 2):
+   - la página /publicaciones/{id} (por debajo de 1024 px y al abrir el enlace directo), con título h1;
+   - el panel lateral de Ahora desde 1024 px (ADR-020, Opción C), con título h2.
+   feed.js la rellena con mostrarDetalle(). Nunca se oculta con display:none ni depende de hover. #}
+{% set nivel = nivel_titulo | default(1) %}
+<div id="mensajes-detalle" role="status" aria-live="polite"></div>
+<article class="card d-none" id="detalle" aria-labelledby="titulo">
+  <div class="card-body">
+    <div class="d-flex flex-wrap gap-2 align-items-center mb-2">
+      <span class="badge etiqueta-tipo" id="tipo"></span>
+      <span class="badge etiqueta-propia d-none" id="propia">{{ t("js.feed.tu_publicacion") }}</span>
+    </div>
+    <h{{ nivel }} class="h4 card-title" id="titulo"></h{{ nivel }}>
+    <p class="card-text contenido-libre" id="descripcion"></p>
+    <section class="galeria mb-3" id="galeria" aria-label="{{ t('detalle.galeria') }}" hidden>
+      <figure class="galeria-principal mb-2"><img id="galeria-imagen" alt=""></figure>
+      <div class="galeria-miniaturas d-flex gap-2" id="galeria-miniaturas"></div>
+    </section>
+    <video class="video-publicacion mb-3" id="video" controls preload="metadata" playsinline hidden></video>
+    <p class="small text-body-secondary mb-3">{{ t("detalle.por") }} <span id="autor"></span> ·
+      <span class="chip-expira"><i class="bi bi-clock" aria-hidden="true"></i> {{ t("js.feed.expira_en") }}
+        <span id="restante"></span></span></p>
+    <div class="mb-3" id="reacciones"></div>
+    <div class="d-flex flex-wrap gap-2" id="acciones"></div>
+  </div>
+</article>

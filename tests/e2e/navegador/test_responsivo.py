@@ -1,10 +1,11 @@
-"""Diseño responsivo mobile-first en los anchos de diseño 360, 768 y 1024 px."""
+"""Diseño responsivo mobile-first. Unidad III (ADR-020): sin desplazamiento horizontal a 320, 360, 390, 768 y
+1280 px; desde 1024 px, Ahora muestra bandeja (1 columna) y detalle en paralelo."""
 import pytest
 
 from tests.e2e.navegador.conftest import iniciar_sesion, publicar, responder
 from tests.e2e.navegador.test_wcag22 import todas
 
-ANCHOS = (360, 768, 1024)
+ANCHOS = (320, 360, 390, 768, 1280)
 
 
 @pytest.fixture(scope="module")
@@ -31,8 +32,8 @@ def _pagina(navegador, servidor, ancho, correo=None):
     return contexto, contexto.new_page()
 
 
-@pytest.mark.parametrize("ancho,columnas", [(360, 1), (768, 2), (1024, 3)])
-def test_feed_en_1_2_y_3_columnas(navegador, servidor, escenario, ancho, columnas):
+@pytest.mark.parametrize("ancho,columnas", [(360, 1), (768, 2), (1024, 1), (1280, 1)])  # ADR-020: maestro–detalle
+def test_feed_en_1_o_2_columnas_y_bandeja_desde_1024(navegador, servidor, escenario, ancho, columnas):
     contexto, p = _pagina(navegador, servidor, ancho, "ana@unas.edu.pe")
     try:
         p.goto("/feed")

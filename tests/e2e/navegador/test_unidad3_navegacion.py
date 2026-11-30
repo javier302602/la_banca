@@ -113,7 +113,7 @@ def test_p03_detalle_propio_ajeno_y_vencido(navegador, servidor, usuarios, base_
         # Vencida (o cerrada): aviso y «← Volver al feed»
         db.publications.update_one({"_id": ObjectId(pid)}, {"$set": {"expiresAt": datetime.now(timezone.utc) - timedelta(minutes=1)}})
         p.goto(f"/publicaciones/{pid}")
-        p.locator("#mensajes:has-text('Esta publicación ya no está disponible')").wait_for()
+        p.locator("#mensajes-detalle:has-text('Esta publicación ya no está disponible')").wait_for()
         assert p.locator("a.enlace-retorno[href='/feed']").inner_text().strip() == "← Volver al feed"
     finally:
         _cerrar_todas(caro)

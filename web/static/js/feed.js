@@ -6,13 +6,92 @@
   const pagina = document.body.dataset.pagina;
   const mensajes = document.getElementById("mensajes");
 
+  /* ---- Detalle de una publicación (CU-09). Lo usan la página /publicaciones/{id} y el panel lateral de Ahora
+   * desde 1024 px, con la misma plantilla parcial (parciales/detalle_publicacion.html; ADR-022, decisión 2).
+   * Cada llamada repinta todo el detalle. ---------------------------------------------------------------------- */
+  const avisoDetalle = () => document.getElementById("mensajes-detalle");
+
+  function mostrarGaleria(p) {  // imagen grande y miniaturas; la miniatura activa lleva aria-current
+    const galeria = document.getElementById("galeria");
+    const miniaturas = document.getElementById("galeria-miniaturas");
+    miniaturas.replaceChildren();
+    galeria.hidden = !(p.imagenes && p.imagenes.length);
+    if (galeria.hidden) return;
+    const total = p.imagenes.length;
+    const grande = document.getElementById("galeria-imagen");
+    const ver = (i) => {
+      grande.src = p.imagenes[i];
+      grande.alt = t("galeria.alt", { n: i + 1, total, titulo: p.titulo });
+      miniaturas.querySelectorAll("button").forEach((b, j) => b.setAttribute("aria-current", String(i === j)));
+    };
+    if (total > 1) {
+      miniaturas.replaceChildren(...p.imagenes.map((url, i) => el("button", {
+        type: "button", "aria-label": t("galeria.miniatura", { n: i + 1, total }), onclick: () => ver(i) },
+        el("img", { src: url, alt: "", loading: "lazy" }))));
+    }
+    ver(0);
+  }
+
+  function botonCerrar(p, enlaceId) {  // ADR-019 #15: también se cierra desde el detalle, con confirmación por título
+    const cerrar = el("button", { type: "button", class: "btn btn-outline-danger", id: "cerrar-publicacion" },
+      icono("bi-x-circle"), ` ${t("publicaciones.cerrar")}`);
+    cerrar.addEventListener("click", async () => {
+      if (!await Banca.confirmarCierre(p.titulo)) { cerrar.focus(); return; }
+      try {
+        await api(`/api/publicaciones/${enlaceId}/cerrar`, { metodo: "POST" });
+        alerta(avisoDetalle(), t("publicaciones.cerrada_ir_mias", { titulo: p.titulo }), "success");
+        setTimeout(() => { location.href = "/publicaciones/mias"; }, 1200);  // wireflow: GUI-02 → GUI-07
+      } catch (error) { if (error.status !== 401) alerta(avisoDetalle(), error.message); }
+    });
+    return cerrar;
+  }
+
+  async function mostrarDetalle(id) {
+    const tarjeta = document.getElementById("detalle");
+    const enlaceId = encodeURIComponent(id);
+    limpiar(avisoDetalle());
+    try {
+      const p = await api(`/api/publicaciones/${enlaceId}`);
+      const tipo = document.getElementById("tipo");
+      tipo.replaceChildren(...etiquetaTipo(p.tipo));
+      tipo.className = `badge etiqueta-tipo tipo-${p.tipo}`;  // Gestalt: mismo color que en el feed (similitud)
+      document.getElementById("titulo").textContent = p.titulo;
+      document.getElementById("descripcion").textContent = p.descripcion;
+      mostrarGaleria(p);
+      const video = document.getElementById("video");
+      video.hidden = !p.video;
+      if (p.video) {
+        video.src = p.video;
+        video.setAttribute("aria-label", t("galeria.video_de", { titulo: p.titulo }));
+      } else video.removeAttribute("src");
+      document.getElementById("reacciones").replaceChildren(barraReacciones(p.id, p.reacciones));
+      document.getElementById("autor").replaceChildren(autor(p.nickname_autor, p.apariencia_autor));  // enlace al perfil
+      const r = document.getElementById("restante");
+      r.dataset.expira = p.fecha_expiracion;
+      r.textContent = restante(p.fecha_expiracion);
+      document.getElementById("propia").classList.toggle("d-none", !p.es_propia);
+      const acciones = document.getElementById("acciones");
+      acciones.replaceChildren();
+      if (p.puede_responder) acciones.append(el("a", { class: "btn btn-primary", href: `/publicaciones/${enlaceId}/responder` }, icono("bi-reply"), ` ${t("feed.responder")}`));
+      if (p.chat_existente_id) acciones.append(el("a", { class: "btn btn-primary", href: `/chats/${encodeURIComponent(p.chat_existente_id)}` }, icono("bi-chat-text"), ` ${t("feed.abrir_chat")}`));
+      if (p.puede_reportar) acciones.append(el("a", { class: "btn btn-outline-danger", href: `/publicaciones/${enlaceId}/reportar` }, icono("bi-flag"), ` ${t("feed.reportar")}`));
+      if (p.es_propia) acciones.append(botonCerrar(p, enlaceId));
+      tarjeta.classList.remove("d-none");
+    } catch (error) {
+      tarjeta.classList.add("d-none");
+      if (error.status !== 401) alerta(avisoDetalle(), error.message, error.status === 410 ? "secondary" : "danger");  // RF-FED-10
+    }
+  }
+
   if (pagina === "feed") {
     const lista = document.getElementById("lista");
     const vacio = document.getElementById("vacio");
     const centinela = document.getElementById("centinela");
     const filtro = document.getElementById("filtro-tipo");
     const quitarFiltro = document.getElementById("quitar-filtro");
-    let siguiente = null, bloquesCargados = 0, cargando = false;
+    const panel = document.getElementById("panel-detalle");
+    const conPanel = () => window.matchMedia("(min-width: 1024px)").matches;  // ADR-020: maestro–detalle desde 1024 px
+    let siguiente = null, bloquesCargados = 0, cargando = false, seleccionada = null;
 
     /* Tarjeta: medio (imagen o video) → tipo y caducidad → título y extracto → autor → reacciones.
      * El enlace al detalle va en el medio y en el título; las reacciones quedan fuera del enlace. */
@@ -32,7 +111,7 @@
 
     const tarjeta = (p) => {
       const href = `/publicaciones/${encodeURIComponent(p.id)}`;
-      return el("article", { class: `card h-100 tarjeta-publicacion tipo-${p.tipo}` },
+      const nodo = el("article", { class: `card h-100 tarjeta-publicacion tipo-${p.tipo}`, "data-id": p.id },
         medio(p, href),
         el("div", { class: "card-body" },
           el("div", { class: "d-flex flex-wrap align-items-center gap-2" },
@@ -48,6 +127,8 @@
               ` ${p.num_imagenes === 1 ? t("galeria.una_imagen") : t("galeria.num_imagenes", { n: p.num_imagenes })}`) : null,
             p.video ? el("span", {}, icono("bi-camera-video"), ` ${t("galeria.con_video")}`) : null)),
         el("div", { class: "card-footer" }, barraReacciones(p.id, p.reacciones)));
+      if (p.id === seleccionada) nodo.setAttribute("aria-current", "true");
+      return nodo;
     };
 
     const url = (cursor) => {
@@ -56,6 +137,35 @@
       if (cursor) q.set("cursor", cursor);
       return `/api/feed?${q}`;
     };
+
+    /* Resumen (S20): avisos visibles en la bandeja («20+» si hay más por cargar) y cupo propio. */
+    function pintarResumen() {
+      const visibles = lista.querySelectorAll(".tarjeta-publicacion").length;
+      document.getElementById("dato-visibles").textContent = siguiente ? `${visibles}+` : String(visibles);
+    }
+    api("/api/publicaciones/cupo").then((c) => {
+      document.getElementById("dato-cupo").textContent = t("feed.cupo_valor", { activas: c.activas, maximo: c.maximo });
+    }).catch(() => {});
+
+    /* Desde 1024 px, elegir una tarjeta muestra su detalle en el panel (sin salir de Ahora) y la marca como
+     * seleccionada con aria-current (no solo con color). Por debajo, el enlace abre /publicaciones/{id}
+     * (Opción B del ADR-020; ADR-022). */
+    function seleccionar(id) {
+      seleccionada = id;
+      lista.querySelectorAll(".tarjeta-publicacion").forEach((n) => {
+        if (n.dataset.id === id) n.setAttribute("aria-current", "true"); else n.removeAttribute("aria-current");
+      });
+      document.getElementById("panel-vacio").hidden = true;
+      return mostrarDetalle(id);
+    }
+    lista.addEventListener("click", (evento) => {
+      const enlace = evento.target.closest("a[href^='/publicaciones/']");
+      const nodo = enlace && enlace.closest(".tarjeta-publicacion");
+      if (!nodo || !conPanel()) return;
+      evento.preventDefault();
+      seleccionar(nodo.dataset.id).then(() => document.getElementById("titulo").focus({ preventScroll: true }));
+    });
+    document.getElementById("titulo").tabIndex = -1;  // destino del foco al elegir una tarjeta
 
     async function cargarDesdeCero({ automatica = false } = {}) {  // RF-FED-08 / RF-FED-11
       if (cargando) return;
@@ -72,6 +182,8 @@
         siguiente = cursor;
         bloquesCargados = Math.ceil(items.length / ultima.tamano_bloque) || 1;
         lista.replaceChildren(...items.map(tarjeta));
+        pintarResumen();
+        if (conPanel() && items.length && !items.some((p) => p.id === seleccionada)) seleccionar(items[0].id);
         document.getElementById("vacio-texto").textContent = ultima.mensaje_vacio || "";
         vacio.classList.toggle("d-none", !ultima.mensaje_vacio);
         centinela.textContent = siguiente ? t("feed.cargando_mas") : "";
@@ -88,6 +200,7 @@
         lista.append(...r.items.map(tarjeta));
         siguiente = r.siguiente_cursor;
         bloquesCargados += 1;
+        pintarResumen();
         centinela.textContent = siguiente ? t("feed.cargando_mas") : "";
       } catch (error) { if (error.status !== 401) alerta(mensajes, error.message); }
       finally { cargando = false; }
@@ -117,74 +230,11 @@
 
     cargarDesdeCero();
     setInterval(() => { if (document.visibilityState === "visible") cargarDesdeCero({ automatica: true }); }, 60000);
-    setInterval(() => refrescarRestantes(lista), 30000);
+    setInterval(() => { refrescarRestantes(lista); refrescarRestantes(panel); }, 30000);
   }
 
   if (pagina === "detalle") {
-    const id = document.getElementById("publicacion").dataset.id;
-    const tarjeta = document.getElementById("detalle");
-    const acciones = document.getElementById("acciones");
-    const enlaceId = encodeURIComponent(id);
-
-    /* Galería (SRS v2.0): imagen grande y miniaturas; la miniatura activa lleva aria-current. */
-    function mostrarGaleria(p) {
-      if (!p.imagenes || !p.imagenes.length) return;
-      const total = p.imagenes.length;
-      const grande = document.getElementById("galeria-imagen");
-      const miniaturas = document.getElementById("galeria-miniaturas");
-      const ver = (i) => {
-        grande.src = p.imagenes[i];
-        grande.alt = t("galeria.alt", { n: i + 1, total, titulo: p.titulo });
-        miniaturas.querySelectorAll("button").forEach((b, j) => b.setAttribute("aria-current", String(i === j)));
-      };
-      if (total > 1) {
-        miniaturas.replaceChildren(...p.imagenes.map((url, i) => el("button", {
-          type: "button", "aria-label": t("galeria.miniatura", { n: i + 1, total }), onclick: () => ver(i) },
-          el("img", { src: url, alt: "", loading: "lazy" }))));
-      }
-      ver(0);
-      document.getElementById("galeria").hidden = false;
-    }
-
-    api(`/api/publicaciones/${enlaceId}`).then((p) => {
-      const tipo = document.getElementById("tipo");
-      tipo.replaceChildren(...etiquetaTipo(p.tipo));
-      tipo.classList.add(`tipo-${p.tipo}`);  // Gestalt: mismo color que en el feed (similitud)
-      document.getElementById("titulo").textContent = p.titulo;
-      document.getElementById("descripcion").textContent = p.descripcion;
-      mostrarGaleria(p);
-      if (p.video) {
-        const video = document.getElementById("video");
-        video.src = p.video;
-        video.setAttribute("aria-label", t("galeria.video_de", { titulo: p.titulo }));
-        video.hidden = false;
-      }
-      document.getElementById("reacciones").replaceChildren(barraReacciones(p.id, p.reacciones));
-      document.getElementById("autor").replaceChildren(autor(p.nickname_autor, p.apariencia_autor));  // enlace al perfil
-      const r = document.getElementById("restante");
-      r.dataset.expira = p.fecha_expiracion;
-      r.textContent = restante(p.fecha_expiracion);
-      document.getElementById("propia").classList.toggle("d-none", !p.es_propia);
-      if (p.puede_responder) acciones.append(el("a", { class: "btn btn-primary", href: `/publicaciones/${enlaceId}/responder` }, icono("bi-reply"), ` ${t("feed.responder")}`));
-      if (p.chat_existente_id) acciones.append(el("a", { class: "btn btn-primary", href: `/chats/${encodeURIComponent(p.chat_existente_id)}` }, icono("bi-chat-text"), ` ${t("feed.abrir_chat")}`));
-      if (p.puede_reportar) acciones.append(el("a", { class: "btn btn-outline-danger", href: `/publicaciones/${enlaceId}/reportar` }, icono("bi-flag"), ` ${t("feed.reportar")}`));
-      if (p.es_propia) {  // ADR-019 #15: también se cierra desde el detalle, con la misma confirmación por título
-        const cerrar = el("button", { type: "button", class: "btn btn-outline-danger", id: "cerrar-publicacion" },
-          icono("bi-x-circle"), ` ${t("publicaciones.cerrar")}`);
-        cerrar.addEventListener("click", async () => {
-          if (!await Banca.confirmarCierre(p.titulo)) { cerrar.focus(); return; }
-          try {
-            await api(`/api/publicaciones/${enlaceId}/cerrar`, { metodo: "POST" });
-            alerta(mensajes, t("publicaciones.cerrada_ir_mias", { titulo: p.titulo }), "success");
-            setTimeout(() => { location.href = "/publicaciones/mias"; }, 1200);  // wireflow: GUI-02 → GUI-07
-          } catch (error) { if (error.status !== 401) alerta(mensajes, error.message); }
-        });
-        acciones.append(cerrar);
-      }
-      tarjeta.classList.remove("d-none");
-    }).catch((error) => {
-      if (error.status !== 401) alerta(mensajes, error.message, error.status === 410 ? "secondary" : "danger");  // RF-FED-10
-    });
-    setInterval(() => refrescarRestantes(tarjeta), 30000);
+    mostrarDetalle(document.getElementById("publicacion").dataset.id);
+    setInterval(() => refrescarRestantes(document.getElementById("detalle")), 30000);
   }
 })();

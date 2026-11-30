@@ -93,9 +93,13 @@
 
   /* Tamaños */
   --lb-punto-movil: 360px;
+  --lb-punto-resumen: 520px;               /* ADR-020: el resumen pasa de 1 a 3 columnas */
   --lb-punto-tableta: 768px;
   --lb-punto-escritorio: 1024px;
   --lb-punto-objetivo-minimo: 24px;        /* WCAG 2.5.8 */
+  --lb-punto-control: 2.75rem;             /* ADR-020: botones y campos de al menos 44 px de alto */
+  --lb-punto-enlace-pie: 2.25rem;          /* ADR-020: enlaces del pie de al menos 36 px */
+  --lb-punto-panel-detalle: 22.5rem;       /* ADR-020: ancho mínimo del panel de detalle desde 1024 px */
 
   /* Animaciones (cortas; con «reducir movimiento» se quitan los desplazamientos) */
   --lb-duracion-rapida: 150ms;

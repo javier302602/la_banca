@@ -1,30 +1,56 @@
 {% extends "base.html" %}
-{# CU-08 — Feed «Ahora» #}
+{# CU-08 — Feed «Ahora». Responsividad según ADR-020 (Unidad III, S20), mobile-first:
+   - < 520 px: resumen en 1 columna; desde 520 px, 3 columnas.
+   - < 768 px: «+ Publicar un aviso» arriba al 100 % de ancho; desde 768 px, a la derecha del título.
+   - < 1024 px: la tarjeta abre /publicaciones/{id} (Opción B, ADR-022); desde 1024 px, bandeja y detalle en
+     paralelo con el panel fijo (Opción C). El detalle es la misma plantilla parcial en los dos casos. #}
 
 {% block title %}{{ t("feed.titulo") }}{% endblock %}
 {% block pagina %}feed{% endblock %}
 
 {% block content %}
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-  <h1 class="h4 mb-0"><i class="bi bi-lightning-charge-fill icono-titulo" aria-hidden="true"></i>{{ t("feed.titulo") }}</h1>
-  <div class="d-flex gap-2 align-items-center">
-    <label class="form-label mb-0 small text-nowrap" for="filtro-tipo">{{ t("feed.tipo") }}</label>
-    <select class="form-select form-select-sm" id="filtro-tipo">
-      <option value="" selected>{{ t("tipos.TODOS") }}</option>
-      {% for valor in tipos %}<option value="{{ valor }}">{{ t("tipos." ~ valor) }}</option>{% endfor %}
-    </select>
-    <button class="btn btn-outline-secondary btn-sm d-none text-nowrap" type="button" id="quitar-filtro">{{ t("feed.ver_todos") }}</button>
-    <button class="btn btn-outline-primary btn-sm text-nowrap" type="button" id="actualizar"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i> {{ t("feed.actualizar") }}</button>
+<section class="cabecera-ahora" aria-labelledby="titulo-ahora">
+  <div>
+    <h1 class="mb-1" id="titulo-ahora"><i class="bi bi-lightning-charge-fill icono-titulo" aria-hidden="true"></i>{{ t("feed.titulo") }}</h1>
+    <p class="subtitulo-ahora">{{ t("feed.subtitulo") }}</p>
   </div>
+  <a class="btn btn-primary boton-publicar-aviso" href="/publicaciones/nueva" id="publicar-aviso">{{ t("feed.publicar_aviso") }}</a>
+</section>
+
+<section class="resumen-ahora" aria-label="{{ t('feed.resumen') }}">
+  <div class="dato-resumen"><span>{{ t("feed.avisos_visibles") }}</span><strong id="dato-visibles">–</strong></div>
+  <div class="dato-resumen"><span>{{ t("feed.tu_cupo") }}</span><strong id="dato-cupo">–</strong></div>
+  <div class="dato-resumen"><span>{{ t("feed.plazos") }}</span><strong>{{ t("feed.plazos_valor") }}</strong></div>
+</section>
+
+<div class="filtros-ahora">
+  <label class="form-label mb-0 text-nowrap" for="filtro-tipo">{{ t("feed.tipo") }}</label>
+  <select class="form-select" id="filtro-tipo">
+    <option value="" selected>{{ t("tipos.TODOS") }}</option>
+    {% for valor in tipos %}<option value="{{ valor }}">{{ t("tipos." ~ valor) }}</option>{% endfor %}
+  </select>
+  <button class="btn btn-outline-secondary d-none text-nowrap" type="button" id="quitar-filtro">{{ t("feed.ver_todos") }}</button>
+  <button class="btn btn-outline-secondary text-nowrap" type="button" id="actualizar"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i> {{ t("feed.actualizar") }}</button>
 </div>
 <div id="mensajes" aria-live="polite"></div>
-<div class="rejilla-feed" id="lista"></div>
-<div class="estado-vacio d-none" id="vacio">
-  <img src="/static/img/vacio-feed.svg" alt="">
-  <p class="mb-3" id="vacio-texto" role="status"></p>
-  <a class="btn btn-primary btn-sm" href="/publicaciones/nueva"><i class="bi bi-plus-circle" aria-hidden="true"></i> {{ t("vacio.publicar") }}</a>
+
+<div class="ahora-con-detalle">
+  <div class="bandeja-ahora">
+    <div class="rejilla-feed" id="lista"></div>
+    <div class="estado-vacio d-none" id="vacio">
+      <img src="/static/img/vacio-feed.svg" alt="">
+      <p class="mb-3" id="vacio-texto" role="status"></p>
+      <a class="btn btn-primary btn-sm" href="/publicaciones/nueva"><i class="bi bi-plus-circle" aria-hidden="true"></i> {{ t("vacio.publicar") }}</a>
+    </div>
+    <div id="centinela" class="py-3 text-center small text-body-secondary" aria-hidden="true"></div>
+  </div>
+  {# Panel de detalle (desde 1024 px). Vacío por debajo: ahí la tarjeta abre la página del detalle. #}
+  <aside class="panel-detalle" id="panel-detalle" aria-label="{{ t('feed.panel_detalle') }}">
+    <p class="panel-vacio" id="panel-vacio">{{ t("feed.elige_publicacion") }}</p>
+    {% with nivel_titulo = 2 %}{% include "parciales/detalle_publicacion.html" %}{% endwith %}
+  </aside>
 </div>
-<div id="centinela" class="py-3 text-center small text-body-secondary" aria-hidden="true"></div>
+{% include "parciales/dialogo_cerrar_publicacion.html" %}
 {% endblock %}
 
 {% block scripts %}<script src="/static/js/feed.js"></script>{% endblock %}

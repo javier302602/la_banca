@@ -1,5 +1,5 @@
 """Tokens de diseño: tokens.css es la fuente; tokens.json (Tokens Studio para Figma) está sincronizado y app.css
-solo usa tokens. Media queries mobile-first en 768 y 1024 px."""
+solo usa tokens. Media queries mobile-first en 520, 768 y 1024 px (ADR-020)."""
 import importlib.util
 import json
 import re
@@ -70,7 +70,7 @@ def test_mobile_first_con_los_puntos_de_quiebre_del_diseno():
     css = _sin_comentarios(APP_CSS)
     consultas = re.findall(r"@media\s*\(([^)]*)\)", css)
     anchos = [c for c in consultas if "width" in c]
-    assert anchos and all(c.replace(" ", "") in ("min-width:768px", "min-width:1024px") for c in anchos), anchos
+    assert anchos and all(c.replace(" ", "") in ("min-width:520px", "min-width:768px", "min-width:1024px") for c in anchos), anchos
     assert "max-width:" not in "".join(c.replace(" ", "") for c in anchos)  # nada «desktop-first»
 
 

@@ -45,7 +45,9 @@ def test_feed_similitud_proximidad_y_figura_fondo(navegador, servidor, usuarios)
         etiquetas = primera.locator(".etiqueta-tipo").bounding_box()
         titulo = primera.locator("h2").bounding_box()
         interna = titulo["y"] - (etiquetas["y"] + etiquetas["height"])
-        externa = segunda.bounding_box()["x"] - (primera.bounding_box()["x"] + primera.bounding_box()["width"])
+        a, b = primera.bounding_box(), segunda.bounding_box()
+        # en la misma fila (768 px) se mide el hueco horizontal; en la bandeja de una columna (≥ 1024 px), el vertical
+        externa = b["x"] - (a["x"] + a["width"]) if abs(a["y"] - b["y"]) < 1 else b["y"] - (a["y"] + a["height"])
         assert 0 <= interna < externa, (interna, externa)
 
         # Figura-fondo: las tarjetas (blancas) se separan del fondo de la página

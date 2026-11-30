@@ -93,7 +93,7 @@ def test_plantillas_sin_textos_literales(plantilla):
     assert not atributos, atributos
 
 
-TECNICOS = {"Accept", "POST", "GET", "PATCH", "Content-Type"}
+TECNICOS = {"Accept", "POST", "GET", "PATCH", "Content-Type", "Escape"}  # Escape: nombre de tecla
 
 
 def _literales(js: str) -> list[str]:

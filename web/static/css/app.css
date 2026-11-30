@@ -451,3 +451,67 @@ main h1, main h1.h4 { font-size: var(--lb-fuente-tamano-titulo); font-weight: va
 /* --- Navegación (Unidad III, S19): retornos explícitos de al menos 24×24 px (WCAG 2.5.8, ADR-019 decisión 4) - */
 .enlace-retorno { display: inline-flex; align-items: center; min-height: 1.5rem; min-width: 1.5rem;
                   padding-block: var(--lb-espacio-1); font-weight: var(--lb-fuente-peso-semibold); }
+
+/* --- Responsividad (Unidad III, S20; ADR-020): mobile-first con cortes en 520, 768 y 1024 px --------------------- */
+/* Salto al contenido: primer elemento enfocable, visible solo con el foco */
+.salto-contenido { position: absolute; left: var(--lb-espacio-2); top: calc(-1 * var(--lb-espacio-16)); z-index: 1080;
+                   display: inline-flex; align-items: center; min-height: var(--lb-punto-control);
+                   padding: 0 var(--lb-espacio-4); border-radius: var(--lb-radio-md); font-weight: var(--lb-fuente-peso-semibold);
+                   background: var(--lb-color-superficie); color: var(--lb-color-primario); }
+.salto-contenido:focus { top: var(--lb-espacio-2); }
+main:focus { outline: none; }
+
+/* Foco visible y homogéneo en todo control (no depende del color del componente) */
+:focus-visible { outline: 3px solid var(--lb-color-foco); outline-offset: 2px; }
+.btn:focus-visible, .form-control:focus-visible, .form-select:focus-visible, .nav-link:focus-visible {
+  outline: 3px solid var(--lb-color-foco); outline-offset: 2px; box-shadow: none; }
+
+/* Objetivos táctiles: botones y campos de al menos 44 px de alto; enlaces del pie de al menos 36 px */
+.btn, .btn-sm, .form-control, .form-select { min-height: var(--lb-punto-control); }
+.btn, .btn-sm { display: inline-flex; align-items: center; justify-content: center; gap: var(--lb-espacio-1); }
+textarea.form-control { min-height: calc(3 * var(--lb-punto-control)); }
+.pie-enlaces a { display: inline-flex; align-items: center; min-height: var(--lb-punto-enlace-pie); }
+.barra .boton-menu { display: inline-flex; align-items: center; gap: var(--lb-espacio-1); min-height: var(--lb-punto-control);
+                     min-width: var(--lb-punto-control); padding: 0 var(--lb-espacio-3); font-size: var(--lb-fuente-tamano-base);
+                     font-weight: var(--lb-fuente-peso-semibold); }
+.boton-tema { min-width: var(--lb-punto-control); }
+
+/* Ahora: cabecera, resumen y filtros (móvil: todo apilado y el botón de publicar arriba al 100 %) */
+.cabecera-ahora { display: flex; flex-direction: column-reverse; gap: var(--lb-espacio-3); margin-bottom: var(--lb-espacio-4); }
+.cabecera-ahora h1, .subtitulo-ahora { margin: 0; }
+.subtitulo-ahora { color: var(--lb-color-texto-secundario); }
+.boton-publicar-aviso { width: 100%; }
+.resumen-ahora { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--lb-espacio-2); margin-bottom: var(--lb-espacio-4); }
+.dato-resumen { display: flex; justify-content: space-between; align-items: baseline; gap: var(--lb-espacio-3);
+                padding: var(--lb-espacio-3) var(--lb-espacio-4); border: 1px solid var(--lb-color-borde);
+                border-radius: var(--lb-radio-lg); background: var(--lb-color-superficie); }
+.dato-resumen span { color: var(--lb-color-texto-secundario); }
+.filtros-ahora { display: flex; flex-wrap: wrap; align-items: center; gap: var(--lb-espacio-2); margin-bottom: var(--lb-espacio-4); }
+.filtros-ahora .form-select { flex: 1 1 10rem; width: auto; }
+.ahora-con-detalle { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--lb-espacio-5); }
+/* Por debajo de 1024 px la tarjeta abre la página del detalle (Opción B): el panel no tiene contenido que mostrar.
+ * Se oculta el panel vacío, nunca un detalle cargado. */
+.panel-detalle:not(:has(#detalle:not(.d-none))):not(:has(#mensajes-detalle .alert)) { display: none; }
+.panel-vacio { margin: 0; padding: var(--lb-espacio-6) var(--lb-espacio-4); text-align: center;
+               color: var(--lb-color-texto-secundario); border: 1px dashed var(--lb-color-borde); border-radius: var(--lb-radio-lg); }
+.tarjeta-publicacion[aria-current="true"] { outline: 3px solid var(--lb-color-primario); outline-offset: 2px; }
+.tarjeta-publicacion[aria-current="true"] .enlace-titulo { text-decoration: underline; }
+
+@media (min-width: 520px) {
+  .resumen-ahora { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .dato-resumen { flex-direction: column; justify-content: flex-start; gap: var(--lb-espacio-1); }
+}
+
+@media (min-width: 768px) {
+  .cabecera-ahora { flex-direction: row; justify-content: space-between; align-items: flex-start; }
+  .boton-publicar-aviso { width: auto; flex: none; }
+}
+
+@media (min-width: 1024px) {
+  .ahora-con-detalle { grid-template-columns: minmax(0, 1.35fr) minmax(var(--lb-punto-panel-detalle), 1fr); align-items: start; }
+  .ahora-con-detalle .rejilla-feed { grid-template-columns: minmax(0, 1fr); }
+  .panel-detalle, .panel-detalle:not(:has(#detalle:not(.d-none))):not(:has(#mensajes-detalle .alert)) {
+    display: block; position: sticky; top: var(--lb-espacio-4); max-height: calc(100vh - 2 * var(--lb-espacio-4)); overflow-y: auto; }
+  .panel-detalle .card { border-left: var(--lb-espacio-1) solid var(--lb-color-primario); }
+}
+@media (min-width: 768px) { .barra .boton-menu { display: none; } }  /* desde 768 px el menú está siempre abierto */

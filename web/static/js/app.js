@@ -486,6 +486,16 @@ const Banca = (() => {
     setInterval(() => { if (document.visibilityState === "visible") actualizarNoLeidos(); }, 30000);
   });
 
+  /* ADR-020 (S20): con el menú desplegado por debajo de 768 px, Escape lo cierra y devuelve el foco al botón «Menú» */
+  document.addEventListener("keydown", (evento) => {
+    if (evento.key !== "Escape") return;
+    const menu = document.getElementById("nav-principal");
+    const boton = document.getElementById("boton-menu");
+    if (!menu || !boton || !menu.classList.contains("show") || !window.bootstrap) return;
+    window.bootstrap.Collapse.getOrCreateInstance(menu, { toggle: false }).hide();
+    boton.focus();
+  });
+
   document.addEventListener("click", async (evento) => {
     const boton = evento.target.closest("[data-cerrar-sesion]");
     if (!boton) return;

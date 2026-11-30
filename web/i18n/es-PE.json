@@ -10,7 +10,6 @@
     "titulo_pagina": "{titulo} · La Banca"
   },
   "nav": {
-    "mostrar_menu": "Mostrar menú",
     "ahora": "Ahora",
     "publicar": "Publicar",
     "mis_publicaciones": "Mis publicaciones",
@@ -20,7 +19,9 @@
     "registrarse": "Registrarse",
     "videollamada": "Videollamada",
     "admin": "Admin",
-    "mi_perfil": "Mi perfil"
+    "mi_perfil": "Mi perfil",
+    "menu": "Menú",
+    "saltar_contenido": "Ir al contenido principal"
   },
   "pie": {
     "terminos": "Términos de uso y política de privacidad",
@@ -157,7 +158,16 @@
     "titulo": "Ahora",
     "tipo": "Tipo",
     "ver_todos": "Ver todos",
-    "actualizar": "Actualizar"
+    "actualizar": "Actualizar",
+    "subtitulo": "Publicaciones activas de estudiantes · vigencia fija de 24 horas desde su creación.",
+    "publicar_aviso": "+ Publicar un aviso",
+    "resumen": "Resumen de actividad",
+    "avisos_visibles": "Avisos visibles",
+    "tu_cupo": "Tu cupo activo",
+    "plazos": "Plazos vigentes",
+    "plazos_valor": "24 h aviso · 24 h chat",
+    "panel_detalle": "Detalle de la publicación elegida",
+    "elige_publicacion": "Elige una publicación de la bandeja para ver su detalle aquí."
   },
   "detalle": {
     "titulo_pagina": "Publicación",
@@ -270,7 +280,8 @@
       "responder": "Responder",
       "abrir_chat": "Abrir chat",
       "reportar": "Reportar",
-      "expira_en": "Expira en"
+      "expira_en": "Expira en",
+      "cupo_valor": "{activas} de {maximo}"
     },
     "chat": {
       "texto_o_imagen": "Un mensaje lleva texto o una imagen, no ambos",
