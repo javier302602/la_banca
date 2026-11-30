@@ -7,6 +7,27 @@ El formato sigue [Keep a Changelog 1.1.0](https://keepachangelog.com/es-ES/1.1.0
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-11-29
+
+Fases 1 a 5 de mejoras.
+
+### Added
+- **Cuentas:** activación con código de 6 dígitos enviado al correo @unas.edu.pe (vence en 10 min, 5 intentos).
+- **Publicaciones:** video opcional, reacciones, tarjetas con «Expira en» y extracto.
+- **Multimedia:** foto con la cámara, audios y música en el chat (MP3, WAV, OGG, M4A, AAC, FLAC), notas de voz y
+  ubicación GPS en tiempo real por WebSocket.
+- **Videollamada aleatoria** entre estudiantes (WebRTC; cola y señales en MongoDB), con nombre y carrera visibles y
+  reporte; carreras en `config/carreras.json`.
+- **Panel de administradores** (`ADMIN_EMAILS`): todos los reportes, eliminar contenido, advertir, suspender,
+  banear, historial y filtro automático de palabras (`config/palabras_ofensivas.json`).
+
+### Changed
+- Las publicaciones vencidas se ocultan y MongoDB las borra a los 30 días (TTL); sus archivos, a los 29.
+- EA-05 ya no borra reportes pendientes: solo los revisados por un administrador.
+- Estilo oscuro (fondo `#0b0b0f`), títulos grandes y botón principal en degradado.
+- Bootstrap e íconos servidos desde `web/static/vendor` (sin CDN).
+- README corto; el detalle avanzado pasa a `docs/OPERACION.md`.
+
 ## [2.0.0] - 2026-11-10
 
 Cambio de alcance de SRS v1.9 a v2.0: ver `docs/cambios_v2.md` (solicitud de cambio).
@@ -102,6 +123,7 @@ MVP según el SRS v1.9 (136 RF, 50 RN y 38 RNF; ver `docs/auditoria_cumplimiento
 - **Operación:** respaldo con `mongodump` y workflow diario cifrado, prueba de carga con Locust, pruebas e2e en
   Chromium, Firefox y WebKit.
 
-[Unreleased]: https://example.invalid/la-banca/compare/v2.0.0...HEAD
+[Unreleased]: https://example.invalid/la-banca/compare/v2.1.0...HEAD
+[2.1.0]: https://example.invalid/la-banca/compare/v2.0.0...v2.1.0
 [2.0.0]: https://example.invalid/la-banca/compare/v1.0.0...v2.0.0
 [1.0.0]: https://example.invalid/la-banca/releases/tag/v1.0.0

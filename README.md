@@ -10,12 +10,23 @@ sin frameworks · WebSocket (ubicación y videollamada) · WebRTC · Caddy (HTTP
 
 **Con Docker (recomendado).** Levanta app, MongoDB, MinIO, Caddy, Mailpit y las tareas programadas:
 
+Primero, una sola vez: copia `.env.example` como `.env.docker` y cambia las claves marcadas con CAMBIAR.
+
+**Bash** (Linux, macOS, Git Bash):
+
 ```bash
-cp .env.example .env.docker          # una sola vez; cambia las claves marcadas con CAMBIAR
+cp .env.example .env.docker
 ARCHIVO_ENV=.env.docker docker compose --env-file .env.docker up -d --build
 ```
 
-En PowerShell: `$env:ARCHIVO_ENV=".env.docker"; docker compose --env-file .env.docker up -d --build`.
+**PowerShell** (Windows):
+
+```powershell
+Copy-Item .env.example .env.docker
+$env:ARCHIVO_ENV = ".env.docker"
+docker compose --env-file .env.docker up -d --build
+```
+
 Entra a **<https://localhost:8443>** (certificado local: el navegador avisa una vez). Los códigos de activación
 llegan a **<http://localhost:8025>** (Mailpit). Apagar: `docker compose --env-file .env.docker down`.
 `.env.docker` y `.env` no se suben al repositorio. Guía para un servidor real: [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md).
