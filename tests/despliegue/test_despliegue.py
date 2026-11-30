@@ -97,7 +97,7 @@ def test_env_example_completo():
         leidas |= set(re.findall(r'variable\("([A-Z][A-Z0-9_]*)"', texto))
         leidas |= set(re.findall(r'environ(?:\.get\(|\[)"([A-Z][A-Z0-9_]*)"', texto))
         leidas |= set(re.findall(r'entorno\.get\("([A-Z][A-Z0-9_]*)"', texto))
-    leidas |= {v for v in re.findall(r"\$\{([A-Z][A-Z0-9_]*)", COMPOSE)}
+    leidas |= {v for v in re.findall(r"(?<!\$)\$\{([A-Z][A-Z0-9_]*)", COMPOSE)}  # «$${…}» es del contenedor
     leidas |= set(re.findall(r"\{\$([A-Z][A-Z0-9_]*)", CADDYFILE))
     leidas |= {"WEB_WORKERS", "WEB_TIMEOUT", "NIVEL_LOG"}
     internas = {"CATALOGO_I18N", "VERSION_IMAGEN", "MONGO_URI", "STORAGE_ENDPOINT", "IMAGE_STORAGE",

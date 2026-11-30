@@ -25,10 +25,19 @@ def es_admin(correo: str) -> bool:
     return bool(correo) and correo.strip().lower() in correos_admin()
 
 
+# Números y símbolos que se usan en lugar de letras para esquivar el filtro («1d10t4», «c@gon», «$onso»)
+_EN_LUGAR_DE_LETRAS = str.maketrans({"4": "a", "@": "a", "3": "e", "1": "i", "0": "o", "5": "s", "$": "s", "7": "t"})
+# Signos metidos dentro de una palabra («p.u.t.a», «c*judo», «idi-ota»): se quitan
+_SIGNOS_DENTRO = re.compile(r"(?<=[a-z])[.\-*'´`~^+|]+(?=[a-z])")
+
+
 def _normalizar(texto: str) -> str:
-    """Minúsculas y sin tildes, para que «IDIOTA» o «idióta» coincidan con «idiota»."""
+    """Minúsculas, sin tildes, con los números y símbolos que imitan letras cambiados por la letra y sin signos
+    dentro de una palabra: «IDIÓTA», «1d10t4» y «i.d.i.o.t.a» coinciden con «idiota». Los signos entre palabras
+    («¡idiota!») siguen separando palabras."""
     sin_tildes = unicodedata.normalize("NFKD", texto.lower())
-    return "".join(c for c in sin_tildes if not unicodedata.combining(c))
+    letras = "".join(c for c in sin_tildes if not unicodedata.combining(c)).translate(_EN_LUGAR_DE_LETRAS)
+    return _SIGNOS_DENTRO.sub("", letras)
 
 
 @lru_cache(maxsize=1)

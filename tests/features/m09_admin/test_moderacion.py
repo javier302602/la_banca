@@ -49,9 +49,26 @@ def test_filtro_sin_tildes_ni_mayusculas_y_palabra_completa(palabras):
     assert moderacion.palabras_ofensivas(None) == []
 
 
+def test_filtro_lee_numeros_y_simbolos_como_letras_e_ignora_signos(palabras):
+    assert moderacion.palabras_ofensivas("eres un T0NT0") == ["tonto"]                 # 0 = o
+    assert moderacion.palabras_ofensivas("qué 3$TÚP1D0") == ["estupido"]               # 3 = e, $ = s, 1 = i
+    assert moderacion.palabras_ofensivas("t.o.n.t.o y t-o-n-t-o") == ["tonto"]         # signos dentro de la palabra
+    assert moderacion.palabras_ofensivas("¡Tonto!") == ["tonto"]                       # signos entre palabras
+    assert moderacion.palabras_ofensivas("nos vemos a las 5 en el aula 104") == []
+
+
 def test_la_lista_del_repositorio_es_valida():
     moderacion._patrones.cache_clear()
     assert moderacion.palabras_ofensivas("eres un idiota") == ["idiota"]
+    # peruanismos, variantes con números o letras cambiadas y signos
+    assert moderacion.palabras_ofensivas("Qué COJUDO eres") == ["cojudo"]
+    assert moderacion.palabras_ofensivas("ya pues w3b0n") == ["webon"]
+    assert moderacion.palabras_ofensivas("c.t.m, qué roche") == ["ctm"]
+    assert moderacion.palabras_ofensivas("Huevón, ¿vienes?") == ["huevon"]
+    # textos normales de la app no se marcan
+    for texto in ("Repaso de derivadas en la biblioteca", "Presto calculadora científica",
+                  "Partido de vóley a las 5", "Busco grupo para el curso de Cálculo I", "Ofrezco apuntes de física"):
+        assert moderacion.palabras_ofensivas(texto) == [], texto
 
 
 # --- Cuentas suspendidas o baneadas ------------------------------------------------------------------------

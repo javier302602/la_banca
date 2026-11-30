@@ -7,6 +7,7 @@
 #   dev   → todo local: Mailpit recibe los correos (http://localhost:8025) y Caddy usa un certificado local.
 #   prod  → dominio real (SITIO) con certificado de Let's Encrypt y SMTP real; sin Mailpit.
 #   tunel → (opcional, junto con dev o prod) Cloudflare Tunnel para publicar sin abrir puertos.
+#   turn  → (opcional) servidor TURN propio (coturn) para la videollamada; ver despliegue/PRODUCCION.md.
 # Los servicios sin «profiles» se levantan siempre.
 
 name: la-banca
@@ -143,6 +144,41 @@ services:
     depends_on:
       app:
         condition: service_healthy
+
+  # Opcional (perfil «turn»): servidor TURN propio para la videollamada. Retransmite el video cuando las dos
+  # personas están detrás de redes que no se pueden conectar directo (datos móviles, Wi-Fi institucional).
+  # Usuario y clave salen de WEBRTC_TURN_USUARIO y WEBRTC_TURN_CLAVE; la app los entrega a los navegadores con
+  # WEBRTC_TURN_URL=turn:<SITIO>:3478. Puertos a abrir: 3478 TCP y UDP, y el rango UDP de WEBRTC_TURN_PUERTO_MIN
+  # a WEBRTC_TURN_PUERTO_MAX (despliegue/PRODUCCION.md, «Firewall»).
+  coturn:
+    <<: *reinicio
+    profiles: ["turn"]
+    image: coturn/coturn:4.6.3
+    environment:
+      TURN_REINO: ${SITIO:-localhost}
+      TURN_USUARIO: ${WEBRTC_TURN_USUARIO:-}
+      TURN_CLAVE: ${WEBRTC_TURN_CLAVE:-}
+      TURN_IP_EXTERNA: ${WEBRTC_TURN_IP_EXTERNA:-}
+      TURN_MIN: ${WEBRTC_TURN_PUERTO_MIN:-49160}
+      TURN_MAX: ${WEBRTC_TURN_PUERTO_MAX:-49200}
+    entrypoint: ["/bin/sh", "-c"]
+    # Sin usuario o clave no arranca. --denied-peer-ip: no deja usar el TURN para llegar a la red interna.
+    command:
+      - |
+        if [ -z "$$TURN_USUARIO" ] || [ -z "$$TURN_CLAVE" ]; then
+          echo "coturn: define WEBRTC_TURN_USUARIO y WEBRTC_TURN_CLAVE en el .env"; exit 1
+        fi
+        exec turnserver -n --log-file=stdout --no-cli --fingerprint --lt-cred-mech \
+          --listening-port=3478 --realm="$$TURN_REINO" --user="$$TURN_USUARIO:$$TURN_CLAVE" \
+          --min-port="$$TURN_MIN" --max-port="$$TURN_MAX" $${TURN_IP_EXTERNA:+--external-ip=$$TURN_IP_EXTERNA} \
+          --no-multicast-peers --no-tls --no-dtls \
+          --denied-peer-ip=0.0.0.0-0.255.255.255 --denied-peer-ip=10.0.0.0-10.255.255.255 \
+          --denied-peer-ip=127.0.0.0-127.255.255.255 --denied-peer-ip=169.254.0.0-169.254.255.255 \
+          --denied-peer-ip=172.16.0.0-172.31.255.255 --denied-peer-ip=192.168.0.0-192.168.255.255
+    ports:
+      - "3478:3478/udp"
+      - "3478:3478/tcp"
+      - "${WEBRTC_TURN_PUERTO_MIN:-49160}-${WEBRTC_TURN_PUERTO_MAX:-49200}:${WEBRTC_TURN_PUERTO_MIN:-49160}-${WEBRTC_TURN_PUERTO_MAX:-49200}/udp"
 
 volumes:
   mongo-datos:
