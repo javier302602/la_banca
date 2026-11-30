@@ -188,6 +188,7 @@ class IPublicationRepository(ABC):
     async def crear(self, publicacion: Publicacion) -> str: raise NotImplementedError
     async def crear_si_hay_cupo(self, publicacion: Publicacion, maximo: int, ahora: datetime) -> str | None:
         """Atómico: crea solo si el autor tiene menos de `maximo` activas (RF-PUB-06). Id o None si no hay cupo.
+        Al crear, asigna a `publicacion.referencia` el siguiente número correlativo (código LB-n).
 
         Debe serializar las creaciones simultáneas del mismo autor (otra pestaña u otro dispositivo)."""
         raise NotImplementedError

@@ -263,6 +263,8 @@ class FakePublicationRepository(IPublicationRepository):
     async def crear_si_hay_cupo(self, publicacion, maximo, ahora):
         if await self.contar_activas_por_usuario(publicacion.autor_id, ahora) >= maximo:
             return None
+        self.referencias = getattr(self, "referencias", 0) + 1
+        publicacion.referencia = self.referencias
         return await self.crear(publicacion)
 
     def _clave(self, p):

@@ -74,15 +74,6 @@ def validar_confirmacion(contrasena: str, confirmacion: str | None) -> None:
         raise ValueError("Las contraseñas no coinciden")  # RF-AUT-15
 
 
-def validar_longitud(valor: str | None, minimo: int, maximo: int, campo: str) -> str:
-    texto = normalizar_texto(valor)
-    if not (minimo <= len(texto) <= maximo):
-        if minimo > 0 and not texto:
-            raise ValueError(f"Debes ingresar {campo[0].lower()}{campo[1:]}")
-        raise ValueError(f"{campo} debe tener entre {minimo} y {maximo} caracteres")
-    return texto
-
-
 # --- Imágenes (RF-CHT-09, RF-CHT-26) -----------------------------------------
 def detectar_formato_imagen(contenido: bytes) -> str | None:
     """Determina el MIME por la firma del contenido, no por la extensión (RF-CHT-26)."""

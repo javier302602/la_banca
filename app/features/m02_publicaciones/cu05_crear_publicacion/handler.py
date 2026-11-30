@@ -26,6 +26,11 @@ def url_imagen_publicacion(publicacion_id: str, indice: int) -> str:
     return f"/api/publicaciones/{publicacion_id}/imagenes/{indice}"
 
 
+def codigo_publicacion(referencia: int | None) -> str:
+    """Código visible del aviso: «LB-» + número (consigna S18; ADR-018 lo llama referencia del taller)."""
+    return f"LB-{referencia:03d}" if referencia else ""
+
+
 def url_video_publicacion(publicacion_id: str) -> str:
     return f"/api/publicaciones/{publicacion_id}/video"
 
@@ -80,6 +85,7 @@ class CrearPublicacionHandler:
             descripcion=publicacion.descripcion, nickname_autor=nickname, fecha_creacion=ahora,
             fecha_expiracion=publicacion.fecha_expiracion,
             segundos_restantes=segundos_restantes(publicacion.fecha_expiracion, ahora),
+            codigo=codigo_publicacion(publicacion.referencia),
             imagenes=[url_imagen_publicacion(publicacion.id, i) for i in range(len(adjuntas))],
             video=url_video_publicacion(publicacion.id) if adjunto_video else None,
         )

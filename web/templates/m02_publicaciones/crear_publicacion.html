@@ -1,5 +1,6 @@
 {% extends "base.html" %}
-{# CU-05 — Crear publicación #}
+{# CU-05 — Crear publicación · ADR-018 (Unidad III, S18): estados vacío, editando, inválido, enviando, fallo,
+   límite alcanzado y éxito (docs/unidad3/sesion_18/02_matriz_estados_gui.csv) #}
 
 {% block title %}{{ t("publicar.titulo_pagina") }}{% endblock %}
 {% block pagina %}crear-publicacion{% endblock %}
@@ -8,9 +9,22 @@
 <div class="contenedor-medio card tarjeta-formulario">
   <div class="card-body">
     <h1 class="h4 mb-1"><i class="bi bi-plus-circle icono-titulo" aria-hidden="true"></i>{{ t("publicar.titulo") }}</h1>
-    <p class="text-body-secondary small mb-3" id="cupo" aria-live="polite"></p>
+    <p class="text-body-secondary small mb-3" id="cupo" role="status" aria-live="polite"></p>
     <div id="mensajes" aria-live="polite"></div>
     <div id="aviso-cupo" class="alert alert-warning d-none" role="status"></div>
+
+    {# Éxito: «Aviso publicado» con el código y los accesos a las dos vistas donde ya aparece (CA-PUB-01) #}
+    <section class="confirmacion-publicacion" id="confirmacion" role="status" aria-labelledby="titulo-confirmacion" hidden>
+      <span class="badge etiqueta-propia">{{ t("publicar.publicado_vigente") }}</span>
+      <h2 class="h4" id="titulo-confirmacion" tabindex="-1">{{ t("publicar.aviso_publicado") }}</h2>
+      <p>{{ t("publicar.ya_aparece") }}</p>
+      <dl class="codigo-publicacion"><dt>{{ t("publicar.codigo") }}</dt><dd id="codigo-publicacion"></dd></dl>
+      <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-primary" href="/publicaciones/mias" id="ver-mias">{{ t("publicar.ver_mias") }}</a>
+        <a class="btn btn-outline-secondary" href="/feed" id="ir-ahora">{{ t("publicar.ir_ahora") }}</a>
+      </div>
+    </section>
+
     <form id="form-publicacion" novalidate>
       <fieldset class="mb-3">
         <legend class="form-label fs-6">{{ t("publicar.tipo") }}</legend>
@@ -59,11 +73,26 @@
         </div>
         <div class="form-text" id="ayuda-video">{{ t("publicar.ayuda_video", mb=video_max_mb) }}</div>
       </div>
-      <p class="small text-body-secondary">{{ t("publicar.duracion") }}</p>
-      <button class="btn btn-primary" type="submit"><i class="bi bi-send" aria-hidden="true"></i> {{ t("publicar.boton") }}</button>
+      {# Duración fija de 24 h: se informa, no se elige (RF-PUB-05/14/15) #}
+      <p class="small text-body-secondary" id="aviso-vigencia">{{ t("publicar.duracion") }}</p>
+      {# Fallo técnico o cupo lleno al enviar: antes del botón, conservando lo escrito #}
+      <div class="alert alert-danger d-none" id="aviso-envio" role="alert"></div>
+      <div class="acciones-formulario">
+        <button class="btn btn-primary" type="submit" id="boton-publicar"><i class="bi bi-send" aria-hidden="true"></i> {{ t("publicar.boton") }}</button>
+        <a class="btn btn-outline-secondary" href="/feed" id="cancelar">{{ t("publicar.cancelar") }}</a>
+        <span class="estado-envio" id="estado-envio" role="status" aria-live="polite"></span>
+      </div>
     </form>
   </div>
 </div>
+<dialog class="dialogo-reporte" id="dialogo-descartar" aria-labelledby="titulo-descartar">
+  <h2 class="h5" id="titulo-descartar">{{ t("publicar.descartar_titulo") }}</h2>
+  <p>{{ t("publicar.descartar_texto") }}</p>
+  <div class="d-flex flex-wrap gap-2 justify-content-end">
+    <button class="btn btn-outline-secondary" type="button" id="seguir-editando">{{ t("publicar.seguir_editando") }}</button>
+    <button class="btn btn-danger" type="button" id="descartar">{{ t("publicar.descartar") }}</button>
+  </div>
+</dialog>
 {% endblock %}
 
 {% block scripts %}<script src="/static/js/publicaciones.js"></script>{% endblock %}

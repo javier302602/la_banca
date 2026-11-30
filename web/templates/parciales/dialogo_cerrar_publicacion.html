@@ -1,0 +1,11 @@
+{# Confirmación de «Cerrar publicación» (RF-PUB-08; ADR-019 #16): nombra el título, avisa que no se puede
+   reactivar y nunca se confunde con «Cerrar sesión». La usan Mis publicaciones y el detalle de un aviso propio. #}
+<dialog class="dialogo-reporte" id="dialogo-cerrar-publicacion" aria-labelledby="titulo-cerrar-publicacion">
+  <h2 class="h5" id="titulo-cerrar-publicacion">{{ t("cerrar_publicacion.titulo") }}</h2>
+  <p id="texto-cerrar-publicacion"></p>
+  <div class="d-flex flex-wrap gap-2 justify-content-end">
+    <button class="btn btn-outline-secondary" type="button" id="cancelar-cierre">{{ t("cerrar_publicacion.cancelar") }}</button>
+    <button class="btn btn-danger" type="button" id="confirmar-cierre">
+      <i class="bi bi-x-circle" aria-hidden="true"></i> {{ t("cerrar_publicacion.confirmar") }}</button>
+  </div>
+</dialog>

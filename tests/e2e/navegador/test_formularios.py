@@ -63,12 +63,12 @@ def test_crear_publicacion_errores_en_tipo_y_titulo(contexto, pagina, usuarios):
     pagina.fill("#titulo", "   ")
     pagina.fill("#descripcion", "Detalle")
     pagina.click("button[type=submit]")
-    assert _error_del_campo(pagina, "tipo") == "Selecciona el tipo de publicación"
+    assert _error_del_campo(pagina, "tipo") == "Selecciona un tipo de publicación."  # Unidad III, S18
     assert pagina.locator("fieldset #error-tipo").count() == 1  # dentro del grupo de opciones
 
     pagina.check("#tipo-NECESITO")
     pagina.click("button[type=submit]")
-    assert _error_del_campo(pagina, "titulo") == "Debes ingresar el título"
+    assert _error_del_campo(pagina, "titulo") == "Escribe un título de 1 a 80 caracteres."
     assert pagina.locator("#error-tipo").count() == 0 and pagina.input_value("#descripcion") == "Detalle"
 
 

@@ -21,9 +21,10 @@ def cliente():
 
 
 CASOS = [
-    ("post", "/api/publicaciones", {"json": {"titulo": "a", "descripcion": "b"}}, "El campo «tipo» es obligatorio"),
+    # Publicar usa los mensajes exactos de la Unidad III (sesion_18/03_mensajes_y_prevencion.csv)
+    ("post", "/api/publicaciones", {"json": {"titulo": "a", "descripcion": "b"}}, "Selecciona un tipo de publicación."),
     ("post", "/api/publicaciones", {"json": {"tipo": "OTRO", "titulo": "a", "descripcion": "b"}},
-     "El campo «tipo» admite solo: NECESITO, OFREZCO o ACTIVIDAD"),
+     "Selecciona un tipo de publicación."),
     ("post", "/api/publicaciones", {"json": {"tipo": "OFREZCO", "titulo": "x" * 1001, "descripcion": "b"}},
      "El campo «título» admite como máximo 1000 caracteres"),
     ("get", "/api/feed?tipo=X", {}, "El campo «tipo» admite solo: NECESITO, OFREZCO o ACTIVIDAD"),

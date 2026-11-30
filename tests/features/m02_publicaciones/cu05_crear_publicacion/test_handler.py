@@ -63,9 +63,11 @@ def test_cupo():
 
 
 @pytest.mark.parametrize("campos,mensaje", [
-    ({"tipo": None}, "tipo"), ({"tipo": "OTRO"}, "tipo"),
-    ({"titulo": "   "}, "Debes ingresar el título"), ({"titulo": "x" * 81}, "entre 1 y 80"),
-    ({"descripcion": ""}, "Debes ingresar la descripción"), ({"descripcion": "x" * 501}, "entre 1 y 500"),
+    # Mensajes exactos de docs/unidad3/sesion_18/03_mensajes_y_prevencion.csv
+    ({"tipo": None}, "Selecciona un tipo de publicación."), ({"tipo": "OTRO"}, "Selecciona un tipo de publicación."),
+    ({"titulo": "   "}, "Escribe un título de 1 a 80 caracteres."), ({"titulo": "x" * 81}, "Escribe un título de 1 a 80"),
+    ({"descripcion": ""}, "Escribe una descripción de 1 a 500 caracteres."),
+    ({"descripcion": "x" * 501}, "Escribe una descripción de 1 a 500"),
 ])
 def test_validaciones(campos, mensaje):
     with pytest.raises(ValidationError, match=mensaje):
@@ -74,3 +76,11 @@ def test_validaciones(campos, mensaje):
 
 def test_limites_exactos_aceptados():
     _req(titulo="x" * 80, descripcion="y" * 500)
+
+
+def test_codigo_de_referencia_lb_correlativo():
+    """Consigna S18 (ADR-018): la confirmación muestra «LB-» + número; cada aviso nuevo recibe el siguiente."""
+    h, *_ = _handler()
+    primero = asyncio.run(h.handle("u1", "ana_07", _req()))
+    segundo = asyncio.run(h.handle("u1", "ana_07", _req()))
+    assert (primero.codigo, segundo.codigo) == ("LB-001", "LB-002")

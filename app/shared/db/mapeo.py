@@ -160,7 +160,7 @@ def publicacion_a_doc(p: Publicacion) -> dict:
             "title": p.titulo, "description": p.descripcion, "createdAt": p.fecha_creacion,
             "expiresAt": p.fecha_expiracion, "closedAt": p.fecha_cierre, "status": p.estado.value,
             "images": [imagen_a_doc(i) for i in p.imagenes],
-            "video": imagen_a_doc(p.video) if p.video else None}
+            "video": imagen_a_doc(p.video) if p.video else None, "reference": p.referencia}
 
 
 def doc_a_publicacion(doc: dict) -> Publicacion:
@@ -169,7 +169,8 @@ def doc_a_publicacion(doc: dict) -> Publicacion:
                        fecha_creacion=doc["createdAt"], fecha_expiracion=doc["expiresAt"],
                        estado=EstadoPublicacion(doc["status"]), fecha_cierre=doc.get("closedAt"),
                        imagenes=[doc_a_imagen(d) for d in doc.get("images") or []],
-                       video=doc_a_imagen(doc["video"]) if doc.get("video") else None)
+                       video=doc_a_imagen(doc["video"]) if doc.get("video") else None,
+                       referencia=doc.get("reference"))
 
 
 # --- chats / messages -----------------------------------------------------------------

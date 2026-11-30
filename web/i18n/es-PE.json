@@ -122,19 +122,30 @@
   },
   "publicar": {
     "titulo_pagina": "Crear publicación",
-    "titulo": "Nueva publicación",
+    "titulo": "Publicar un aviso",
     "tipo": "Tipo",
     "campo_titulo": "Título",
     "campo_descripcion": "Descripción",
-    "duracion": "Tu publicación estará activa durante 24 horas",
-    "boton": "Publicar",
+    "duracion": "Tu publicación estará activa durante 24 horas.",
+    "boton": "Publicar aviso",
     "imagenes": "Imágenes (opcional)",
     "ayuda_imagenes": "Hasta 3 imágenes JPG, PNG o WebP de hasta 5 MB cada una. Se les quitan los metadatos (EXIF), incluida la ubicación.",
     "elegir_imagenes": "Elegir imágenes",
     "video": "Video (opcional)",
     "elegir_video": "Elegir video",
     "ningun_video": "Ningún video elegido",
-    "ayuda_video": "Un video MP4 o WebM de hasta {mb} MB."
+    "ayuda_video": "Un video MP4 o WebM de hasta {mb} MB.",
+    "cancelar": "Cancelar",
+    "publicado_vigente": "Publicado · Vigente",
+    "aviso_publicado": "Aviso publicado",
+    "ya_aparece": "Ya aparece en Ahora y en Mis publicaciones. Tiempo restante inicial: 24 h.",
+    "codigo": "Código de publicación",
+    "ver_mias": "Ver mis publicaciones",
+    "ir_ahora": "Ir a Ahora",
+    "descartar_titulo": "¿Descartar el borrador?",
+    "descartar_texto": "Lo que escribiste no se publicará y se perderá.",
+    "seguir_editando": "Seguir editando",
+    "descartar": "Descartar y salir"
   },
   "mias": {
     "titulo_pagina": "Mis publicaciones",
@@ -282,17 +293,22 @@
     },
     "publicaciones": {
       "cupo": "Publicaciones activas: {activas} de {maximo}",
-      "cupo_lleno": "Ya tienes {maximo} publicaciones activas, el máximo permitido. Cierra una o espera a que expire.",
+      "cupo_lleno": "Ya tienes {maximo} publicaciones activas. Cierra una o espera a que expire",
       "ir_a_mias": "Ir a Mis publicaciones",
-      "selecciona_tipo": "Selecciona el tipo de publicación",
+      "selecciona_tipo": "Selecciona un tipo de publicación.",
       "tiempo_restante": "Tiempo restante: ",
-      "cerrar": "Cerrar",
-      "confirmar_cierre": "¿Cerrar esta publicación? No podrás reactivarla",
-      "cerrada": "Publicación cerrada",
+      "cerrar": "Cerrar publicación",
+      "confirmar_cierre": "¿Cerrar «{titulo}»? Dejará de verse en Ahora y no se puede reactivar.",
+      "cerrada": "Se cerró «{titulo}».",
       "demasiadas_imagenes": "Puedes adjuntar hasta 3 imágenes",
       "imagenes_elegidas": "{n} de 3 imágenes elegidas",
       "ninguna_imagen": "Ninguna imagen elegida",
-      "quitar_imagen": "Quitar {nombre}"
+      "quitar_imagen": "Quitar {nombre}",
+      "titulo_invalido": "Escribe un título de 1 a 80 caracteres.",
+      "descripcion_invalida": "Escribe una descripción de 1 a 500 caracteres.",
+      "publicando": "Publicando tu aviso…",
+      "fallo": "No se pudo publicar. Tus datos se conservaron. Selecciona Reintentar publicación.",
+      "reintentar": "Reintentar publicación"
     },
     "reportes": {
       "volver": "Volver"
@@ -565,5 +581,10 @@
     "col_usuario": "Persona",
     "col_tipo": "Tipo",
     "col_detalle": "Detalle"
+  },
+  "cerrar_publicacion": {
+    "titulo": "Cerrar publicación",
+    "cancelar": "Cancelar",
+    "confirmar": "Cerrar publicación"
   }
 }

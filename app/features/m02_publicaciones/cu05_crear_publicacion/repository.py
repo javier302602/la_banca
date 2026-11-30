@@ -1,4 +1,5 @@
 """CU-05 — Crear publicación. Implementación Mongo de lo que necesita el slice."""
+from pymongo import ReturnDocument
 from pymongo.asynchronous.database import AsyncDatabase
 
 from app.shared.db.mapeo import publicacion_a_doc
@@ -27,6 +28,11 @@ class MongoCrearPublicacionRepository(IPublicationRepository):
                 {"authorId": autor, "status": EstadoPublicacion.ACTIVE.value, "expiresAt": {"$gt": ahora}}, session=s)
             if activas >= maximo:
                 return None
+            # Referencia correlativa (LB-n): en la misma transacción, así un reintento no salta números
+            contador = await self._db.counters.find_one_and_update(
+                {"_id": "publicaciones"}, {"$inc": {"n": 1}}, upsert=True, return_document=ReturnDocument.AFTER,
+                session=s)
+            publicacion.referencia = contador["n"]
             resultado = await self._db.publications.insert_one(publicacion_a_doc(publicacion), session=s)
             return str(resultado.inserted_id)
 

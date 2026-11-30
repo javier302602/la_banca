@@ -60,21 +60,47 @@
       pintarVista();
     }, true);
 
-    formulario.addEventListener("submit", async (evento) => {
-      evento.preventDefault();
-      const boton = formulario.querySelector("[type=submit]");
-      const tipo = formulario.querySelector("input[name=tipo]:checked");
+    /* ---- Envío (ADR-018): validar → Enviando → Éxito | Inválido | Fallo | Límite alcanzado -------------------
+     * En todos los casos se conservan los datos escritos (RNF-USA-06). */
+    const boton = document.getElementById("boton-publicar");
+    const estado = document.getElementById("estado-envio");
+    const avisoEnvio = document.getElementById("aviso-envio");
+    const titulo = document.getElementById("titulo");
+    const descripcion = document.getElementById("descripcion");
+    const entradaVideo = document.getElementById("video");
+    const tipoElegido = () => formulario.querySelector("input[name=tipo]:checked");
+    let enviando = false, terminado = false;
+
+    function validar() {  // mensajes exactos de 03_mensajes_y_prevencion.csv
+      const errores = [];
+      if (!tipoElegido()) errores.push(["tipo", t("publicaciones.selecciona_tipo")]);
+      const largo = (campo) => campo.value.trim().replace(/\s+/g, " ").length;
+      if (largo(titulo) < 1 || largo(titulo) > 80) errores.push(["titulo", t("publicaciones.titulo_invalido")]);
+      if (largo(descripcion) < 1 || largo(descripcion) > 500) errores.push(["descripcion", t("publicaciones.descripcion_invalida")]);
+      return errores;
+    }
+
+    function mostrarAvisoEnvio(...partes) {
+      avisoEnvio.replaceChildren(...partes);
+      avisoEnvio.classList.toggle("d-none", partes.length === 0);
+    }
+
+    async function enviar() {
+      if (enviando) return;  // el botón ignora nuevas activaciones mientras se envía
       limpiarErrores(formulario);
-      if (!tipo) {  // RNF-USA-03: junto al grupo de tipos
-        errorEnCampo(formulario, "tipo", t("publicaciones.selecciona_tipo")).focus();
+      mostrarAvisoEnvio();
+      const errores = validar();
+      if (errores.length) {  // error junto a cada campo y foco en el primero; lo demás se conserva
+        errores.map(([campo, mensaje]) => errorEnCampo(formulario, campo, mensaje))[0].focus();
         return;
       }
+      enviando = true;
       ocupado(boton, true);
+      estado.textContent = t("publicaciones.publicando");
       try {
-        const campos = { tipo: tipo.value, titulo: document.getElementById("titulo").value,
-                         descripcion: document.getElementById("descripcion").value };
+        const campos = { tipo: tipoElegido().value, titulo: titulo.value, descripcion: descripcion.value };
         let p;
-        const video = document.getElementById("video").files[0];
+        const video = entradaVideo.files[0];
         if (elegidas.length || video) {  // multipart; cada imagen se comprime en el navegador si supera 4 MB
           const datos = new FormData();
           Object.entries(campos).forEach(([clave, valor]) => datos.append(clave, valor));
@@ -84,11 +110,60 @@
         } else {
           p = await api("/api/publicaciones", { metodo: "POST", cuerpo: campos });
         }
-        location.href = `/publicaciones/${encodeURIComponent(p.id)}`;
+        mostrarConfirmacion(p);
       } catch (error) {
-        if (mostrarErrores(formulario, error)) limpiar(mensajes); else alerta(mensajes, error.message);
+        estado.textContent = "";
+        if (error.codigo === "limite_publicaciones") {  // se llenó el cupo (p. ej. desde otra pestaña)
+          mostrarAvisoEnvio(el("span", { text: `${error.message} ` }),
+            el("a", { class: "alert-link", href: "/publicaciones/mias", text: t("publicaciones.ir_a_mias") }));
+        } else if (error.status === 0 || error.status >= 500) {  // fallo técnico o de red
+          mostrarAvisoEnvio(el("p", { class: "mb-2", text: t("publicaciones.fallo") }),
+            el("button", { type: "button", class: "btn btn-outline-danger btn-sm", id: "reintentar",
+                           text: t("publicaciones.reintentar"), onclick: enviar }));
+        } else if (!mostrarErrores(formulario, error)) {
+          mostrarAvisoEnvio(el("span", { text: error.message }));
+        }
         cargarCupo();
-      } finally { ocupado(boton, false); }
+      } finally {
+        enviando = false;
+        if (!terminado) ocupado(boton, false);
+      }
+    }
+
+    function mostrarConfirmacion(p) {
+      terminado = true;
+      formulario.hidden = true;
+      avisoCupo.classList.add("d-none");
+      document.getElementById("codigo-publicacion").textContent = p.codigo;
+      const confirmacion = document.getElementById("confirmacion");
+      confirmacion.hidden = false;
+      document.getElementById("titulo-confirmacion").focus();
+      cargarCupo();
+    }
+
+    formulario.addEventListener("submit", (evento) => { evento.preventDefault(); enviar(); });
+
+    /* ---- Cancelar o salir con un borrador: se advierte antes de descartarlo (ADR-019, flujo F-01) ---------- */
+    const conBorrador = () => !terminado && Boolean(tipoElegido() || titulo.value.trim() || descripcion.value.trim()
+                                                    || elegidas.length || entradaVideo.files.length);
+    const dialogoDescartar = document.getElementById("dialogo-descartar");
+    let saliendo = false;
+    document.getElementById("cancelar").addEventListener("click", (evento) => {
+      if (!conBorrador()) return;
+      evento.preventDefault();
+      dialogoDescartar.showModal();
+      document.getElementById("seguir-editando").focus();
+    });
+    document.getElementById("seguir-editando").addEventListener("click", () => dialogoDescartar.close());
+    document.getElementById("descartar").addEventListener("click", () => {
+      saliendo = true;
+      location.href = document.getElementById("cancelar").getAttribute("href");
+    });
+    // Volver con el navegador, cerrar la pestaña o usar otro enlace: aviso nativo del navegador
+    window.addEventListener("beforeunload", (evento) => {
+      if (saliendo || !conBorrador()) return;
+      evento.preventDefault();
+      evento.returnValue = "";
     });
   }
 
@@ -102,8 +177,8 @@
         el("a", { href: `/publicaciones/${encodeURIComponent(p.id)}`, text: p.titulo }),
         el("div", { class: "small text-body-secondary" }, t("publicaciones.tiempo_restante"),
           el("span", { "data-expira": p.fecha_expiracion, text: restante(p.fecha_expiracion) }))),
-      el("button", { class: "btn btn-outline-danger btn-sm", type: "button", text: t("publicaciones.cerrar"),
-                     onclick: (e) => cerrar(p, e.currentTarget) }));
+      el("button", { class: "btn btn-outline-danger btn-sm", type: "button", onclick: (e) => cerrar(p, e.currentTarget) },
+        icono("bi-x-circle"), ` ${t("publicaciones.cerrar")}`));
 
     async function cargar() {
       try {
@@ -113,12 +188,12 @@
       } catch (error) { if (error.status !== 401) alerta(mensajes, error.message); }
     }
 
-    async function cerrar(p, boton) {  // RF-PUB-08: confirmación previa
-      if (!confirm(t("publicaciones.confirmar_cierre"))) return;
+    async function cerrar(p, boton) {  // RF-PUB-08: confirmación que nombra el título (ADR-019 #16)
+      if (!await Banca.confirmarCierre(p.titulo)) { boton.focus(); return; }
       ocupado(boton, true);
       try {
         await api(`/api/publicaciones/${encodeURIComponent(p.id)}/cerrar`, { metodo: "POST" });
-        alerta(mensajes, t("publicaciones.cerrada"), "success");
+        alerta(mensajes, t("publicaciones.cerrada", { titulo: p.titulo }), "success");
       } catch (error) { alerta(mensajes, error.message); }
       cargar();
     }

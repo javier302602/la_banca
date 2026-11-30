@@ -67,8 +67,9 @@ def test_flujos_principales(navegador, servidor, usuarios, registro_servidor, pe
         p.fill("#titulo", f"Ofrezco apuntes ({nick})")
         p.fill("#descripcion", "De Diseño Detallado, para fotocopiar")
         _pulsar(p, "#form-publicacion button[type=submit]", movil)
-        p.wait_for_url(re.compile(r"/publicaciones/[0-9a-f]{24}$"))
-        publicacion = p.url.rsplit("/", 1)[1]
+        p.locator("#confirmacion:not([hidden])").wait_for()  # S18: «Aviso publicado» con código LB
+        publicacion = next(x["id"] for x in nuevo.request.get("/api/publicaciones/mias").json()["items"]
+                           if x["titulo"] == f"Ofrezco apuntes ({nick})")
 
         # Otro usuario responde desde el feed, chatea y reporta
         iniciar_sesion(autor, "beto@unas.edu.pe")

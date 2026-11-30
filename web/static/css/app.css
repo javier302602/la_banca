@@ -437,3 +437,13 @@ main h1, main h1.h4 { font-size: var(--lb-fuente-tamano-titulo); font-weight: va
   .barra #nav-admin .texto-admin { position: absolute; width: 1px; height: 1px; overflow: hidden;
                                    clip: rect(0 0 0 0); white-space: nowrap; }
 }
+
+/* --- Publicar (Unidad III, S18): acciones, estado del envío y confirmación ---------------------------------- */
+.acciones-formulario { display: flex; flex-wrap: wrap; align-items: center; gap: var(--lb-espacio-3); }
+.estado-envio { color: var(--lb-color-texto-secundario); font-weight: var(--lb-fuente-peso-semibold); }
+.confirmacion-publicacion { display: grid; gap: var(--lb-espacio-3); justify-items: start; }
+.confirmacion-publicacion > * { margin: 0; }
+.codigo-publicacion { padding: var(--lb-espacio-3) var(--lb-espacio-4); border-radius: var(--lb-radio-lg);
+                      background: var(--lb-color-primario-suave); }
+.codigo-publicacion dt { font-weight: var(--lb-fuente-peso-semibold); }
+.codigo-publicacion dd { margin: 0; font-size: var(--lb-fuente-tamano-lg); font-weight: var(--lb-fuente-peso-negrita); }

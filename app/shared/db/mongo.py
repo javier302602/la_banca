@@ -177,7 +177,7 @@ VALIDADOR_LOGIN_ATTEMPTS = {"$jsonSchema": {
 
 COLECCIONES = ["accounts", "login_attempts", "sessions", "publications", "chats", "messages",
                "reports", "system_parameters", "reactions", "live_locations",
-               "videocall_queue", "videocall_signals", "videocall_rooms", "videocall_reports", "admin_actions"]
+               "videocall_queue", "videocall_signals", "videocall_rooms", "videocall_reports", "admin_actions", "counters"]
 
 
 async def _asegurar_coleccion(db: AsyncDatabase, nombre: str, validador: dict | None) -> None:

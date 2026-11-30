@@ -279,6 +279,7 @@ class Publicacion:
     fecha_cierre: datetime | None = None
     imagenes: list[ImagenAdjunta] = field(default_factory=list)  # 0..3 (SRS v2.0, cambio 3.1)
     video: ImagenAdjunta | None = None  # 0..1 (mismos metadatos que una imagen: clave, MIME, tamaño)
+    referencia: int | None = None       # número correlativo del aviso; se muestra como «LB-018» (Unidad III, S18)
 
     def activa(self, ahora: datetime) -> bool:
         """EA-02 evaluado al consultar."""

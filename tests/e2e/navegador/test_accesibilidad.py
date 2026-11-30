@@ -1,6 +1,5 @@
 """RNF-USA-02 (360 px sin desplazamiento horizontal), RNF-USA-04 (contraste, axe-core), RNF-USA-07 (etiquetas,
 axe-core) y RNF-USA-08 (flujo principal solo con teclado)."""
-import re
 
 import pytest
 
@@ -148,8 +147,13 @@ def test_flujo_principal_solo_con_teclado(navegador, servidor, usuarios):
         p.keyboard.type("Solo por una hora, en la biblioteca")
         _tab_hasta(p, "#form-publicacion button[type=submit]")
         p.keyboard.press("Enter")
-        p.wait_for_url(re.compile(r"/publicaciones/[0-9a-f]{24}$"))
-        publicacion = p.url.rsplit("/", 1)[1]
+        # S18: confirmación «Aviso publicado» con el foco en su encabezado; se sigue con teclado a Mis publicaciones
+        p.locator("#titulo-confirmacion:focus").wait_for()
+        _tab_hasta(p, "#ver-mias")
+        p.keyboard.press("Enter")
+        p.wait_for_url("**/publicaciones/mias")
+        publicacion = next(x["id"] for x in autor.request.get("/api/publicaciones/mias").json()["items"]
+                           if x["titulo"] == "Necesito un cargador USB-C")
 
         # Lector: inicia sesión, abre la publicación desde el feed, responde, chatea y reporta
         q = lector.new_page()

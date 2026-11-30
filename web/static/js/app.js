@@ -293,6 +293,21 @@ const Banca = (() => {
       insignia.dataset.cargado = "1";
     } catch (e) { /* informativo */ }
   }
+  /* «Cerrar publicación» (Unidad III, S18/S19): diálogo de parciales/dialogo_cerrar_publicacion.html que nombra
+   * el título y avisa que no se puede reactivar. Devuelve una promesa: true si se confirma. */
+  function confirmarCierre(titulo) {
+    const dialogo = document.getElementById("dialogo-cerrar-publicacion");
+    document.getElementById("texto-cerrar-publicacion").textContent = t("publicaciones.confirmar_cierre", { titulo });
+    return new Promise((resolver) => {
+      const terminar = (respuesta) => { dialogo.close(); resolver(respuesta); };
+      document.getElementById("confirmar-cierre").onclick = () => terminar(true);
+      document.getElementById("cancelar-cierre").onclick = () => terminar(false);
+      dialogo.oncancel = () => resolver(false);  // tecla Escape
+      dialogo.showModal();
+      document.getElementById("cancelar-cierre").focus();  // lo seguro primero
+    });
+  }
+
   /* Cámara (Fase 3): un botón con data-tomar-foto="idDelInput" toma una foto y la deja en ese <input type=file>
    * como si se hubiera elegido un archivo (se dispara «change», así cada formulario la trata igual).
    * El diálogo se abre al instante: muestra la vista previa cuando el navegador da permiso (getUserMedia) y
@@ -456,5 +471,5 @@ const Banca = (() => {
   return { api, ErrorApi, TIPOS, t, icono, etiquetaTipo, avatar, pintarAvatar, autor, barraReacciones, urlPerfil, formatoHora, formatoFecha, IDIOMA, ZONA_HORARIA, sincronizar, ahora, restante, el,
            alerta, limpiar, contador,
            limpiarErrores, errorEnCampo, mostrarErrores, vaciarContrasenas,
-           refrescarRestantes, ocupado, parametro, comprimirImagen, LIMITE_SUBIDA };
+           refrescarRestantes, ocupado, parametro, comprimirImagen, confirmarCierre, LIMITE_SUBIDA };
 })();

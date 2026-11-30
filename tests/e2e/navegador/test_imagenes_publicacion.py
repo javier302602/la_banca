@@ -7,6 +7,10 @@ from PIL import Image
 from tests.e2e.navegador.conftest import iniciar_sesion
 
 
+def _id_por_titulo(contexto, titulo: str) -> str:
+    return next(x["id"] for x in contexto.request.get("/api/publicaciones/mias").json()["items"] if x["titulo"] == titulo)
+
+
 def _png(ruta, color, tamano=(400, 300)):
     Image.new("RGB", tamano, color).save(ruta, format="PNG")
     return str(ruta)
@@ -42,7 +46,8 @@ def test_publicar_con_imagenes_y_ver_la_galeria(contexto, usuarios, tmp_path):
     assert p.evaluate("document.activeElement.id") == "imagenes"
 
     p.click("#form-publicacion [type=submit]")
-    p.wait_for_url("**/publicaciones/*", timeout=30_000)
+    p.locator("#confirmacion:not([hidden])").wait_for(timeout=30_000)  # S18: confirmación con código LB
+    p.goto(f"/publicaciones/{_id_por_titulo(contexto, 'Vendo calculadora científica')}")
     p.locator("#galeria:not([hidden])").wait_for()
     miniaturas = p.locator("#galeria-miniaturas button")
     assert miniaturas.count() == 2
@@ -74,6 +79,7 @@ def test_publicar_sin_imagenes_sigue_igual(contexto, usuarios):
     p.fill("#titulo", "Busco apuntes")
     p.fill("#descripcion", "De química")
     p.click("#form-publicacion [type=submit]")
-    p.wait_for_url("**/publicaciones/*")
+    p.locator("#confirmacion:not([hidden])").wait_for()
+    p.goto(f"/publicaciones/{_id_por_titulo(contexto, 'Busco apuntes')}")
     p.locator("#detalle:not(.d-none)").wait_for()
     assert p.locator("#galeria").is_hidden()
