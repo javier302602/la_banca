@@ -72,7 +72,7 @@ def test_desde_768_publicar_a_la_derecha_del_titulo(navegador, servidor, escenar
         contexto.close()
 
 
-@pytest.mark.parametrize("ancho", [360, 767])
+@pytest.mark.parametrize("ancho", [360, 390, 767])  # S20-TP-02 a 390 px
 def test_boton_menu_44_con_aria_y_escape_devuelve_el_foco(navegador, servidor, usuarios, ancho):
     contexto, p = _pagina(navegador, servidor, ancho)
     try:
@@ -147,8 +147,9 @@ def test_bajo_1024_la_tarjeta_abre_la_pagina_del_detalle(navegador, servidor, es
         contexto.close()
 
 
-def test_controles_44_px_y_enlaces_del_pie_36_px(navegador, servidor, escenario):
-    contexto, p = _pagina(navegador, servidor, 390)
+@pytest.mark.parametrize("ancho", [320, 360, 390])  # S20-TP-06 a 320 y 360 px
+def test_controles_44_px_y_enlaces_del_pie_36_px(navegador, servidor, escenario, ancho):
+    contexto, p = _pagina(navegador, servidor, ancho)
     try:
         for ruta, listo in [("/feed", ".tarjeta-publicacion"), ("/publicaciones/nueva", "#titulo")]:
             p.goto(ruta)
