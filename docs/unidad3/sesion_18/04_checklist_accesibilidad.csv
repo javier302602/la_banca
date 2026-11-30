@@ -1,0 +1,9 @@
+﻿criterio,referencia,resultado en el recorrido,evidencia
+Etiquetas visibles y asociadas,RNF-USA-07 / WCAG 3.3.2,C,Las tres etiquetas permanecen al escribir.
+Teclado,RNF-USA-08 / WCAG 2.1.1,C,"Se completa publicación, reintento y consulta con teclado en Chrome."
+Foco visible,WCAG 2.4.7,C,El foco se distingue en los controles y vuelve al primer error.
+Error en texto,RNF-USA-03 / WCAG 3.3.1,C,Mensaje específico junto a cada campo inválido.
+Recuperación,RNF-USA-06,C,Enviar sin tipo conserva el título y la descripción. El fallo simulado conserva los tres datos.
+Estado visible,Consigna / WCAG 4.1.3,P,"Progreso, éxito y fallo se comunican por texto. Anuncios con lector de pantalla pendientes."
+Contraste,RNF-USA-04 / WCAG 1.4.3,P,"Texto principal 16,67:1; blanco sobre botón violeta 9,96:1. Medición limitada a pares seleccionados."
+Adaptación a móvil,RNF-USA-02,P,Formulario comprobado a 360 px sin desbordamiento horizontal. Falta evaluar todo el producto.

@@ -34,10 +34,12 @@
                 aria-checked="false" aria-label="{{ t('tema.oscuro') }}" title="{{ t('tema.oscuro') }}">
           <i class="bi bi-moon-stars" aria-hidden="true"></i>
         </button>
+        {% if sesion or ruta != "/" %}
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav-principal"
                 aria-controls="nav-principal" aria-expanded="false" aria-label="{{ t('nav.mostrar_menu') }}">
           <i class="bi bi-list" aria-hidden="true"></i>
         </button>
+        {% endif %}
       </div>
       <div class="collapse navbar-collapse" id="nav-principal">
         {% if sesion %}
@@ -66,7 +68,7 @@
                   aria-label="{{ t('nav.cerrar_sesion') }}">
             <i class="bi bi-box-arrow-right" aria-hidden="true"></i><span class="texto-cerrar"> {{ t("nav.cerrar_sesion") }}</span></button>
         </div>
-        {% else %}
+        {% elif ruta != "/" %}  {# ADR-017 (F-02): en la portada los accesos están solo en el contenido #}
         <ul class="navbar-nav ms-auto">
           <li class="nav-item"><a class="nav-link" href="/login"{% if ruta == "/login" %} aria-current="page"{% endif %}>
             <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i> {{ t("nav.iniciar_sesion") }}</a></li>

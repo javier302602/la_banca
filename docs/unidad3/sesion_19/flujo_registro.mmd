@@ -1,0 +1,29 @@
+flowchart TD
+    N1(["Inicio: seleccionar Publicar"]) --> D1{"¿Sesión activa?"}
+    D1 -->|No| R1["Redirigir a Iniciar sesión (/login)"]
+    R1 --> N6A(["Salida a autenticación"])
+    D1 -->|Sí| D2{"¿Cupo menor a 3 activas?"}
+    D2 -->|No| R2["Mostrar aviso de cupo 3 de 3 y enlace Ir a Mis publicaciones"]
+    R2 --> N6B(["Salida segura: Mis publicaciones"])
+    D2 -->|Sí| N2["Formulario Nueva publicación: tipo, título y descripción"]
+    N2 --> D3{"¿Pulsar Cancelar o Volver a Ahora?"}
+    D3 -->|Sí| D3B{"¿Hay cambios sin guardar?"}
+    D3B -->|Sí| N3C["Advertir antes de descartar borrador"]
+    N3C --> D3C{"¿Confirma salir?"}
+    D3C -->|Sí| N6C(["Retorno seguro: Ahora (/feed)"])
+    D3C -->|No| N2
+    D3B -->|No| N6C
+    D3 -->|No| N3["Normalizar espacios y validar campos"]
+    N3 --> D4{"¿Tipo elegido, título 1-80 y descripción 1-500?"}
+    D4 -->|No| N3E["Mostrar error junto al campo, conservar datos y enfocar el primero"]
+    N3E --> N2
+    D4 -->|Sí| N4["Estado Enviando: deshabilitar doble envío"]
+    N4 --> D5{"¿Servidor confirma registro?"}
+    D5 -->|Sí| N5["Confirmación: Aviso publicado (24 h, ref. LB-018)"]
+    N5 --> N6(["Fin: visible en Mis publicaciones y Ahora"])
+    D5 -->|"No (límite 3 en otra pestaña)"| R2B["Informar límite 3 de 3 conservando borrador"]
+    R2B --> N2
+    D5 -->|"No (fallo técnico o red)"| N4E["Informar fallo, conservar datos y ofrecer Reintentar publicación"]
+    N4E --> D6{"¿Reintentar publicación?"}
+    D6 -->|Sí| N4
+    D6 -->|No| N2

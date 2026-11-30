@@ -89,13 +89,21 @@ main h1, main h1.h4 { font-size: var(--lb-fuente-tamano-lg); line-height: var(--
 .rejilla-feed { display: grid; grid-template-columns: 1fr; gap: var(--lb-espacio-5); }
 
 /* --- Portada -------------------------------------------------------------------------------------------------- */
-.portada { display: grid; gap: var(--lb-espacio-8); align-items: center; padding-block: var(--lb-espacio-4); }
-.portada .lema { font-size: var(--lb-fuente-tamano-xl); font-weight: var(--lb-fuente-peso-negrita);
-                 line-height: var(--lb-interlineado-ajustado); }
-.portada .lema span { color: var(--lb-color-acento-fuerte); }
-.portada img { width: 100%; max-width: 22rem; justify-self: center; }
-.ventajas { display: grid; gap: var(--lb-espacio-4); }
-.ventajas .bi { font-size: var(--lb-fuente-tamano-xl); }
+/* ADR-017: un acceso principal, ejemplos informativos con el mismo formato (no se abren: sin sombra ni enlace) y
+ * las dos reglas de vigencia juntas */
+.portada { display: grid; gap: var(--lb-espacio-6); max-width: 56rem; margin-inline: auto; padding-block: var(--lb-espacio-4); }
+.portada > * { margin: 0; }
+.portada .lema { font-size: var(--lb-fuente-tamano-titulo); font-weight: var(--lb-fuente-peso-extra);
+                 line-height: var(--lb-interlineado-ajustado); letter-spacing: -0.02em; }
+.portada-descripcion { font-size: var(--lb-fuente-tamano-lg); color: var(--lb-color-texto-secundario); }
+.acciones-portada { display: flex; flex-wrap: wrap; gap: var(--lb-espacio-3); }
+.lista-ejemplos { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--lb-espacio-3); }
+.ejemplo-portada { display: grid; gap: var(--lb-espacio-1); padding: var(--lb-espacio-4);
+                   border: 1px solid var(--lb-color-borde); border-radius: var(--lb-radio-lg); background: var(--lb-color-superficie); }
+.etiqueta-ejemplo { font-weight: var(--lb-fuente-peso-negrita); color: var(--lb-color-primario); }
+.nota-ejemplos { margin: var(--lb-espacio-3) 0 0; font-weight: var(--lb-fuente-peso-semibold); color: var(--lb-color-primario); }
+.reglas-portada { padding: var(--lb-espacio-4); border-radius: var(--lb-radio-lg); background: var(--lb-color-primario-suave); }
+.reglas-portada ul { margin: 0; padding-left: var(--lb-espacio-5); display: grid; gap: var(--lb-espacio-1); }
 
 /* --- Estados vacíos con ilustración ---------------------------------------------------------------------------- */
 .estado-vacio { text-align: center; padding: var(--lb-espacio-6) var(--lb-espacio-4); color: var(--lb-color-texto-secundario); }
@@ -107,9 +115,8 @@ main h1, main h1.h4 { font-size: var(--lb-fuente-tamano-lg); line-height: var(--
   .contenedor-medio { max-width: 40rem; }
   .contenedor-ancho { max-width: 48rem; }
   .rejilla-feed { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .portada { grid-template-columns: 1.2fr 1fr; }
-  .portada .lema { font-size: var(--lb-fuente-tamano-xxl); }
-  .ventajas { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .portada .lema { font-size: var(--lb-fuente-tamano-titulo-grande); }
+  .lista-ejemplos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 @media (min-width: 768px) {

@@ -1,0 +1,11 @@
+﻿componente;variantes;estados;uso;criterio
+Boton primario;"normal; hover; foco; deshabilitado";"activo; foco visible";Accion principal: publicar o responder;Contraste y foco perceptible
+Boton secundario;"normal; hover; foco";"activo; foco visible";Cancelar, volver o ver todos;No compite con accion primaria
+Chip de tipo;"Necesito; Ofrezco; Actividad";estatico;Identificar categoria de publicacion;Texto y color comunican categoria
+Tarjeta de publicacion;"Necesito; Ofrezco; Actividad; propia";"normal; seleccionada; hover";Resumen seleccionable en feed;Seleccion distinguible sin depender solo del color
+Panel de detalle;"resumen lateral; detalle completo";"contenido; propio; ajeno";Mostrar autor, descripcion, vigencia y acciones;Jerarquia y metadatos consistentes
+Campo de texto;"titulo; descripcion";"vacio; editando; invalido; valido";Captura de datos de publicacion;Etiqueta persistente y error asociado
+Selector de tipo;"radio Necesito; Ofrezco; Actividad";"sin seleccionar; seleccionado; foco";Elegir categoria de publicacion;Seleccion accesible por teclado
+Contador;"titulo 80; descripcion 500";"actualizando; limite";Comunicar longitud disponible;Actualizacion visible
+Aviso de estado;"informativo; error; exito";"visible; oculto";Feedback de validacion y registro;Mensaje textual claro y recuperable
+Navegacion;"desktop; movil";"normal; activo; menu abierto";Moverse entre Ahora, Publicar, Mis publicaciones y chats;aria-expanded y foco visibles

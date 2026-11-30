@@ -1,0 +1,6 @@
+﻿requisito v1.9,hallazgo o consigna,decisión,comprobación
+RF-AUT-01 / RF-AUT-08 / RNF-SEG-01,F-02 y F-03,Crear cuenta e Iniciar sesión en portada; Ahora tras el acceso,Abrir Ahora sin sesión conduce a Iniciar sesión en la maqueta.
+RF-FED-04 / RF-FED-05 / RF-FED-13,F-03 y F-06,Separar ejemplos públicos de Ahora. Filtrar por tipo y abrir el detalle.,"Actividad muestra el repaso; el detalle contiene título, tipo, descripción, autor y tiempo restante."
+RF-PUB-05 / RN-20,F-05,Distinguir el plazo fijo de la publicación del plazo de inactividad del chat.,Leer ambas reglas en la portada; la maqueta no ejecuta la expiración.
+RF-PUB-01 / RNF-USA-03 / RNF-USA-06,Consigna de publicación y recuperación,"Validar tipo, título y descripción con error contextual y conservar lo correcto.",Enviar sin tipo conserva título y descripción.
+RF-PUB-01 / CA-PUB-01,Consigna de confirmación,Confirmar y mostrar el aviso en Ahora y Mis publicaciones.,El aviso nuevo aparece en ambas vistas. El código visible se agrega para el taller.

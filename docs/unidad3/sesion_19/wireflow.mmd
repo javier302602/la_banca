@@ -1,0 +1,36 @@
+flowchart LR
+    GUI00["GUI-00 Portada / Iniciar sesión (/ , /login)"] -->|"Iniciar sesión exitosa"| GUI01["GUI-01 Ahora (/feed)"]
+    GUI00 -->|"Crear cuenta / Activar enlace"| GUI00B["GUI-00B Registro / Activar (/registro , /activar)"]
+    GUI00B -->|"Cuenta activada → Continuar"| GUI00
+
+    GUI01 -->|"Seleccionar tarjeta activa"| GUI02["GUI-02 Detalle (/publicaciones/{id})"]
+    GUI01 -->|"Aviso ya expiró"| GUI01E["Aviso: Esta publicación ya no está disponible"]
+    GUI01E -->|"← Volver al feed"| GUI01
+    GUI02 -->|"← Volver al feed"| GUI01
+
+    GUI02 -->|"Responder (ajena, sin chat)"| GUI03["GUI-03 Responder (/publicaciones/{id}/responder)"]
+    GUI02 -->|"Abrir chat (ya existe activo)"| GUI04["GUI-04 Chat 1 a 1 (/chats/{id})"]
+    GUI02 -->|"Cerrar publicación (propia)"| GUI07["GUI-07 Mis publicaciones (/publicaciones/mias)"]
+    GUI02 -->|"Reportar (ajena)"| GUI08["GUI-08 Reportar (/reportar)"]
+
+    GUI03 -->|"← Volver a la publicación"| GUI02
+    GUI03 -->|"Validación fallida (en sitio)"| GUI03
+    GUI03 -->|"Enviar y abrir chat (confirmado)"| GUI04
+
+    GUI04 -->|"← Mis chats"| GUI05["GUI-05 Mis chats (/chats)"]
+    GUI05 -->|"Seleccionar conversación"| GUI04
+    GUI04 -->|"Reportar chat"| GUI08
+    GUI08 -->|"Confirmar o ← Volver al detalle"| GUI02
+    GUI08 -->|"Confirmar o ← Volver al chat"| GUI04
+    GUI01 -->|"Cerrar sesión"| GUI00
+
+    GUI01 -->|"Menú: Publicar"| GUI06["GUI-06 Nueva publicación (/publicaciones/nueva)"]
+    GUI06 -->|"Error o Fallo técnico (conserva borrador)"| GUI06
+    GUI06 -->|"Cancelar (sin publicar)"| GUI01
+    GUI06 -->|"Cupo 3 de 3 → Ir a Mis publicaciones"| GUI07
+    GUI06 -->|"Publicado confirmado (LB-018)"| GUI06C["GUI-06C Confirmación LB-018"]
+    GUI06C -->|"Ver Mis publicaciones"| GUI07
+    GUI06C -->|"Ir a Ahora"| GUI01
+    GUI07 -->|"Cerrar aviso confirmado"| GUI07
+    GUI07 -->|"Nueva publicación"| GUI06
+    GUI07 -->|"Menú: Ahora"| GUI01

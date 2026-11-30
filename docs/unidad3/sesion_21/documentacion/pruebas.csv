@@ -1,0 +1,11 @@
+﻿id;escenario;precondicion;accion;resultado_esperado;criterio
+TP-01;Seleccionar publicacion;Feed visible;Elegir Repaso de derivadas;Se actualiza panel de detalle y conserva autor, tipo y vigencia;El detalle corresponde a la tarjeta elegida
+TP-02;Abrir formulario;Feed visible;Pulsar Publicar un aviso;Se muestra formulario con tipo, titulo y descripcion;Campos etiquetados y foco util
+TP-03;Enviar formulario incompleto;Formulario abierto;Enviar sin tipo o con titulo/descripcion insuficientes;Se muestran errores junto al campo y no se registra;No avanza a exito
+TP-04;Enviar formulario valido;Formulario abierto;Elegir tipo e ingresar titulo y descripcion validos;Se muestra confirmacion textual y nueva tarjeta en feed;Registro simulado exitoso
+TP-05;Cancelar registro;Formulario abierto;Pulsar Cancelar o Volver;Regresa a Ahora sin crear publicacion;No se crea registro
+TP-06;Filtrar publicaciones;Feed visible;Elegir filtro Necesito;Solo aparecen tarjetas de tipo Necesito;Filtro activo distinguible
+TP-07;Busqueda sin resultados;Feed visible;Aplicar criterio sin coincidencias (extensible);Se informa estado vacio comprensible;Estado vacio visible
+TP-08;Adaptacion movil;Viewport 390px y 320px;Abrir feed, detalle y formulario;Contenido se reorganiza en una columna sin scroll horizontal;Acciones y textos legibles
+TP-09;Navegacion por teclado;Prototipo abierto;Usar Tab, Shift+Tab y Enter;Orden de foco coherente y foco visible;No depende solo del mouse
+TP-10;Tema oscuro;Prototipo abierto;Activar control de tema;Superficies y textos cambian manteniendo contraste;Contenido sigue identificable

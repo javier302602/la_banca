@@ -1,43 +1,40 @@
 {% extends "base.html" %}
-{# Portada pública: lema y llamada a la acción (cambio 1.2 de docs/cambios_v2.md) #}
+{# Portada pública (ADR-017, Sesión 17): F-01 titular, F-02 un solo acceso, F-03/F-04/F-06 ejemplos informativos
+   con el mismo formato y sin íconos, F-05 las dos reglas de 24 h juntas. El listado real (Ahora) exige sesión. #}
 
 {% block title %}{{ t("portada.titulo_pagina") }}{% endblock %}
 {% block pagina %}portada{% endblock %}
 
 {% block content %}
 <section class="portada" aria-labelledby="lema">
-  <div>
-    <h1 class="lema mb-3" id="lema">{{ t("portada.lema_1") }} <span>{{ t("portada.lema_2") }}</span></h1>
-    <p class="mb-4">{{ t("portada.descripcion") }}</p>
-    <div class="d-flex flex-wrap gap-2">
-      <a class="btn btn-acento btn-lg" href="/registro"><i class="bi bi-person-plus" aria-hidden="true"></i>
-        {{ t("portada.crear_cuenta") }}</a>
-      <a class="btn btn-outline-primary btn-lg" href="/login"><i class="bi bi-box-arrow-in-right" aria-hidden="true"></i>
-        {{ t("portada.iniciar_sesion") }}</a>
-    </div>
+  <h1 class="lema" id="lema">{{ t("portada.lema") }}</h1>
+  <p class="portada-descripcion">{{ t("portada.descripcion") }}</p>
+  <div class="acciones-portada">
+    <a class="btn btn-primary btn-lg" href="/login" id="accion-principal">{{ t("portada.iniciar_sesion") }}</a>
+    <a class="btn btn-outline-secondary btn-lg" href="/registro" id="accion-secundaria">{{ t("portada.crear_cuenta") }}</a>
   </div>
-  <img src="/static/img/portada.svg" alt="">
-</section>
 
-<section class="ventajas my-5" aria-label="{{ t('feed.tipo') }}">
-  {% for tipo, icono in [("NECESITO", "bi-life-preserver"), ("OFREZCO", "bi-gift"), ("ACTIVIDAD", "bi-people")] %}
-  <article class="card tipo-{{ tipo }}">
-    <div class="card-body">
-      <span class="badge etiqueta-tipo mb-2"><i class="bi {{ icono }}" aria-hidden="true"></i> {{ t("tipos." ~ tipo) }}</span>
-      <p class="mb-0">{{ t("portada." ~ tipo.lower()) }}</p>
-    </div>
-  </article>
-  {% endfor %}
-</section>
+  {# Ejemplos: describen usos, no son avisos reales ni se pueden abrir (F-03, F-06) #}
+  <section class="ejemplos-portada" aria-labelledby="titulo-ejemplos">
+    <h2 class="h6" id="titulo-ejemplos">{{ t("portada.ejemplos_titulo") }}</h2>
+    <ul class="lista-ejemplos">
+      {% for tipo in ["ACTIVIDAD", "NECESITO", "OFREZCO"] %}
+      <li class="ejemplo-portada">
+        <span class="etiqueta-ejemplo">{{ t("tipos." ~ tipo) }}</span>
+        <span>{{ t("portada.ejemplo_" ~ tipo.lower()) }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+    <p class="nota-ejemplos">{{ t("portada.ver_ahora") }}</p>
+  </section>
 
-<section class="card mb-4" aria-labelledby="como-funciona">
-  <div class="card-body">
-    <h2 class="h5" id="como-funciona"><i class="bi bi-signpost-split icono-titulo" aria-hidden="true"></i>{{ t("portada.como_funciona") }}</h2>
-    <ol class="mb-0">
-      <li>{{ t("portada.paso_1") }}</li>
-      <li>{{ t("portada.paso_2") }}</li>
-      <li>{{ t("portada.paso_3") }}</li>
-    </ol>
-  </div>
+  {# Las dos reglas de vigencia juntas, cada una con su sujeto y el inicio del plazo (F-05; RF-PUB-05, RN-20) #}
+  <section class="reglas-portada" aria-labelledby="titulo-reglas">
+    <h2 class="h6" id="titulo-reglas">{{ t("portada.reglas_titulo") }}</h2>
+    <ul>
+      <li id="regla-publicacion">{{ t("portada.regla_publicacion") }}</li>
+      <li id="regla-chat">{{ t("portada.regla_chat") }}</li>
+    </ul>
+  </section>
 </section>
 {% endblock %}

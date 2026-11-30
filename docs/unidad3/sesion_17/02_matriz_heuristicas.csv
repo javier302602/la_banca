@@ -1,0 +1,11 @@
+﻿heurística,resultado,zona,observación
+H1 Visibilidad del estado,P,C,"Se menciona la vigencia general, pero se distinguen tarde los dos plazos (F-05)."
+H2 Lenguaje del usuario,P,A y B,La pausa de una hora y el balón pueden desorientar (F-01 y F-04).
+H3 Control y libertad,NA,Portada,La captura no permite evaluar salidas de una operación.
+H4 Consistencia,P,A,La misma acción de cuenta tiene más de una etiqueta (F-02).
+H5 Prevención de errores,NA,Portada,La portada no incluye un formulario de envío.
+H6 Reconocimiento,P,B,Conviene distinguir ejemplos de publicaciones que pueden abrirse (F-03 y F-06).
+H7 Flexibilidad y eficiencia,P,A,El acceso a la cuenta existe; se puede indicar mejor que conduce a Ahora.
+H8 Diseño minimalista,P,A,Los accesos de cuenta repetidos compiten por atención (F-02).
+H9 Recuperación de errores,NA,Portada,La captura no muestra estados de error.
+H10 Ayuda y documentación,C,C,Cómo funciona ofrece orientación breve y el pie da acceso a Ayuda.

@@ -90,8 +90,8 @@ def test_login_y_registro_con_sesion_van_al_feed(cliente):
         assert cliente.get(ruta).headers["location"] == "/feed"
     assert cliente.get("/").headers["location"] == "/feed"
     sin_sesion()
-    portada = cliente.get("/")  # sin sesión: portada con lema y llamada a la acción (cambio 1.2)
-    assert portada.status_code == 200 and "¿Tienes un hueco de 1 hora o más?" in portada.text
+    portada = cliente.get("/")  # sin sesión: portada con lema y llamada a la acción (ADR-017)
+    assert portada.status_code == 200 and "Entre clases también hay planes" in portada.text
     assert 'href="/registro"' in portada.text and 'href="/login"' in portada.text
 
 

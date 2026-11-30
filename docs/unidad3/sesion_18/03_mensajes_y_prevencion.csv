@@ -1,0 +1,8 @@
+﻿situación,mensaje visible,ubicación,acción prevista
+Tipo ausente,Selecciona un tipo de publicación.,Junto al selector,Conservar título y descripción.
+Título inválido,Escribe un título de 1 a 80 caracteres.,Junto al título,Corregir solo el título.
+Descripción inválida,Escribe una descripción de 1 a 500 caracteres.,Junto a la descripción,Corregir solo la descripción.
+Envío en curso,Publicando tu aviso…,Junto al botón,Esperar. Pulsaciones repetidas se ignoran.
+Fallo técnico,No se pudo publicar. Tus datos se conservaron. Selecciona Reintentar publicación.,Antes del botón,Volver a enviar los mismos datos.
+Límite de avisos activos,Ya tienes 3 publicaciones activas. Cierra una o espera a que expire,Junto al botón,Cerrar una o esperar. 3 es el valor inicial del máximo.
+Éxito,Aviso publicado,Encabezado de confirmación,Consultar Mis publicaciones y Ahora.

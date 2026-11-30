@@ -1,0 +1,29 @@
+flowchart TD
+    LB["La Banca"] --> S1["Ahora (/feed)"]
+    LB --> S2["Publicar (/publicaciones/nueva)"]
+    LB --> S3["Mis publicaciones (/publicaciones/mias)"]
+    LB --> S4["Mis chats (/chats)"]
+    LB --> S5["Acceso y cuenta"]
+    LB --> S6["Pie consistente (todas las páginas)"]
+
+    S1 --> S1A["Filtro por tipo y Ver todos"]
+    S1 --> S1B["Detalle de publicación (/publicaciones/{id})"]
+    S1B --> S1C["Responder (/publicaciones/{id}/responder)"]
+    S1B --> S1D["Reportar publicación (/reportar)"]
+
+    S2 --> S2A["Formulario Nueva publicación"]
+    S2 --> S2B["Confirmación (ref. LB-018)"]
+
+    S3 --> S3A["Listado de avisos propios activos"]
+    S3 --> S3B["Confirmación de cierre de publicación"]
+
+    S4 --> S4A["Conversación 1 a 1 (/chats/{id})"]
+    S4A --> S4B["Reportar chat (/reportar)"]
+
+    S5 --> S5A["Portada pública (/)"]
+    S5 --> S5B["Iniciar sesión (/login) y Recuperar (/recuperar)"]
+    S5 --> S5C["Crear cuenta (/registro) y Activar por enlace (/activar)"]
+    S5 --> S5D["Mi perfil (@nickname en /perfil) y Cerrar sesión"]
+
+    S6 --> S6A["Términos de uso y política de privacidad (/terminos)"]
+    S6 --> S6B["Ayuda (/ayuda)"]

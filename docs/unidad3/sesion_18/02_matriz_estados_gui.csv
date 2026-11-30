@@ -1,0 +1,11 @@
+﻿estado inicial,evento o condición,estado final,respuesta visible
+Vacío,Abrir Publicar con sesión activa,Vacío,Campos etiquetados y tipo sin seleccionar.
+Vacío,Completar un campo,Editando,Se muestra lo ingresado.
+Editando,Enviar con un campo inválido,Inválido,Mensaje junto al campo y foco en el primero inválido. Los demás datos se conservan.
+Inválido,Corregir los campos marcados,Editando,Se retiran los errores corregidos.
+Editando,Enviar con datos válidos y cupo disponible,Enviando,Texto Publicando. El botón ignora nuevas activaciones.
+Enviando,No se puede completar el envío,Fallo,Se conservan los datos y se ofrece Reintentar publicación.
+Fallo,Reintentar con datos válidos,Enviando,Se vuelve a mostrar el progreso.
+Editando,El autor ya llegó al máximo de activos,Límite alcanzado,El mensaje indica cerrar un aviso o esperar. Se conservan los datos.
+Enviando,Publicación registrada,Éxito,"Aviso publicado, referencia del taller y acceso a Mis publicaciones."
+Éxito,Abrir Mis publicaciones,Consulta,"Se ve el aviso activo con tipo, título, tiempo restante y Cerrar."

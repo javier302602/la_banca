@@ -1,0 +1,9 @@
+﻿requisito v1.9,tarea,decisión,comprobación en maqueta
+RF-PUB-01 / CA-PUB-01,Publicar y verificar,Confirmar y mostrar la publicación en las dos vistas,El mismo repaso aparece en Ahora y Mis publicaciones.
+RF-PUB-02 / RF-PUB-03 / RF-PUB-04,Publicar,"Tres tipos sin preselección, título de 1 a 80 y descripción de 1 a 500",Vacío dispara errores; 81 y 501 se rechazan; 80 y 500 pasan la validación.
+RF-PUB-05 / RF-PUB-14 / RF-PUB-15,Publicar,"Duración fija de 24 horas informada, sin control de duración",Inspección del formulario; duración inicial visible en la confirmación.
+RF-PUB-06,Publicar,Mensaje si ya se alcanzó el límite,Caso simulado con 3 avisos activos.
+RF-PUB-10 / RNF-USA-01,Verificar,"Mostrar título, tipo, tiempo restante y Cerrar",Inspección de la fila creada en Mis publicaciones.
+RNF-USA-03 / RNF-USA-06,Publicar,Error específico y conservación de datos,Falta tipo: título y descripción se mantienen.
+RNF-USA-07 / RNF-USA-08,Publicar y verificar,"Etiquetas persistentes, teclado y foco visible",Recorrido comprobado en Chrome.
+"Consigna S18: progreso, reintento y código",Publicar,Estados visibles y código académico,"Fallo simulado, reintento y confirmación LB-018."

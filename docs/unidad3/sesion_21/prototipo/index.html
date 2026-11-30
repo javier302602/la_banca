@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>La Banca · Sesion 21</title><link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="topbar">
+ <div class="navwrap">
+  <a class="brand" href="#feed" aria-label="La Banca, ir a Ahora"><span class="logo">LB</span><span><b>La Banca</b><small>Comunidad UNAS · S21</small></span></a>
+  <button class="menu" id="menuBtn" aria-expanded="false" aria-controls="mainNav">☰ Menú</button>
+  <nav id="mainNav" aria-label="Navegacion principal">
+   <a href="#feed" data-nav="feed">Ahora</a><a href="#create" data-nav="create">Publicar</a><a href="#mine" data-nav="mine">Mis publicaciones</a><a href="#chats" data-nav="chats">Mis chats <span class="new">1 nuevo</span></a>
+  </nav><span class="user">@ana_demo</span><button class="outline" id="themeBtn" aria-label="Cambiar tema">◐</button>
+ </div>
+</header>
+<main id="main" class="wrap">
+ <div class="crumb" id="crumb">Inicio / Ahora</div>
+ <section id="screen-feed" class="screen">
+  <div class="pagehead"><div><p class="eyebrow">ENTORNO ESTUDIANTIL EFIMERO · 24 H</p><h1>Ahora</h1><p class="sub">Publicaciones activas de estudiantes · vigencia fija de 24 horas desde su creacion.</p></div><button class="primary" data-go="create">＋ Publicar un aviso</button></div>
+  <div class="stats"><article><small>Avisos visibles</small><b id="visibleCount">4</b></article><article><small>Tu cupo activo</small><b>1 de 3</b></article><article><small>Plazos vigentes</small><b>24 h aviso · 24 h chat</b></article></div>
+  <div class="notice" role="status">Mostrando publicaciones activas de la comunidad (simulacion local sin servidor).</div>
+  <div class="feedgrid">
+   <section class="panel"><div class="panelhead"><h2>Publicaciones activas</h2><span class="count" id="resultCount">4 resultados</span></div>
+    <label class="fieldlabel" for="filter">Filtrar por tipo</label><div class="filters"><select id="filter"><option>Todos</option><option>Actividad</option><option>Necesito</option><option>Ofrezco</option></select><button class="outline" id="reset">Ver todos</button></div>
+    <div class="postlist" id="postList"></div>
+   </section>
+   <aside class="panel detail"><div id="detailContent"></div></aside>
+  </div>
+ </section>
+ <section id="screen-detail" class="screen" hidden>
+  <button class="back" data-go="feed">← Volver a Ahora</button>
+  <article class="detailpage panel" id="fullDetail"></article>
+ </section>
+ <section id="screen-create" class="screen" hidden>
+  <button class="back" data-go="feed">← Volver a Ahora</button>
+  <div class="formlayout"><section><p class="eyebrow">NUEVA PUBLICACION</p><h1>Publicar un aviso</h1><p class="sub">Comparte algo que necesitas, ofreces o una actividad para la comunidad UNAS.</p>
+   <form id="publishForm" class="panel formpanel" novalidate>
+    <div class="field"><label for="kind">Tipo de publicacion <em>*</em></label><div class="kindchoices"><label><input type="radio" name="kind" value="Necesito"> <span>🟡 Necesito</span></label><label><input type="radio" name="kind" value="Ofrezco"> <span>🟢 Ofrezco</span></label><label><input type="radio" name="kind" value="Actividad"> <span>🔵 Actividad</span></label></div><small class="error" id="kindError"></small></div>
+    <div class="field"><label for="title">Titulo <em>*</em></label><input id="title" maxlength="80" placeholder="Ej.: Repaso de derivadas"><div class="hintrow"><small>Entre 6 y 80 caracteres.</small><small id="titleCount">0/80</small></div><small class="error" id="titleError"></small></div>
+    <div class="field"><label for="description">Descripcion <em>*</em></label><textarea id="description" rows="5" maxlength="500" placeholder="Describe que necesitas, ofreces o donde sera la actividad."></textarea><div class="hintrow"><small>Evita incluir datos personales sensibles.</small><small id="descCount">0/500</small></div><small class="error" id="descError"></small></div>
+    <div class="field"><label for="media">Imagen o video (opcional)</label><input id="media" type="file" accept="image/*,video/*"><small class="hint">Adjunto simulado para esta demostracion; no se envia a un servidor.</small></div>
+    <div class="formactions"><button class="primary" type="submit">Publicar aviso</button><button class="outline" type="button" data-go="feed">Cancelar</button></div>
+   </form>
+  </section><aside class="sideinfo panel"><h3>Antes de publicar</h3><ul><li>Tu aviso estara activo durante 24 horas.</li><li>Puedes mantener hasta 3 publicaciones activas.</li><li>Usa un titulo claro y una descripcion concreta.</li></ul><div class="quota">Cupo activo <b>1 de 3</b></div></aside></div>
+ </section>
+ <section id="screen-mine" class="screen" hidden><p class="eyebrow">TU ACTIVIDAD</p><h1>Mis publicaciones</h1><div class="panel"><p>Esta vista es una demostracion de navegacion. Tus publicaciones de ejemplo aparecen en Ahora.</p><button class="primary" data-go="create">Crear publicacion</button></div></section>
+ <section id="screen-chats" class="screen" hidden><p class="eyebrow">CONVERSACIONES</p><h1>Mis chats</h1><div class="panel"><p>Los chats se representan como destino del flujo de respuesta. La mensajeria real no esta conectada en este prototipo.</p><button class="outline" data-go="feed">Volver a Ahora</button></div></section>
+ <section id="screen-success" class="screen" hidden><div class="success panel"><div class="successicon">✓</div><p class="eyebrow">PUBLICACION REGISTRADA</p><h1>Tu aviso ya esta en Ahora</h1><p id="successCopy">La publicacion se agrego a la lista de demostracion.</p><button class="primary" data-go="feed">Ver publicacion</button></div></section>
+</main>
+<footer><span>LA BANCA · Prototipo de alta fidelidad · Sesion 21 · FIIS–UNAS</span><span>Datos de demostracion · Sin servidor</span></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+</body></html>

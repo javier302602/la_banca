@@ -1,0 +1,21 @@
+id,seccion,nivel,padre,perfil,tarea,requisito
+IA-00,La Banca,0,Raíz,Visitante y Estudiante,Orientarse según estado de sesión y acceder a tareas,RNF-SEG-01 / RNF-USA-05
+IA-01,Ahora (/feed),1,La Banca,Perfil A y Perfil B,Explorar publicaciones activas en bloques de 20 de la más reciente a la más antigua,RF-FED-01 / RF-FED-03 / RF-FED-04
+IA-01.1,Filtro por tipo y Ver todos,2,Ahora (/feed),Perfil A y Perfil B,"Acotar avisos por Actividad, Necesito u Ofrezco y restablecer a Todos",RF-FED-13 / RF-FED-16 / RF-FED-18
+IA-01.2,Detalle de publicación (/publicaciones/{id}),2,Ahora (/feed),Perfil A y Perfil B,"Leer descripción completa, autor (@nickname), tiempo restante y acciones permitidas",RF-FED-05 / RF-FED-07 / RF-FED-10 / RF-FED-12
+IA-01.3,Responder a publicación (/publicaciones/{id}/responder),2,Ahora (/feed),Perfil B (quien responde),Ver resumen del aviso y enviar el primer mensaje para abrir un chat 1 a 1,RF-CHT-01 / RF-CHT-02 / RF-CHT-06
+IA-01.4,Reportar publicación (/reportar),2,Ahora (/feed),Perfil A y Perfil B,Registrar motivo predefinido y observación opcional sobre un aviso ajeno,RF-REP-01 / RF-REP-03 / RF-REP-04
+IA-02,Publicar (/publicaciones/nueva),1,La Banca,Perfil A y Perfil B,Crear un aviso temporal con vigencia fija de 24 horas,RF-PUB-01 / RF-PUB-05 / RF-PUB-14 / RF-PUB-15
+IA-02.1,Formulario Nueva publicación,2,Publicar (/publicaciones/nueva),Perfil A (autor),"Completar tipo, título (1–80) y descripción (1–500) viendo cupo n de 3",RF-PUB-02 / RF-PUB-03 / RF-PUB-04 / RF-PUB-06 / RF-PUB-12 / RF-PUB-13
+IA-02.2,Confirmación de aviso publicado,2,Publicar (/publicaciones/nueva),Perfil A (autor),Comprobar creación confirmada (ref. LB-018) e ir a Mis publicaciones o Ahora,RF-PUB-01 / CA-PUB-01
+IA-03,Mis publicaciones (/publicaciones/mias),1,La Banca,Perfil A y Perfil B,Consultar avisos propios vigentes y administrar el cupo disponible,RF-PUB-10 / RNF-USA-01
+IA-03.1,Listado de avisos propios activos,2,Mis publicaciones (/publicaciones/mias),Perfil A y Perfil B,"Revisar tipo, título y tiempo restante de hasta 3 avisos activos",RF-PUB-10 / CU-06
+IA-03.2,Confirmación para cerrar publicación,2,Mis publicaciones (/publicaciones/mias),Perfil A (autor),Terminar un aviso propio antes de las 24 h sabiendo que no podrá reactivarse,RF-PUB-08 / RF-PUB-11
+IA-04,Mis chats (/chats),1,La Banca,Perfil A y Perfil B,Localizar conversaciones 1 a 1 activas e identificar mensajes no leídos,RF-CHT-18 / RF-CHT-19 / RF-CHT-21
+IA-04.1,Conversación 1 a 1 (/chats/{id}),2,Mis chats (/chats),Perfil A y Perfil B,"Enviar texto (1–500) o imagen (≤ 5 MB), ver hora HH:MM y aviso ≤ 10 min",RF-CHT-08 / RF-CHT-09 / RF-CHT-11 / RF-CHT-14 / RF-CHT-22
+IA-04.2,Reportar chat (/reportar),2,Mis chats (/chats),Perfil A y Perfil B,Reportar conversación activa conservando instantánea por 7 días,RF-REP-02 / RF-REP-14 / RF-REP-16 / RF-REP-17
+IA-05,Acceso y cuenta,1,La Banca,Visitante y Estudiante,"Autenticarse con correo institucional, activar cuenta por enlace o gestionar sesión y nickname",RF-AUT-01 / RF-AUT-08 / RF-AUT-10 / RF-AUT-13 / RF-AUT-29 / RF-AUT-35
+IA-05.1,"Portada (/), Iniciar sesión (/login) y Recuperar (/recuperar)",2,Acceso y cuenta,Visitante y Estudiante,"Conocer ejemplos de uso, ingresar a Ahora o solicitar enlace de recuperación",ADR-017 / RF-AUT-08 / RF-AUT-35
+IA-05.2,Crear cuenta (/registro) y Activar por enlace (/activar),2,Acceso y cuenta,Persona sin cuenta,Registrarse con @unas.edu.pe y confirmar posesión del correo en 24 h,RF-AUT-01 / RF-AUT-28 / RF-AUT-29 / RN-02
+IA-05.3,Mi perfil (/perfil) y Cerrar sesión,2,Acceso y cuenta,Perfil A y Perfil B,Editar @nickname público o cerrar solo la sesión del navegador actual,RF-AUT-10 / RF-AUT-13 / RF-AUT-20
+IA-06,Ayuda y privacidad (pie global),1,La Banca,Visitante y Estudiante,"Consultar reglas de vigencia (24 h), activación, reportes y derechos ARCO en el mismo lugar",RF-AUT-18 / RF-AUT-24 / RNF-LEG-02 / WCAG 3.2.6

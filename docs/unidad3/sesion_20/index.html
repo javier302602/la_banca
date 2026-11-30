@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ahora · La Banca (Demo responsiva S20)</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Ir al contenido principal</a>
+
+  <header class="topbar">
+    <div class="topbar-inner container">
+      <div class="brand">
+        <span class="brand-badge" aria-hidden="true">LB</span>
+        <div class="brand-text">
+          <strong>La Banca</strong>
+          <small class="brand-sub">Comunidad UNAS · v1.9</small>
+        </div>
+      </div>
+
+      <button id="menuToggle" class="menu-toggle" type="button" aria-controls="nav" aria-expanded="false">
+        <span aria-hidden="true">☰</span>
+        <span>Menú</span>
+      </button>
+
+      <nav id="nav" class="nav" aria-label="Navegación principal">
+        <a href="#ahora" aria-current="page">Ahora</a>
+        <a href="#publicar" id="navPublicar">Publicar</a>
+        <a href="#mias" id="navMias">Mis publicaciones</a>
+        <a href="#chats" id="navChats">Mis chats <span class="badge-unread" id="unreadBadge">1 nuevo</span></a>
+        <div class="session-box">
+          <span class="nick">@ana_demo</span>
+          <button type="button" class="btn-ghost" id="logoutBtn">Cerrar sesión</button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="container main-wrap">
+    <nav class="breadcrumbs" aria-label="Ubicación actual">
+      <span>Inicio</span>
+      <span aria-hidden="true">/</span>
+      <strong id="crumbCurrent">Ahora</strong>
+    </nav>
+
+    <section class="page-header" aria-labelledby="pageTitle">
+      <div class="page-title-copy">
+        <p class="eyebrow">ENTORNO ESTUDIANTIL EFÍMERO · 24 H</p>
+        <h1 id="pageTitle">Ahora</h1>
+        <p class="subtitle">Publicaciones activas de estudiantes · vigencia fija de 24 horas desde su creación.</p>
+      </div>
+      <button id="createToggleBtn" class="btn-primary" type="button" aria-expanded="false" aria-controls="publishDrawer">
+        + Publicar un aviso
+      </button>
+    </section>
+
+    <section id="publishDrawer" class="publish-drawer card" aria-labelledby="publishHeading" hidden>
+      <div class="section-head">
+        <h2 id="publishHeading">Publicar un aviso</h2>
+        <span class="quota-pill">Publicaciones activas: <strong id="quotaCount">1</strong> de 3</span>
+      </div>
+      <p class="helper-note">Tu publicación estará activa durante 24 horas desde su creación (duración fija, sin selector).</p>
+
+      <div id="quotaFullAlert" class="alert-warn" role="alert" hidden>
+        Ya tienes 3 publicaciones activas. Cierra una en Mis publicaciones o espera a que expire.
+        <button type="button" class="btn-link" id="goOwnPostsBtn">Ver mis avisos propios</button>
+      </div>
+
+      <form id="publishForm" novalidate>
+        <div class="form-grid">
+          <div class="field">
+            <label for="pubType">Tipo de publicación (obligatorio)</label>
+            <select id="pubType" name="tipo">
+              <option value="">Selecciona un tipo</option>
+              <option value="Actividad">Actividad</option>
+              <option value="Necesito">Necesito</option>
+              <option value="Ofrezco">Ofrezco</option>
+            </select>
+            <p id="errType" class="field-error" hidden></p>
+          </div>
+
+          <div class="field">
+            <div class="label-row">
+              <label for="pubTitle">Título (obligatorio)</label>
+              <span class="char-counter" id="titleCounter">0/80</span>
+            </div>
+            <input id="pubTitle" name="titulo" type="text" maxlength="100" placeholder="Ej.: Repaso de derivadas">
+            <p id="errTitle" class="field-error" hidden></p>
+          </div>
+
+          <div class="field field-full">
+            <div class="label-row">
+              <label for="pubDesc">Descripción (obligatoria)</label>
+              <span class="char-counter" id="descCounter">0/500</span>
+            </div>
+            <textarea id="pubDesc" name="descripcion" rows="3" maxlength="550" placeholder="Indica lugar y horario breve (ej.: Biblioteca, 25 min)"></textarea>
+            <p id="errDesc" class="field-error" hidden></p>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" id="publishSubmitBtn" class="btn-primary">Publicar aviso</button>
+          <button type="button" id="publishCancelBtn" class="btn-secondary">Cancelar</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="stats" aria-label="Resumen de actividad">
+      <div class="stat card">
+        <span class="stat-label">Avisos visibles</span>
+        <strong id="statVisible">4</strong>
+      </div>
+      <div class="stat card">
+        <span class="stat-label">Tu cupo activo</span>
+        <strong id="statQuota">1 de 3</strong>
+      </div>
+      <div class="stat card">
+        <span class="stat-label">Plazos vigentes</span>
+        <strong class="stat-small">24 h aviso · 24 h chat</strong>
+      </div>
+    </section>
+
+    <p id="globalStatus" class="status-banner" role="status" aria-live="polite">
+      Mostrando publicaciones activas de la comunidad (simulación local sin servidor).
+    </p>
+
+    <div class="body-grid">
+      <section class="list-panel card" aria-labelledby="listHeading">
+        <div class="section-head">
+          <h2 id="listHeading">Publicaciones activas</h2>
+          <span class="count-label" id="resultsCount">4 resultados</span>
+        </div>
+
+        <div class="filter-bar">
+          <div class="filter-group">
+            <label for="typeFilter">Filtrar por tipo</label>
+            <select id="typeFilter">
+              <option value="Todos">Todos</option>
+              <option value="Actividad">Actividad</option>
+              <option value="Necesito">Necesito</option>
+              <option value="Ofrezco">Ofrezco</option>
+            </select>
+          </div>
+          <button type="button" id="resetFilterBtn" class="btn-secondary">Ver todos</button>
+        </div>
+
+        <div id="postList" class="post-list" role="list"></div>
+      </section>
+
+      <aside id="detailPanel" class="detail-panel card" aria-labelledby="detailHeading">
+        <div class="detail-badges" id="detailBadges"></div>
+        <h2 id="detailHeading">Detalle · Repaso de derivadas</h2>
+
+        <dl class="detail-meta">
+          <div>
+            <dt>Autor</dt>
+            <dd id="detailAuthor">@caro_demo</dd>
+          </div>
+          <div>
+            <dt>Tiempo restante</dt>
+            <dd id="detailRemaining">23 h 59 min</dd>
+          </div>
+          <div>
+            <dt>Vigencia</dt>
+            <dd>24 h desde su creación</dd>
+          </div>
+        </dl>
+
+        <p id="detailDescription" class="detail-desc"></p>
+
+        <div id="replySection" class="action-box">
+          <form id="replyForm" novalidate>
+            <div class="label-row">
+              <label for="replyInput">Responder a <span id="replyAuthor">@caro_demo</span> (1 a 500 caracteres)</label>
+              <span class="char-counter" id="replyCounter">0/500</span>
+            </div>
+            <textarea id="replyInput" rows="3" placeholder="Escribe un primer mensaje para iniciar el chat 1 a 1"></textarea>
+            <p id="errReply" class="field-error" hidden></p>
+            <div class="detail-actions">
+              <button type="submit" class="btn-primary" id="sendReplyBtn">Enviar y abrir chat</button>
+              <button type="button" class="btn-danger-outline" id="reportBtn">Reportar aviso</button>
+            </div>
+          </form>
+        </div>
+
+        <div id="ownSection" class="action-box" hidden>
+          <p class="own-note">Es tu publicación activa. No se ofrecen las acciones Responder ni Reportar (RF-FED-12).</p>
+          <div class="detail-actions">
+            <button type="button" class="btn-danger-outline" id="closePostBtn">Cerrar publicación</button>
+          </div>
+          <div id="closeConfirmBox" class="confirm-box" hidden>
+            <p id="closeConfirmText"></p>
+            <div class="detail-actions">
+              <button type="button" class="btn-danger" id="confirmCloseBtn">Confirmar cierre</button>
+              <button type="button" class="btn-secondary" id="cancelCloseBtn">Mantener activa</button>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <nav class="footer-links" aria-label="Información legal y ayuda">
+        <a href="#terminos" id="linkTerminos">Términos de uso y política de privacidad</a>
+        <a href="#ayuda" id="linkAyuda">Ayuda</a>
+      </nav>
+      <span class="version-note">Versión académica S20 · SRS v1.9</span>
+    </div>
+  </footer>
+
+  <pre id="qa-output" hidden></pre>
+  <script src="app.js"></script>
+</body>
+</html>
