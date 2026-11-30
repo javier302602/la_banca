@@ -57,7 +57,8 @@ class VerMisChatsHandler:
         ahora = self._clock.ahora()
         chat = await self._chat_vigente(estudiante_id, chat_id, ahora)
         mensajes = await self._chats.listar_mensajes(chat.id, body.despues_de if body else None)
-        if mensajes or body is None or body.despues_de is None:
+        solo_lectura = body is not None and body.solo_lectura
+        if not solo_lectura and (mensajes or body is None or body.despues_de is None):
             await self._chats.marcar_leido(chat.id, estudiante_id, ahora)  # RF-CHT-21
         otro_id, otro_nickname = chat.contraparte(estudiante_id)
         cara = (await apariencias(self._cuentas, {otro_id: otro_nickname}))[otro_id]

@@ -169,7 +169,8 @@ const Banca = (() => {
   }
 
   function autor(nickname, apariencia, { tamano = "", enlace = true } = {}) {
-    const hijos = [avatar(apariencia, tamano), el("span", { class: "nombre-autor", text: nickname })];
+    // «@nickname» en todas las vistas (Unidad III, ADR-019: tarjetas, detalle, responder y chat)
+    const hijos = [avatar(apariencia, tamano), el("span", { class: "nombre-autor", text: `@${nickname}` })];
     return enlace ? el("a", { class: "autor", href: urlPerfil(nickname) }, ...hijos)
                   : el("span", { class: "autor" }, ...hijos);
   }
@@ -293,6 +294,7 @@ const Banca = (() => {
       insignia.dataset.cargado = "1";
     } catch (e) { /* informativo */ }
   }
+
   /* «Cerrar publicación» (Unidad III, S18/S19): diálogo de parciales/dialogo_cerrar_publicacion.html que nombra
    * el título y avisa que no se puede reactivar. Devuelve una promesa: true si se confirma. */
   function confirmarCierre(titulo) {
@@ -306,6 +308,30 @@ const Banca = (() => {
       dialogo.showModal();
       document.getElementById("cancelar-cierre").focus();  // lo seguro primero
     });
+  }
+
+  /* Borrador protegido (Unidad III, ADR-019 decisión 4): con texto escrito, los enlaces de salida indicados piden
+   * confirmar en parciales/dialogo_descartar.html y el navegador avisa al recargar o cerrar la pestaña.
+   * `conBorrador()` dice si hay algo que perder; devuelve { soltar() } para dejar salir sin preguntar. */
+  function protegerBorrador(conBorrador, enlaces) {
+    const dialogo = document.getElementById("dialogo-descartar");
+    let saliendo = false;
+    for (const enlace of enlaces) {
+      enlace.addEventListener("click", (evento) => {
+        if (saliendo || !conBorrador()) return;
+        evento.preventDefault();
+        document.getElementById("descartar").onclick = () => { saliendo = true; location.href = enlace.getAttribute("href"); };
+        document.getElementById("seguir-editando").onclick = () => { dialogo.close(); enlace.focus(); };
+        dialogo.showModal();
+        document.getElementById("seguir-editando").focus();
+      });
+    }
+    window.addEventListener("beforeunload", (evento) => {
+      if (saliendo || !conBorrador()) return;
+      evento.preventDefault();
+      evento.returnValue = "";
+    });
+    return { soltar: () => { saliendo = true; } };
   }
 
   /* Cámara (Fase 3): un botón con data-tomar-foto="idDelInput" toma una foto y la deja en ese <input type=file>
@@ -471,5 +497,5 @@ const Banca = (() => {
   return { api, ErrorApi, TIPOS, t, icono, etiquetaTipo, avatar, pintarAvatar, autor, barraReacciones, urlPerfil, formatoHora, formatoFecha, IDIOMA, ZONA_HORARIA, sincronizar, ahora, restante, el,
            alerta, limpiar, contador,
            limpiarErrores, errorEnCampo, mostrarErrores, vaciarContrasenas,
-           refrescarRestantes, ocupado, parametro, comprimirImagen, confirmarCierre, LIMITE_SUBIDA };
+           refrescarRestantes, ocupado, parametro, comprimirImagen, confirmarCierre, protegerBorrador, LIMITE_SUBIDA };
 })();

@@ -14,6 +14,7 @@ from app.shared.domain.perfiles import Apariencia
 
 class AbrirChatRequest(BaseModel):
     despues_de: datetime | None = None  # sondeo incremental: solo mensajes posteriores
+    solo_lectura: bool = False          # consultar sin marcar como leído (p. ej. la tarjeta de contexto de Reportar)
 
 
 class AvisoExpiracion(BaseModel):

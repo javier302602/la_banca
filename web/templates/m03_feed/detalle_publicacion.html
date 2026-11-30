@@ -6,7 +6,7 @@
 
 {% block content %}
 <div class="contenedor-medio">
-  <p><a href="/feed">{{ t("detalle.volver") }}</a></p>
+  <p><a class="enlace-retorno" href="/feed">{{ t("detalle.volver") }}</a></p>
   <div id="mensajes" aria-live="polite"></div>
   <article class="card d-none" id="detalle">
     <div class="card-body">
@@ -30,6 +30,7 @@
   </article>
 </div>
 <span id="publicacion" data-id="{{ publicacion_id }}" hidden></span>
+{% include "parciales/dialogo_cerrar_publicacion.html" %}
 {% endblock %}
 
 {% block scripts %}<script src="/static/js/feed.js"></script>{% endblock %}

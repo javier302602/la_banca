@@ -308,13 +308,18 @@
       "descripcion_invalida": "Escribe una descripción de 1 a 500 caracteres.",
       "publicando": "Publicando tu aviso…",
       "fallo": "No se pudo publicar. Tus datos se conservaron. Selecciona Reintentar publicación.",
-      "reintentar": "Reintentar publicación"
+      "reintentar": "Reintentar publicación",
+      "cerrada_ir_mias": "Se cerró «{titulo}». Volviendo a Mis publicaciones…"
     },
     "reportes": {
-      "volver": "Volver"
+      "volver": "Volver",
+      "volver_publicacion": "← Volver a la publicación",
+      "volver_chat": "← Volver al chat",
+      "de_publicacion": "Publicación de",
+      "de_chat": "Chat con"
     },
     "iconos_tipo": {
-      "NECESITO": "bi-life-preserver",
+      "NECESITO": "bi-search",
       "OFREZCO": "bi-gift",
       "ACTIVIDAD": "bi-people"
     },

@@ -75,6 +75,7 @@ const Banca = {
   alerta() {}, limpiar() {}, el: () => ({}), restante: () => "", refrescarRestantes() {},
 };
 const ctx = { console, Banca, Event: class { constructor(type) { this.type = type; } }, URLSearchParams, Math,
+  location: { search: "", pathname: "/feed" }, history: { replaceState() {} },  // filtro en la URL (S19)
   setInterval: (fn, ms) => intervalos.push({ fn, ms }),
   IntersectionObserver: class { observe() {} },
   document: { visibilityState: "visible", body: { dataset: { pagina: "feed" } }, getElementById: (id) => nodos[id] } };

@@ -89,7 +89,7 @@ def test_responder_muestra_la_publicacion(contexto, pagina, usuarios):
     iniciar_sesion(contexto, "caro@unas.edu.pe")
     pagina.goto(f"/publicaciones/{pid}/responder")
     pagina.locator("#contexto:not(.d-none)").wait_for()
-    assert pagina.inner_text("#contexto-autor") == "beto_9"
+    assert pagina.inner_text("#contexto-autor") == "@beto_9"  # S19: @nickname
     assert pagina.inner_text("#contexto-titulo").startswith("Publicación")
     assert pagina.locator("#contexto-tipo.etiqueta-tipo").count() == 1
 

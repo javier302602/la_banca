@@ -30,12 +30,21 @@
       document.getElementById("contexto-titulo").textContent = p.titulo;
       document.getElementById("contexto-descripcion").textContent = p.descripcion;
       document.getElementById("contexto").classList.remove("d-none");
+      if (p.chat_existente_id) {  // RF-CHT-23 / P-05: ya hay un chat sobre este aviso → «Abrir chat»
+        formulario.hidden = true;
+        document.getElementById("abrir-chat").href = `/chats/${encodeURIComponent(p.chat_existente_id)}`;
+        document.getElementById("chat-existente").classList.remove("d-none");
+      }
     }).catch((error) => {
       if (error.status === 401) return;
       alerta(mensajes, error.message, error.status === 410 ? "secondary" : "danger");
       if (error.status === 410) formulario.querySelectorAll("textarea, input, button").forEach((n) => { n.disabled = true; });
     });
     contador(document.getElementById("texto"), document.getElementById("contador-texto"), 500);
+    // ADR-019: «← Volver a la publicación» con un mensaje escrito pide confirmar antes de descartarlo
+    const borrador = Banca.protegerBorrador(
+      () => !formulario.hidden && Boolean(document.getElementById("texto").value.trim() || document.getElementById("imagen").files.length),
+      [document.querySelector(".enlace-retorno")]);
     formulario.addEventListener("submit", async (evento) => {
       evento.preventDefault();
       const boton = formulario.querySelector("[type=submit]");
@@ -43,6 +52,7 @@
       limpiarErrores(formulario);
       try {
         const r = await api(`/api/publicaciones/${id}/respuestas`, { metodo: "POST", formulario: await datosMensaje() });
+        borrador.soltar();
         location.href = `/chats/${encodeURIComponent(r.chat_id)}`;
       } catch (error) {
         const extra = error.datos.chat_id  // RF-CHT-23

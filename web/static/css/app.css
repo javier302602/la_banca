@@ -427,7 +427,7 @@ main h1, main h1.h4 { font-size: var(--lb-fuente-tamano-titulo); font-weight: va
 /* Fase 5: el menú de un admin tiene «Admin»; para que quepa entre 768 y 1199 px, el perfil queda solo con el
  * ícono (el texto sigue disponible para lectores de pantalla y como tooltip) */
 @media (min-width: 768px) and (max-width: 1199.98px) {
-  .barra:has(#nav-admin) #nav-nickname .texto-nickname { position: absolute; width: 1px; height: 1px; overflow: hidden;
+  .barra:has(#nav-admin) #nav-nickname .texto-perfil { position: absolute; width: 1px; height: 1px; overflow: hidden;
                                                           clip: rect(0 0 0 0); white-space: nowrap; }
   /* y los enlaces sin ícono, como en tableta: deja sitio al contador de reportes (aunque tenga 3 cifras) */
   .barra:has(#nav-admin) .navbar-nav .nav-link .bi { display: none; }
@@ -447,3 +447,7 @@ main h1, main h1.h4 { font-size: var(--lb-fuente-tamano-titulo); font-weight: va
                       background: var(--lb-color-primario-suave); }
 .codigo-publicacion dt { font-weight: var(--lb-fuente-peso-semibold); }
 .codigo-publicacion dd { margin: 0; font-size: var(--lb-fuente-tamano-lg); font-weight: var(--lb-fuente-peso-negrita); }
+
+/* --- Navegación (Unidad III, S19): retornos explícitos de al menos 24×24 px (WCAG 2.5.8, ADR-019 decisión 4) - */
+.enlace-retorno { display: inline-flex; align-items: center; min-height: 1.5rem; min-width: 1.5rem;
+                  padding-block: var(--lb-espacio-1); font-weight: var(--lb-fuente-peso-semibold); }

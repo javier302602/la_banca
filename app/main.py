@@ -42,6 +42,7 @@ from app.jobs.ea05_depurar_contenido_reportado.endpoint import router as ea05_de
 from app.jobs.ea07_eliminar_cuentas_no_activadas.endpoint import router as ea07_eliminar_cuentas_no_activadas
 from app.jobs.arranque import programar_al_arrancar
 from app.salud import router as salud
+from app.shared.security.session import sesion_de_pagina_de_error
 from app.shared.config.provider import verificar_entorno
 from app.shared.version import VERSION
 from app.shared.db.migraciones import aplicar_al_arrancar as aplicar_migraciones_al_arrancar
@@ -87,8 +88,9 @@ async def manejar_http(request: Request, error: StarletteHTTPException):
     codigo, mensaje = ERRORES_HTTP[error.status_code], t(f"error.{error.status_code}.mensaje")
     if request.url.path.startswith(PREFIJOS_SIN_PAGINA) or request.url.path in ("/api", "/jobs"):
         return JSONResponse({"detail": mensaje, "codigo": codigo}, status_code=error.status_code, headers=error.headers)
+    sesion = await sesion_de_pagina_de_error(request)
     return plantillas.TemplateResponse(
-        request, "error.html", {"sesion": None, "codigo": error.status_code},
+        request, "error.html", {"sesion": sesion, "codigo": error.status_code},
         status_code=error.status_code, headers={**(error.headers or {}), "Cache-Control": "no-store"})
 
 

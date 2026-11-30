@@ -146,25 +146,7 @@
     /* ---- Cancelar o salir con un borrador: se advierte antes de descartarlo (ADR-019, flujo F-01) ---------- */
     const conBorrador = () => !terminado && Boolean(tipoElegido() || titulo.value.trim() || descripcion.value.trim()
                                                     || elegidas.length || entradaVideo.files.length);
-    const dialogoDescartar = document.getElementById("dialogo-descartar");
-    let saliendo = false;
-    document.getElementById("cancelar").addEventListener("click", (evento) => {
-      if (!conBorrador()) return;
-      evento.preventDefault();
-      dialogoDescartar.showModal();
-      document.getElementById("seguir-editando").focus();
-    });
-    document.getElementById("seguir-editando").addEventListener("click", () => dialogoDescartar.close());
-    document.getElementById("descartar").addEventListener("click", () => {
-      saliendo = true;
-      location.href = document.getElementById("cancelar").getAttribute("href");
-    });
-    // Volver con el navegador, cerrar la pestaña o usar otro enlace: aviso nativo del navegador
-    window.addEventListener("beforeunload", (evento) => {
-      if (saliendo || !conBorrador()) return;
-      evento.preventDefault();
-      evento.returnValue = "";
-    });
+    Banca.protegerBorrador(conBorrador, [document.getElementById("cancelar")]);
   }
 
   if (pagina === "mis-publicaciones") {

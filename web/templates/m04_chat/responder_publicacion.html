@@ -6,7 +6,7 @@
 
 {% block content %}
 <div class="contenedor-medio">
-  <p><a href="/publicaciones/{{ publicacion_id }}">{{ t("responder.volver") }}</a></p>
+  <p><a class="enlace-retorno" href="/publicaciones/{{ publicacion_id }}">{{ t("responder.volver") }}</a></p>
   <h1 class="h4 mb-3"><i class="bi bi-reply icono-titulo" aria-hidden="true"></i>{{ t("responder.titulo") }}</h1>
   <div id="mensajes" aria-live="polite"></div>
   <article class="card mb-3 d-none" id="contexto" aria-labelledby="contexto-titulo">
@@ -17,6 +17,8 @@
       <p class="small mb-0 contenido-libre" id="contexto-descripcion"></p>
     </div>
   </article>
+  {# Si ya hay un chat con esta persona sobre el aviso, se ofrece abrirlo en lugar de responder (RF-CHT-23) #}
+  <p class="d-none" id="chat-existente"><a class="btn btn-primary" id="abrir-chat" href="#">{{ t("js.feed.abrir_chat") }}</a></p>
   <form id="form-mensaje" novalidate>
     <div class="mb-3">
       <label class="form-label" for="texto">{{ t("responder.primer_mensaje") }}</label>
@@ -37,6 +39,7 @@
   </form>
 </div>
 <span id="publicacion" data-id="{{ publicacion_id }}" hidden></span>
+{% include "parciales/dialogo_descartar.html" %}
 {% endblock %}
 
 {% block scripts %}<script src="/static/js/chat.js"></script>{% endblock %}

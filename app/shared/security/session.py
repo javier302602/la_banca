@@ -115,6 +115,15 @@ async def get_sesion_actual(request: Request, db: AsyncDatabase = Depends(get_da
     return await _validador(db).validar(request.cookies.get(COOKIE_SESION), es_interaccion)
 
 
+async def sesion_de_pagina_de_error(request: Request) -> SesionActual | None:
+    """404/405 conservan la barra de sesión (Unidad III, ADR-019 #28). Sin reiniciar la inactividad y sin fallar:
+    si la base no responde, la página de error se muestra igual, sin sesión."""
+    try:
+        return await _validador(await get_database()).validar(request.cookies.get(COOKIE_SESION), False)
+    except Exception:
+        return None
+
+
 async def get_sesion_admin(sesion: SesionActual = Depends(get_sesion_actual)) -> SesionActual:
     """Fase 5: exige que el correo de la cuenta esté en ADMIN_EMAILS."""
     if not sesion.es_admin:

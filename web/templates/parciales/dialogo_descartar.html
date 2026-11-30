@@ -1,0 +1,10 @@
+{# «¿Descartar el borrador?» antes de salir con texto escrito (ADR-019 decisión 4; flujo F-01). Publicar y
+   Responder lo usan con Banca.confirmarDescarte(). #}
+<dialog class="dialogo-reporte" id="dialogo-descartar" aria-labelledby="titulo-descartar">
+  <h2 class="h5" id="titulo-descartar">{{ t("publicar.descartar_titulo") }}</h2>
+  <p>{{ t("publicar.descartar_texto") }}</p>
+  <div class="d-flex flex-wrap gap-2 justify-content-end">
+    <button class="btn btn-outline-secondary" type="button" id="seguir-editando">{{ t("publicar.seguir_editando") }}</button>
+    <button class="btn btn-danger" type="button" id="descartar">{{ t("publicar.descartar") }}</button>
+  </div>
+</dialog>

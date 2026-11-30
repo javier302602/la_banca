@@ -105,3 +105,15 @@ def test_imagen_solo_para_participantes():
         asyncio.run(h.imagen("intruso", cid, mid))
     with pytest.raises(NoEncontrado):
         asyncio.run(h.imagen("autor", cid, "no-existe"))
+
+
+def test_solo_lectura_no_marca_como_leido():
+    """Unidad III (S19, #19): la tarjeta de contexto de Reportar consulta el chat sin tocar «N nuevos»."""
+    h, chats, _, reloj = _handler()
+    cid = _chat(chats, reloj)
+    assert asyncio.run(h.handle("autor")).items[0].no_leidos
+    r = asyncio.run(h.abrir("autor", cid, AbrirChatRequest(solo_lectura=True)))
+    assert r.titulo_publicacion == "t" and r.nickname_contraparte == "nick_lector"   # datos para el contexto
+    assert asyncio.run(h.handle("autor")).items[0].no_leidos                       # sigue sin leer
+    asyncio.run(h.abrir("autor", cid))
+    assert not asyncio.run(h.handle("autor")).items[0].no_leidos

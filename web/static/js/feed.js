@@ -93,8 +93,15 @@
       finally { cargando = false; }
     }
 
+    // El filtro vive también en la URL (?tipo=ACTIVIDAD): se mantiene al recargar la página (S19, P-02)
+    const enUrl = new URLSearchParams(location.search).get("tipo");
+    if (enUrl && [...filtro.options].some((o) => o.value === enUrl)) {
+      filtro.value = enUrl;
+      quitarFiltro.classList.remove("d-none");
+    }
     filtro.addEventListener("change", () => {
       quitarFiltro.classList.toggle("d-none", !filtro.value);
+      history.replaceState(null, "", filtro.value ? `?tipo=${encodeURIComponent(filtro.value)}` : location.pathname);
       bloquesCargados = 0;
       cargarDesdeCero();
     });
@@ -161,6 +168,19 @@
       if (p.puede_responder) acciones.append(el("a", { class: "btn btn-primary", href: `/publicaciones/${enlaceId}/responder` }, icono("bi-reply"), ` ${t("feed.responder")}`));
       if (p.chat_existente_id) acciones.append(el("a", { class: "btn btn-primary", href: `/chats/${encodeURIComponent(p.chat_existente_id)}` }, icono("bi-chat-text"), ` ${t("feed.abrir_chat")}`));
       if (p.puede_reportar) acciones.append(el("a", { class: "btn btn-outline-danger", href: `/publicaciones/${enlaceId}/reportar` }, icono("bi-flag"), ` ${t("feed.reportar")}`));
+      if (p.es_propia) {  // ADR-019 #15: también se cierra desde el detalle, con la misma confirmación por título
+        const cerrar = el("button", { type: "button", class: "btn btn-outline-danger", id: "cerrar-publicacion" },
+          icono("bi-x-circle"), ` ${t("publicaciones.cerrar")}`);
+        cerrar.addEventListener("click", async () => {
+          if (!await Banca.confirmarCierre(p.titulo)) { cerrar.focus(); return; }
+          try {
+            await api(`/api/publicaciones/${enlaceId}/cerrar`, { metodo: "POST" });
+            alerta(mensajes, t("publicaciones.cerrada_ir_mias", { titulo: p.titulo }), "success");
+            setTimeout(() => { location.href = "/publicaciones/mias"; }, 1200);  // wireflow: GUI-02 → GUI-07
+          } catch (error) { if (error.status !== 401) alerta(mensajes, error.message); }
+        });
+        acciones.append(cerrar);
+      }
       tarjeta.classList.remove("d-none");
     }).catch((error) => {
       if (error.status !== 401) alerta(mensajes, error.message, error.status === 410 ? "secondary" : "danger");  // RF-FED-10

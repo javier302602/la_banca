@@ -9,6 +9,7 @@
   <p class="display-6 text-body-secondary mb-2">{{ codigo }}</p>
   <h1 class="h4 mb-3">{{ t("error." ~ codigo ~ ".titulo") }}</h1>
   <p class="mb-4">{{ t("error." ~ codigo ~ ".mensaje") }}</p>
-  <a class="btn btn-primary" href="/feed">{{ t("error.ir_al_inicio") }}</a>
+  {# Con sesión vuelve a Ahora; sin sesión, a la portada (ADR-019, ruta R-04) #}
+  <a class="btn btn-primary" href="{{ '/feed' if sesion else '/' }}">{{ t("error.ir_al_inicio") }}</a>
 </div>
 {% endblock %}

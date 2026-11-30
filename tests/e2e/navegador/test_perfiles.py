@@ -51,7 +51,7 @@ def test_editar_perfil_y_verlo_en_feed_detalle_y_chat(contexto, servidor, usuari
         q.goto(f"/publicaciones/{pid}")
         enlace = q.locator("#autor a.autor")
         enlace.wait_for()
-        assert enlace.inner_text().strip() == "ana_07"  # las iniciales no ensucian el nombre
+        assert enlace.inner_text().strip() == "@ana_07"  # las iniciales no ensucian el nombre (S19: @nickname)
         enlace.click()
         q.wait_for_url("**/perfiles/ana_07")
         q.locator("#perfil:not([hidden])").wait_for()
