@@ -7,6 +7,32 @@ El formato sigue [Keep a Changelog 1.1.0](https://keepachangelog.com/es-ES/1.1.0
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-11-30
+
+Unidad III (sesiones 17 a 21): reglas de UX de `docs/unidad3/` (ADR-017 a ADR-021) aplicadas sobre la v2.1, sin
+quitar funciones. El ADR-022 documenta el mapa del sitio v2.1 y las desviaciones.
+
+### Added
+- **S17 · Portada (ADR-017):** titular «Entre clases también hay planes», una acción principal y una secundaria,
+  ejemplos informativos con el mismo formato y las dos reglas de 24 horas juntas.
+- **S18 · Publicar (ADR-018):** mensajes exactos de validación, código de referencia global `LB-001`, estados
+  «Publicando tu aviso…», fallo con «Reintentar publicación» y confirmación; aviso antes de descartar un borrador y
+  cierre de publicaciones con confirmación por título.
+- **S19 · Navegación (ADR-019, ADR-022):** menú «Mi perfil», retornos explícitos, filtro en la URL, «Cerrar
+  publicación» desde el detalle, tarjeta de contexto en Reportar (sin marcar el chat como leído) y páginas de
+  error con la barra de sesión.
+- **S20 · Responsividad (ADR-020):** cortes en 520, 768 y 1024 px; resumen de Ahora; botón «Menú» de 44×44 con
+  Escape; bandeja y detalle en paralelo desde 1024 px (misma plantilla parcial del detalle); controles de 44 px,
+  pie de 36 px, salto al contenido y `:focus-visible`.
+- **Pruebas:** escenarios E-01 y E-02, puntos P-01 a P-06, pruebas TP de las sesiones 20 y 21 y
+  `docs/unidad3/trazabilidad_implementacion.csv` (regla → código → prueba).
+
+### Changed
+- **S21 · Sistema visual (ADR-021):** colores, radios (8 y 12 px) e Inter de `tokens.csv`; botón principal morado
+  sólido (sin degradado); foco ámbar; estados de `componentes.csv`. El modo oscuro mantiene el fondo `#0b0b0f`.
+  Contraste AA verificado en ambos modos.
+- El ícono de «Necesito» pasa a una lupa (`bi-search`) y los autores se muestran como `@nickname`.
+
 ## [2.1.0] - 2026-11-29
 
 Fases 1 a 5 de mejoras.
@@ -123,7 +149,8 @@ MVP según el SRS v1.9 (136 RF, 50 RN y 38 RNF; ver `docs/auditoria_cumplimiento
 - **Operación:** respaldo con `mongodump` y workflow diario cifrado, prueba de carga con Locust, pruebas e2e en
   Chromium, Firefox y WebKit.
 
-[Unreleased]: https://example.invalid/la-banca/compare/v2.1.0...HEAD
+[Unreleased]: https://example.invalid/la-banca/compare/v2.2.0...HEAD
+[2.2.0]: https://example.invalid/la-banca/compare/v2.1.0...v2.2.0
 [2.1.0]: https://example.invalid/la-banca/compare/v2.0.0...v2.1.0
 [2.0.0]: https://example.invalid/la-banca/compare/v1.0.0...v2.0.0
 [1.0.0]: https://example.invalid/la-banca/releases/tag/v1.0.0
