@@ -224,7 +224,11 @@ const Banca = (() => {
   }
 
   function contador(campo, salida, maximo) {  // RF-PUB-12
-    const actualizar = () => { salida.textContent = t("contador", { usados: campo.value.trim().length, maximo }); };
+    const actualizar = () => {
+      const usados = campo.value.trim().length;
+      salida.textContent = t("contador", { usados, maximo });
+      salida.classList.toggle("contador-limite", usados >= maximo);  // S21: estado «límite» del contador
+    };
     campo.addEventListener("input", actualizar);
     actualizar();
   }

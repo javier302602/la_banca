@@ -37,19 +37,25 @@ vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(process.argv[1], "utf8") + ";globalThis.Banca = Banca;", ctx);
 const oyentes = {};
 const campo = { value: "  hola  ", addEventListener: (tipo, fn) => { oyentes[tipo] = fn; } };
-const salida = { textContent: "" };
+const clases = new Set();
+const salida = { textContent: "", classList: { toggle: (c, estado) => (estado ? clases.add(c) : clases.delete(c)) } };
 ctx.Banca.contador(campo, salida, 80);
 const inicial = salida.textContent;
 campo.value = "x".repeat(45);
 oyentes.input();
-console.log(JSON.stringify({ inicial, escrito: salida.textContent }));
+const escrito = salida.textContent, limiteAntes = clases.has("contador-limite");
+campo.value = "x".repeat(80);
+oyentes.input();
+console.log(JSON.stringify({ inicial, escrito, limiteAntes, limite: clases.has("contador-limite") }));
 """
 
 
 @requiere_node
 def test_contador_de_caracteres():
-    """RF-PUB-12: muestra «usados/máximo» al cargar y mientras se escribe (tras la normalización)."""
-    assert _node(CONTADOR_JS, str(RAIZ / "web/static/js/app.js")) == {"inicial": "4/80", "escrito": "45/80"}
+    """RF-PUB-12: muestra «usados/máximo» al cargar y mientras se escribe (tras la normalización).
+    S21 (componentes.csv): al llegar al máximo, el contador pasa al estado «límite»."""
+    assert _node(CONTADOR_JS, str(RAIZ / "web/static/js/app.js")) == {
+        "inicial": "4/80", "escrito": "45/80", "limiteAntes": False, "limite": True}
 
 
 FEED_JS = r"""

@@ -63,7 +63,7 @@ def test_app_css_sin_colores_literales_y_solo_tokens_existentes():
     usados = set(re.findall(r"var\(--lb-([a-z0-9-]+)", css))
     definidos = {nombre for nombre, _, _ in exportar_tokens.leer_css(TOKENS_CSS)}
     assert usados and not (usados - definidos), usados - definidos
-    assert {"color-primario", "espacio-4", "fuente-tamano-xl", "radio-lg"} <= usados
+    assert {"color-primario", "espacio-4", "fuente-tamano-xl", "radio-md", "radio-sm"} <= usados
 
 
 def test_mobile_first_con_los_puntos_de_quiebre_del_diseno():
@@ -92,3 +92,51 @@ def test_plantillas_sin_rejilla_de_bootstrap_ni_anchos_en_linea():
         html = plantilla.read_text(encoding="utf-8")
         assert not re.search(r"\bcol-(sm|md|lg|xl)-\d+|style=\"max-width", html), plantilla.name
     assert "col-md" not in (RAIZ / "web/static/js/feed.js").read_text(encoding="utf-8")
+
+
+def _luminancia(color: str) -> float:
+    canales = [int(color[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+    lineal = [c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4 for c in canales]
+    return 0.2126 * lineal[0] + 0.7152 * lineal[1] + 0.0722 * lineal[2]
+
+
+def _contraste(a: str, b: str) -> float:
+    claro, oscuro = sorted((_luminancia(a), _luminancia(b)), reverse=True)
+    return (claro + 0.05) / (oscuro + 0.05)
+
+
+# (texto o elemento, fondo, mínimo): 4,5:1 para texto (WCAG 1.4.3) y 3:1 para foco y bordes de campo (WCAG 1.4.11)
+PARES_CONTRASTE = [
+    ("texto", "fondo", 4.5), ("texto", "superficie", 4.5), ("texto-secundario", "fondo", 4.5),
+    ("texto-secundario", "superficie", 4.5), ("primario", "fondo", 4.5), ("primario", "superficie", 4.5),
+    ("sobre-primario", "primario", 4.5), ("sobre-primario", "primario-fuerte", 4.5), ("peligro", "superficie", 4.5),
+    ("secundario", "superficie", 4.5), ("texto", "primario-suave", 4.5), ("texto-hora", "fondo-chat", 4.5),
+    ("necesito-texto", "necesito-fondo", 4.5), ("ofrezco-texto", "ofrezco-fondo", 4.5),
+    ("actividad-texto", "actividad-fondo", 4.5),
+    ("foco", "fondo", 3), ("foco", "superficie", 3), ("borde-campo", "fondo", 3), ("borde-campo", "superficie", 3),
+]
+
+
+def test_contraste_aa_de_los_tokens_en_ambos_modos():
+    """Unidad III (S21): con los colores de tokens.csv, texto, botones, chips de tipo y foco cumplen AA."""
+    for modo in ("claro", "oscuro"):
+        colores = {nombre: token["value"] for nombre, token in TOKENS_JSON[modo]["color"].items()}
+        bajos = [(a, b, round(_contraste(colores[a], colores[b]), 2)) for a, b, minimo in PARES_CONTRASTE
+                 if _contraste(colores[a], colores[b]) < minimo]
+        assert not bajos, (modo, bajos)
+
+
+def test_colores_y_radios_de_tokens_csv_s21():
+    """ADR-021: colores, radios (8 y 12 px) e Inter de docs/unidad3/sesion_21/documentacion/tokens.csv; el modo
+    oscuro mantiene el fondo #0b0b0f y el botón principal es sólido (sin degradado)."""
+    claro = {nombre: token["value"] for nombre, token in TOKENS_JSON["claro"]["color"].items()}
+    assert {k: claro[k] for k in ("primario", "primario-fuerte", "fondo", "superficie", "borde", "texto",
+                                  "texto-secundario", "foco")} == {
+        "primario": "#4f3cc9", "primario-fuerte": "#3b28a8", "fondo": "#f4f2fa", "superficie": "#ffffff",
+        "borde": "#d8d2ea", "texto": "#1a1730", "texto-secundario": "#524d6b", "foco": "#c07816"}
+    radios = TOKENS_JSON["global"]["borderRadius"]
+    assert radios["sm"]["value"] == "0.5rem" and radios["md"]["value"] == "0.75rem"
+    assert TOKENS_JSON["global"]["fontFamilies"]["base"]["value"].startswith("Inter, system-ui")
+    assert TOKENS_JSON["oscuro"]["color"]["fondo"]["value"] == "#0b0b0f"
+    reglas_primario = re.findall(r"\.btn-primary[^{]*\{[^}]*\}",_sin_comentarios(APP_CSS))
+    assert reglas_primario and not any("gradient" in regla for regla in reglas_primario)
