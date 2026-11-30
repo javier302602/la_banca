@@ -78,6 +78,10 @@ def test_2_5_8_objetivos_de_al_menos_24_px(navegador, servidor, escenario):
         for ancho in (360, 1366):
             contexto, pagina = _abrir(navegador, servidor, ruta, correo, listo, viewport={"width": ancho, "height": 900})
             try:
+                # medir con la página cargada del todo: hojas de estilo, imágenes y fuentes (si no, un control
+                # puede medirse con los estilos por omisión del navegador)
+                pagina.wait_for_load_state("load")
+                pagina.evaluate("document.fonts.ready.then(() => true)")
                 if ancho == 360 and correo:
                     pagina.click(".navbar-toggler")  # también los enlaces del menú desplegado
                     pagina.locator("#nav-principal.show").wait_for()
