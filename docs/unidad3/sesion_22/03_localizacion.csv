@@ -1,0 +1,12 @@
+﻿elemento,dato_canonico,es-PE_esperado,en-US_esperado,resultado_observado_es-PE,resultado_observado_en-US,observaciones
+Idioma del documento (lang),es-PE / en-US,es-PE,en-US,es-PE,en-US,Medido con Chromium automatizado (document.documentElement.lang)
+Vencimiento de LB-018,2026-12-01T14:59:00Z (zona America/Lima),"1 dic. 2026, 9:59 a. m.","Dec 1, 2026, 9:59 AM","1 dic. 2026, 9:59 a. m.","Dec 1, 2026, 9:59 AM","Intl.DateTimeFormat con dateStyle medium, timeStyle short"
+Tiempo restante de LB-018,1439 minutos,23 h 59 min,23 hr 59 min,23 h 59 min,23 hr 59 min,Intl.NumberFormat con style unit
+Publicado (LB-016),715 minutos transcurridos,hace 12 horas,12 hours ago,hace 12 horas,12 hours ago,Intl.RelativeTimeFormat
+Cupo activo,1 de 3 publicaciones propias,1 de 3,1 of 3,1 de 3,1 of 3,Se actualiza a 2 de 3 (2 of 3) tras publicar
+Resultados (filtro Necesito),1,1 resultado,1 result,1 resultado,1 result,Intl.PluralRules (forma singular)
+Resultados (sin filtro),4,4 resultados,4 results,4 resultados,4 results,Intl.PluralRules (forma plural)
+Tipos de publicación,Necesito / Ofrezco / Actividad,Necesito / Ofrezco / Actividad,I need / I offer / Activity,Necesito / Ofrezco / Actividad,I need / I offer / Activity,"El valor interno no cambia; solo la etiqueta visible"
+Error de título vacío,título vacío (regla RF-PUB-03: 1–80),El campo «Título» debe tener entre 1 y 80 caracteres.,The “Title” field must be 1 to 80 characters long.,El campo «Título» debe tener entre 1 y 80 caracteres.,The “Title” field must be 1 to 80 characters long.,Alineado con SRS v1.9 y la_banca v2.2; se traduce en vivo si el error está visible
+Control de adjunto (sin archivo),archivo=ninguno,Elegir archivo · Ningún archivo seleccionado,Choose file · No file chosen,Elegir archivo · Ningún archivo seleccionado,Choose file · No file chosen,Reemplaza texto nativo del navegador para respetar es-PE y en-US
+Moneda (PEN),No aplica en La Banca,No aplica (sin transacciones monetarias),Not applicable (non-transactional platform),No aplica,Not applicable,"La Banca no gestiona montos ni pagos; en su lugar se localizan fechas, horas, duraciones, tiempos relativos, cupos y plurales con Intl"

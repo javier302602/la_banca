@@ -1,4 +1,4 @@
-"""Unidad III · Sesión 19 (ADR-019, ampliado por ADR-022): navegación, flujos y retornos en el navegador.
+"""Unidad III · Sesión 19 (ADR-019, ampliado por ADR-023): navegación, flujos y retornos en el navegador.
 
 Puntos de interacción P-01 a P-06 (docs/unidad3/sesion_19/puntos_interaccion.csv) y hallazgos #15, #19 y #28.
 """
@@ -34,7 +34,7 @@ def test_p01_menu_seccion_activa_insignia_y_admin(navegador, servidor, usuarios)
             assert [m.split("\n")[0].strip() for m in menu] == MENU
             activo = p.locator("#nav-principal [aria-current=page]")
             assert activo.count() == 1 and nombre in activo.inner_text()
-        # A la derecha: Mi perfil y Cerrar sesión; «Admin» solo para administradores (ADR-022)
+        # A la derecha: Mi perfil y Cerrar sesión; «Admin» solo para administradores (ADR-023)
         assert p.locator("#nav-nickname").inner_text().strip() == "Mi perfil"
         assert p.locator("[data-cerrar-sesion]").count() == 1 and p.locator("#nav-admin").count() == 0
         q = dani.new_page()

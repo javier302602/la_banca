@@ -1,3 +1,5 @@
+> **Copia de referencia en S21.** Documento original en [../../sesion_19/ADR-019.md](../../sesion_19/ADR-019.md).
+
 # ADR-019 · Arquitectura de información, navegación y rutas de retorno
 
 **Estado** · Propuesto (continuidad de [ADR-017](../../sesion_17/ADR-017.md) y [ADR-018](../../sesion_18/ADR-018.md) sobre la especificación v1.9).

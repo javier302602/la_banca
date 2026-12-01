@@ -1,21 +1,21 @@
-﻿token;categoria;valor;uso;fuente
-color-primary;color;#4f3cc9;Acciones principales y enlaces activos;S20/style.css
-color-primary-dark;color;#3b28a8;Hover y accion primaria;S20/style.css
-color-background;color;#f4f2fa;Fondo general;S20/style.css
-color-surface;color;#ffffff;Paneles y tarjetas;S20/style.css
-color-border;color;#d8d2ea;Bordes y divisores;S20/style.css
-color-text;color;#1a1730;Texto principal;S20/style.css
-color-muted;color;#524d6b;Texto secundario;S20/style.css
-color-focus;color;#c07816;Indicador de foco visible;S20/style.css
-font-family;typography;Inter, system-ui, sans-serif;"Tipografia de interfaz; fallback del sistema";S21/prototipo
-font-size-body;typography;15px;Texto base;S21/prototipo
-font-size-h1;typography;30px;"Titulo principal desktop; 26px movil";S21/prototipo
-space-1;spacing;4px;Separacion minima;Escala S20
-space-2;spacing;8px;Separacion compacta;Escala S20
-space-3;spacing;12px;Separacion de controles;S20/style.css
-space-4;spacing;16px;Padding de paneles;S20/style.css
-space-6;spacing;24px;Separacion de secciones;S20
-radius-sm;border-radius;8px;Controles y botones;S20/style.css
-radius-md;border-radius;12px;Tarjetas y paneles;S20/style.css
-breakpoint-mobile;responsive;480px;Ajustes de movil estrecho;S21/prototipo
-breakpoint-tablet;responsive;800px;Cambio de dos columnas a una;S21/prototipo
+﻿token,categoria,valor,uso,fuente,contraste_verificado
+color-primary,color,#4f3cc9,Acciones principales y enlaces activos,S20/style.css,"7.44:1 sobre #ffffff (cumple WCAG AA/AAA >= 4.5:1)"
+color-primary-dark,color,#3b28a8,Hover y accion primaria,S20/style.css,"10.22:1 sobre #ffffff (cumple WCAG AA/AAA >= 4.5:1)"
+color-background,color,#f4f2fa,Fondo general,S20/style.css,"15.65:1 con color-text #1a1730 (cumple WCAG AA/AAA)"
+color-surface,color,#ffffff,Paneles y tarjetas,S20/style.css,"17.37:1 con color-text #1a1730 (cumple WCAG AA/AAA)"
+color-border,color,#d8d2ea,Bordes decorativos y divisores,S20/style.css,"1.47:1 sobre #ffffff (solo divisor decorativo; campos usan borde >= 3:1 en app real: #857ca9 = 3.85:1)"
+color-text,color,#1a1730,Texto principal,S20/style.css,"17.37:1 sobre #ffffff y 15.65:1 sobre #f4f2fa (cumple WCAG AA/AAA)"
+color-muted,color,#524d6b,Texto secundario,S20/style.css,"7.98:1 sobre #ffffff y 7.19:1 sobre #f4f2fa (cumple WCAG AA/AAA)"
+color-focus,color,#c07816,Indicador de foco visible,S20/style.css,"3.54:1 sobre #ffffff y 3.19:1 sobre #f4f2fa (cumple WCAG 1.4.11 >= 3:1)"
+font-family,typography,"Inter, system-ui, sans-serif",Tipografia de interfaz con fallback del sistema,S21/prototipo,"N/A (familia tipografica)"
+font-size-body,typography,15px,"Texto base del prototipo S21 (en ADR-020 y la_banca v2.2 se mantiene 16px base para legibilidad movil)",S21/prototipo,"N/A (tamano; recomendable 16px en produccion)"
+font-size-h1,typography,30px,"Titulo principal desktop (30px) y movil (26px) en prototipo S21",S21/prototipo,"N/A (texto grande >= 24px)"
+space-1,spacing,4px,Separacion minima,Escala S20,"N/A (espaciado)"
+space-2,spacing,8px,Separacion compacta,Escala S20,"N/A (espaciado)"
+space-3,spacing,12px,Separacion de controles,S20/style.css,"N/A (espaciado)"
+space-4,spacing,16px,Padding de paneles,S20/style.css,"N/A (espaciado)"
+space-6,spacing,24px,Separacion de secciones,Escala S20,"N/A (espaciado)"
+radius-sm,border-radius,8px,Controles y botones,S20/style.css,"N/A (radio)"
+radius-md,border-radius,12px,Tarjetas y paneles,S20/style.css,"N/A (radio)"
+breakpoint-mobile,responsive,480px,"Corte local del prototipo S21 para movil estrecho (en ADR-020 y la_banca v2.2 rige 520px)",S21/prototipo,"N/A (reflow verificado en 390px)"
+breakpoint-tablet,responsive,800px,"Corte local del prototipo S21 de 2 columnas a 1 (en ADR-020 y la_banca v2.2 rigen 768px y 1024px)",S21/prototipo,"N/A (reflow verificado en 768px y 1280px)"

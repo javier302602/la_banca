@@ -1,11 +1,11 @@
-﻿componente;variantes;estados;uso;criterio
-Boton primario;"normal; hover; foco; deshabilitado";"activo; foco visible";Accion principal: publicar o responder;Contraste y foco perceptible
-Boton secundario;"normal; hover; foco";"activo; foco visible";Cancelar, volver o ver todos;No compite con accion primaria
-Chip de tipo;"Necesito; Ofrezco; Actividad";estatico;Identificar categoria de publicacion;Texto y color comunican categoria
-Tarjeta de publicacion;"Necesito; Ofrezco; Actividad; propia";"normal; seleccionada; hover";Resumen seleccionable en feed;Seleccion distinguible sin depender solo del color
-Panel de detalle;"resumen lateral; detalle completo";"contenido; propio; ajeno";Mostrar autor, descripcion, vigencia y acciones;Jerarquia y metadatos consistentes
-Campo de texto;"titulo; descripcion";"vacio; editando; invalido; valido";Captura de datos de publicacion;Etiqueta persistente y error asociado
-Selector de tipo;"radio Necesito; Ofrezco; Actividad";"sin seleccionar; seleccionado; foco";Elegir categoria de publicacion;Seleccion accesible por teclado
-Contador;"titulo 80; descripcion 500";"actualizando; limite";Comunicar longitud disponible;Actualizacion visible
-Aviso de estado;"informativo; error; exito";"visible; oculto";Feedback de validacion y registro;Mensaje textual claro y recuperable
-Navegacion;"desktop; movil";"normal; activo; menu abierto";Moverse entre Ahora, Publicar, Mis publicaciones y chats;aria-expanded y foco visibles
+﻿componente,variantes,estados,uso,criterio,evidencia
+Boton primario,"normal, hover, foco, deshabilitado","activo, foco visible",Accion principal: publicar o responder,Contraste >= 4.5:1 (7.44:1) y foco perceptible,evidencias/Capturas/Pantallas/EV-01_Ahora.PNG
+Boton secundario,"normal, hover, foco","activo, foco visible","Cancelar, volver o ver todos",No compite visualmente con la accion primaria,evidencias/Capturas/Pantallas/EV-03_Formulario_Completado.PNG
+Chip de tipo,"Necesito, Ofrezco, Actividad",estatico,Identificar categoria de publicacion,Texto y color comunican categoria sin depender solo del color,evidencias/Capturas/Pantallas/EV-01_Ahora.PNG
+Tarjeta de publicacion,"Necesito, Ofrezco, Actividad, propia","normal, seleccionada, hover",Resumen seleccionable en feed,Seleccion distinguible con borde y fondo (no solo color),evidencias/Capturas/Pantallas/EV-01_Ahora.PNG
+Panel de detalle,"resumen lateral, detalle completo","contenido, propio, ajeno","Mostrar autor, descripcion, vigencia y acciones",Jerarquia y metadatos consistentes entre lateral y vista completa,evidencias/Capturas/Pantallas/EV-02_Detalle_Publicacion.PNG
+Campo de texto,"titulo, descripcion","vacio, editando, invalido, valido",Captura de datos de publicacion,Etiqueta persistente y mensaje de error visible junto al campo,evidencias/Capturas/Pantallas/EV-04_Validacion_Error.PNG
+Selector de tipo,"radio Necesito, Ofrezco, Actividad","sin seleccionar, seleccionado, foco",Elegir categoria de publicacion,Seleccion operable por teclado (mejora fieldset/legend diferida a S22),evidencias/Capturas/Pantallas/EV-03_Formulario_Completado.PNG
+Contador,"titulo 80, descripcion 500","actualizando, limite",Comunicar longitud disponible en tiempo real,Actualizacion visible al escribir,evidencias/Capturas/Pantallas/EV-03_Formulario_Completado.PNG
+Aviso de estado,"informativo, error, exito","visible, oculto",Feedback de validacion y confirmacion de registro,Mensaje textual claro y recuperable,evidencias/Capturas/Pantallas/EV-05_Confirmacion_Publicacion.PNG
+Navegacion,"desktop, movil","normal, activo, menu abierto","Moverse entre Ahora, Publicar, Mis publicaciones y Mis chats",aria-expanded y foco visibles en escritorio y movil,evidencias/Capturas/Responsive/Movil_390/01_Ahora_Movil_390.png

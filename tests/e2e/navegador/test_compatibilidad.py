@@ -76,7 +76,7 @@ def test_flujos_principales(navegador, servidor, usuarios, registro_servidor, pe
         q = autor.new_page()
         q.goto("/feed")
         _pulsar(q, f"a[href='/publicaciones/{publicacion}']", movil)
-        # ≥ 1024 px: detalle en el panel de Ahora; por debajo, en /publicaciones/{id} (ADR-020, ADR-022)
+        # ≥ 1024 px: detalle en el panel de Ahora; por debajo, en /publicaciones/{id} (ADR-020, ADR-023)
         q.locator(f"#detalle:not(.d-none) #acciones a[href='/publicaciones/{publicacion}/responder']").wait_for()
         _pulsar(q, "#acciones a:has-text('Responder')", movil)
         q.fill("#texto", "Me interesan, ¿dónde te encuentro?")

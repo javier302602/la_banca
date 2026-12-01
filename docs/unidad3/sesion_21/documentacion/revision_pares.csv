@@ -1,0 +1,8 @@
+criterio,cumple_S_N,evidencia,observacion
+Tres pantallas conectadas (Ahora - Detalle - Publicar),S,prototipo/index.html; evidencias/Capturas/Pantallas/EV-01_Ahora.PNG a EV-05_Confirmacion_Publicacion.PNG,Flujo completo navegable en prototipo local con confirmacion y retorno a Ahora
+Continuidad visual con S19 y S20,S,documentacion/ADR-021.md; documentacion/tokens.csv,Conserva paleta morada #4f3cc9 identidad de tarjetas y orden de secciones de S19/S20
+Tokens visuales y contraste verificados,P,documentacion/tokens.csv,Modo claro cumple WCAG AA en texto y foco (7.44:1 a 17.37:1); se anota que color-border #d8d2ea (1.47:1) es solo decorativo y el modo oscuro requiere ajustes (resueltos en S22 y la_banca v2.2)
+Componentes y estados documentados,S,documentacion/componentes.csv; evidencias/Capturas/Pantallas/EV-04_Validacion_Error.PNG,Diez componentes con variantes y estados; se registra mejora pendiente de aria-describedby y fieldset/legend para S22
+Adaptacion responsive desktop/tablet/movil,S,evidencias/Capturas/Responsive/Desktop_1280/; Tablet_768/; Movil_390/,Tres anchos capturados sin desborde horizontal; se documenta que los cortes locales 480/800px difieren de 520/768/1024px de ADR-020 y la_banca v2.2
+Trazabilidad y matriz de pruebas completas,S,documentacion/matriz_trazabilidad.csv; documentacion/pruebas.csv,RQ-UX-01 a RQ-UX-06 enlazados con componentes pantallas TP-01..TP-10 y capturas con resultado observado
+Reproducibilidad sin dependencias externas,S,README.md; prototipo/index.html,Abre directamente en navegador local sin servidor ni base de datos; alcance y limites declarados con honestidad

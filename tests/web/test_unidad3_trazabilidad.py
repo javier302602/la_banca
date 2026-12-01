@@ -29,7 +29,7 @@ def test_cubre_las_sesiones_escenarios_y_puntos_de_interaccion():
     ids = " ".join(f["id"] for f in _filas())
     for esperado in ["S17-", "S18-", "S19-E-01", "S19-E-02", "S20-TP-01", "S20-TP-02", "S20-TP-03", "S20-TP-04",
                      "S20-TP-05", "S20-TP-06", "S21-TP-01", "S21-TP-04", "S21-TP-05", "S21-TP-06", "S21-TP-07",
-                     "S21-TP-08", "S21-TP-09", "S21-TP-10"]:
+                     "S21-TP-08", "S21-TP-09", "S21-TP-10", "S22-"]:
         assert esperado in ids, esperado
     pruebas = " ".join(f["prueba"] for f in _filas())
     for punto in ("p01", "p02", "p03", "p05_p06"):

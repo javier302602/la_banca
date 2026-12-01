@@ -1,3 +1,5 @@
+> **Copia de referencia en S21.** Documento original en [../../sesion_20/ADR-020.md](../../sesion_20/ADR-020.md).
+
 # ADR-020 · Estrategia de responsividad GUI para «La Banca»
 
 - **Estado:** Propuesto (continuidad de [ADR-017](../../sesion_17/ADR-017.md), [ADR-018](../../sesion_18/ADR-018.md) y [ADR-019](../../sesion_19/ADR-019.md) sobre SRS v1.9).

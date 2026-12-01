@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="es-PE">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>La Banca · Sesión 22</title><link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main" data-i18n="skip">Saltar al contenido</a>
+<header class="topbar">
+ <div class="navwrap">
+  <a class="brand" href="#feed" data-nav-brand aria-label="La Banca"><span class="logo">LB</span><span><b>La Banca</b><small data-i18n="community">Comunidad UNAS · S22</small></span></a>
+  <button class="menu" id="menuBtn" aria-expanded="false" aria-controls="mainNav" data-i18n="menu">☰ Menú</button>
+  <nav id="mainNav" data-i18n-aria="navLabel" aria-label="Navegación principal">
+   <a href="#feed" data-nav="feed" data-i18n="navNow">Ahora</a><a href="#create" data-nav="create" data-i18n="navCreate">Publicar</a><a href="#mine" data-nav="mine" data-i18n="navMine">Mis publicaciones</a><a href="#chats" data-nav="chats"><span data-i18n="navChats">Mis chats</span> <span class="new" id="chatBadge"></span></a>
+  </nav><span class="user">@ana_demo</span>
+  <select id="lang" class="langsel" data-i18n-aria="langLabel" aria-label="Idioma de la interfaz"><option value="es-PE">Español (PE)</option><option value="en-US">English (US)</option></select>
+  <button class="outline" id="themeBtn" data-i18n-aria="theme" aria-label="Cambiar tema" aria-pressed="false">◐</button>
+ </div>
+</header>
+<main id="main" class="wrap">
+ <div class="crumb" id="crumb"></div>
+ <section id="screen-feed" class="screen">
+  <div class="pagehead"><div><p class="eyebrow" data-i18n="eyebrow">ENTORNO ESTUDIANTIL EFÍMERO · 24 H</p><h1 data-i18n="navNow">Ahora</h1><p class="sub" data-i18n="feedSub"></p></div><button class="primary" data-go="create" data-i18n="publishCta">＋ Publicar un aviso</button></div>
+  <div class="stats"><article><small data-i18n="statVisible">Avisos visibles</small><b id="visibleCount"></b></article><article><small data-i18n="statQuota">Tu cupo activo</small><b id="quotaStat"></b></article><article><small data-i18n="statTerms">Plazos vigentes</small><b data-i18n="statTermsVal"></b></article></div>
+  <div class="notice" role="status" data-i18n="feedNotice"></div>
+  <div class="feedgrid">
+   <section class="panel"><div class="panelhead"><h2 data-i18n="activePosts">Publicaciones activas</h2><span class="count" id="resultCount" aria-live="polite"></span></div>
+    <label class="fieldlabel" for="filter" data-i18n="filterBy">Filtrar por tipo</label><div class="filters"><select id="filter"></select><button class="outline" id="reset" data-i18n="showAll">Ver todos</button></div>
+    <div class="postlist" id="postList"></div>
+   </section>
+   <aside class="panel detail"><div id="detailContent"></div></aside>
+  </div>
+ </section>
+ <section id="screen-detail" class="screen" hidden>
+  <button class="back" data-go="feed" data-i18n="backNow">← Volver a Ahora</button>
+  <article class="detailpage panel" id="fullDetail"></article>
+ </section>
+ <section id="screen-create" class="screen" hidden>
+  <button class="back" data-go="feed" data-i18n="backNow">← Volver a Ahora</button>
+  <div class="formlayout"><section><p class="eyebrow" data-i18n="newPost">NUEVA PUBLICACIÓN</p><h1 data-i18n="publishTitle">Publicar un aviso</h1><p class="sub" data-i18n="publishSub"></p>
+   <form id="publishForm" class="panel formpanel" novalidate>
+    <p class="reqnote" data-i18n="reqNote">Los campos con * son obligatorios.</p>
+    <fieldset class="field" aria-describedby="kindError"><legend><span data-i18n="kindLabel">Tipo de publicación</span> <em aria-hidden="true">*</em></legend><div class="kindchoices"><label><input type="radio" name="kind" value="Necesito" aria-required="true"> <span data-type-label="Necesito"></span></label><label><input type="radio" name="kind" value="Ofrezco"> <span data-type-label="Ofrezco"></span></label><label><input type="radio" name="kind" value="Actividad"> <span data-type-label="Actividad"></span></label></div><small class="error" id="kindError" role="alert"></small></fieldset>
+    <div class="field"><label for="title"><span data-i18n="titleLabel">Título</span> <em aria-hidden="true">*</em></label><input id="title" maxlength="80" aria-required="true" aria-describedby="titleHint titleError"><div class="hintrow"><small id="titleHint" data-i18n="titleHint"></small><small id="titleCount">0/80</small></div><small class="error" id="titleError" role="alert"></small></div>
+    <div class="field"><label for="description"><span data-i18n="descLabel">Descripción</span> <em aria-hidden="true">*</em></label><textarea id="description" rows="5" maxlength="500" aria-required="true" aria-describedby="descHint descError"></textarea><div class="hintrow"><small id="descHint" data-i18n="descHint"></small><small id="descCount">0/500</small></div><small class="error" id="descError" role="alert"></small></div>
+    <div class="field"><span id="mediaLabel" class="fieldlabel" data-i18n="mediaLabel">Imagen o video (opcional)</span><div class="filewrap"><input id="media" class="sr-only" type="file" accept="image/*,video/*" aria-labelledby="mediaLabel mediaBtn" aria-describedby="mediaHint"><label id="mediaBtn" class="outline filebtn" for="media" data-i18n="chooseFile">Elegir archivo</label><span id="mediaName" class="filename"></span></div><small class="hint" id="mediaHint" data-i18n="mediaHint"></small></div>
+    <div class="formactions"><button class="primary" type="submit" data-i18n="submit">Publicar aviso</button><button class="outline" type="button" data-go="feed" data-i18n="cancel">Cancelar</button></div>
+   </form>
+  </section><aside class="sideinfo panel"><h3 data-i18n="beforeTitle">Antes de publicar</h3><ul><li data-i18n="before1"></li><li data-i18n="before2"></li><li data-i18n="before3"></li></ul><div class="quota"><span data-i18n="statQuota">Cupo activo</span> <b id="quotaSide"></b></div></aside></div>
+ </section>
+ <section id="screen-mine" class="screen" hidden><p class="eyebrow" data-i18n="yourActivity">TU ACTIVIDAD</p><h1 data-i18n="navMine">Mis publicaciones</h1><div class="panel"><div class="minelist" id="mineList"></div><button class="primary" data-go="create" data-i18n="createPost">Crear publicación</button></div></section>
+ <section id="screen-chats" class="screen" hidden><p class="eyebrow" data-i18n="conversations">CONVERSACIONES</p><h1 data-i18n="navChats">Mis chats</h1><div class="panel"><p data-i18n="chatsCopy"></p><button class="outline" data-go="feed" data-i18n="backNowPlain">Volver a Ahora</button></div></section>
+ <section id="screen-success" class="screen" hidden><div class="success panel"><div class="successicon" aria-hidden="true">✓</div><p class="eyebrow" data-i18n="registered">PUBLICACIÓN REGISTRADA</p><h1 data-i18n="successTitle">Tu aviso ya está en Ahora</h1><p id="successCopy" role="status"></p><button class="primary" id="viewNew" data-i18n="viewPost">Ver publicación</button></div></section>
+</main>
+<footer><span data-i18n="footerL">LA BANCA · Prototipo de alta fidelidad · Sesión 22 · FIIS–UNAS</span><span data-i18n="footerR">Datos de demostración · Sin servidor</span></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+</body></html>

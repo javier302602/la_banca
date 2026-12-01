@@ -1,4 +1,4 @@
-"""Unidad III · Sesión 20 (ADR-020, ampliado por ADR-022): responsividad mobile-first en el navegador.
+"""Unidad III · Sesión 20 (ADR-020, ampliado por ADR-023): responsividad mobile-first en el navegador.
 
 Cortes del ADR-020: 520 px (resumen de 1 a 3 columnas), 768 px (botón «Menú» por debajo) y 1024 px (bandeja y
 detalle en paralelo; por debajo, la tarjeta abre /publicaciones/{id}). Objetivos de 44 px, pie de 36 px,

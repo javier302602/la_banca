@@ -1,0 +1,11 @@
+﻿version,tarea,cumple_criterio_S_N,acciones_del_usuario,tiempo_ejecucion_s_(automatizado),observacion
+original,T1 Publicar un aviso (con un envío vacío antes),S,7,0.44,"3 errores mostrados al enviar vacío; foco queda en ""BUTTON""; tras corregir llega a la confirmación; ""Ver publicación"" abre el listado"
+original,"T2 Averiguar la vigencia, el tiempo restante y el vencimiento",N,1,0.04,"Muestra vigencia de 24 h y tiempo restante, pero no fecha ni hora de vencimiento"
+original,T3 Cambiar el idioma,N,0,N/A,"No existe ningún control de idioma; el documento queda en lang=""es"""
+original,Errores de JavaScript,S,N/A,N/A,Sin errores de JavaScript
+original,T1 solo con teclado,S,N/A,N/A,"Publicación completada con Tab, Espacio y Enter"
+corregido,T1 Publicar un aviso (con un envío vacío antes),S,7,0.29,"3 errores mostrados al enviar vacío (regla alineada 1–80 y 1–500); foco pasa a ""kind""; tras corregir llega a la confirmación; ""Ver publicación"" abre el detalle del aviso"
+corregido,"T2 Averiguar la vigencia, el tiempo restante y el vencimiento",S,1,0.04,"Muestra vigencia de 24 h, tiempo restante y fecha/hora de vencimiento"
+corregido,T3 Cambiar el idioma,S,1,0.06,"Sin errores; lang=en-US, textos, fecha y control de adjunto en inglés"
+corregido,Errores de JavaScript,S,N/A,N/A,Sin errores de JavaScript (verificado nuevamente el 2026-12-01 en Chromium)
+corregido,T1 solo con teclado,S,N/A,N/A,"Publicación completada con Tab, Espacio y Enter; menú móvil cierra con Escape"
