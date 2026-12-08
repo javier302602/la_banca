@@ -180,8 +180,10 @@ def test_advertir_suspender_y_banear_avisan_por_correo_y_quedan_en_el_historial(
     correr(h.handle("u_admin", "contenido", "r1", AccionRequest(accion="ADVERTIR", mensaje="  Sin insultos ")))
     correr(h.handle("u_admin", "contenido", "r1", AccionRequest(accion="SUSPENDER", dias=3)))
     correr(h.handle("u_admin", "contenido", "r1", AccionRequest(accion="BANEAR")))
-    assert repo.hecho == [("advertir", "u_malo", "Sin insultos"), ("suspender", "u_malo", timedelta(days=3)),
-                          ("banear", "u_malo")]
+    assert [h[:2] for h in repo.hecho] == [("advertir", "u_malo"), ("suspender", "u_malo"), ("banear", "u_malo")]
+    aviso = repo.hecho[0][2]  # v2.4: con la norma infringida y cómo apelar
+    assert aviso.startswith("Sin insultos Norma infringida: N-03") and "apela dentro de 7 días" in aviso
+    assert repo.hecho[1][2] == timedelta(days=3)
     assert [c.destinatario for c in correo.enviados] == ["malo@unas.edu.pe"] * 3
     assert [a["action"] for a in repo.historial_acciones] == ["ADVERTIR", "SUSPENDER", "BANEAR"]
     assert all(a["adminId"] == "u_admin" and a["userId"] == "u_malo" for a in repo.historial_acciones)

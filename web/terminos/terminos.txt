@@ -1,13 +1,13 @@
 TÉRMINOS DE USO Y POLÍTICA DE PRIVACIDAD DE LA BANCA
 
 1. Finalidad del servicio
-La Banca es un espacio temporal para que estudiantes de la comunidad universitaria publiquen, descubran y respondan situaciones puntuales entre clases.
+La Banca es un espacio temporal para que estudiantes de la comunidad universitaria publiquen, descubran y respondan situaciones puntuales entre clases. Incluye publicaciones con imágenes y video, chats 1 a 1 con imágenes, stickers, documentos y audios, ubicación en vivo dentro de un chat y videollamadas aleatorias entre estudiantes.
 
 2. Datos que se tratan
-Correo institucional, nickname, estado de activación de la cuenta y fecha de ingreso; de forma opcional, la foto de perfil, el avatar elegido y una biografía breve; publicaciones, mensajes y reportes. La foto se recorta y se le quitan los metadatos (incluida la ubicación) antes de guardarla. No se pide ni se deduce el género: del avatar solo se guarda cuál elegiste.
+Correo institucional, nickname, estado de activación de la cuenta y fecha de ingreso; de forma opcional, la foto de perfil, el avatar elegido y una biografía breve; publicaciones, mensajes y reportes; para la videollamada, tu nombre y tu carrera; si decides compartirla en un chat, tu ubicación en vivo. La foto se recorta y se le quitan los metadatos (incluida la ubicación) antes de guardarla. No se pide ni se deduce el género: del avatar solo se guarda cuál elegiste.
 
 3. Finalidad del tratamiento
-Autenticar a los estudiantes, mostrar publicaciones y permitir conversaciones 1 a 1.
+Autenticar a los estudiantes, mostrar publicaciones, permitir conversaciones 1 a 1 y videollamadas, y moderar el contenido según las Normas de la Comunidad (/normas).
 
 4. Plazos de conservación
 - Publicaciones: 24 horas desde su creación.
@@ -15,10 +15,16 @@ Autenticar a los estudiantes, mostrar publicaciones y permitir conversaciones 1 
 - Contenido reportado: se conserva durante el plazo de conservación configurado (inicialmente 7 días) y se elimina del almacenamiento activo y de los registros técnicos dentro de las 24 horas siguientes al vencimiento de ese plazo.
 - Cuentas no activadas: se eliminan a las 72 horas del registro.
 - Foto de perfil: hasta que la quites o la reemplaces.
+- Ubicación en vivo: solo la última posición y mientras la compartes; se borra al vencer.
+- Videollamada: el audio y el video van directo entre los navegadores; no se graban. Solo se guarda quién habló con quién, para atender reportes.
+- Huella (SHA-256) de un archivo retirado por un administrador: se conserva para impedir que se vuelva a subir; no permite reconstruir el archivo.
 - Copias de respaldo: se conservan como máximo 7 días; los datos eliminados desaparecen de ellas al rotarse.
 
 5. Quién accede
-Los demás usuarios ven tu nickname, tu foto o avatar, tu biografía y tu fecha de ingreso; tu correo institucional no se muestra a nadie. El contenido de un chat (textos, imágenes, stickers y documentos) solo lo ven sus dos participantes, y cada uno ve si el otro ya leyó sus mensajes. El contenido reportado solo lo consulta el responsable técnico, y únicamente para atender un requerimiento de la institución o de una autoridad competente.
+Los demás usuarios ven tu nickname, tu foto o avatar, tu biografía y tu fecha de ingreso; tu correo institucional no se muestra a nadie. El contenido de un chat (textos, imágenes, stickers y documentos) solo lo ven sus dos participantes, y cada uno ve si el otro ya leyó sus mensajes. El contenido reportado solo lo consultan los administradores para resolver el reporte; cada consulta queda registrada. También puede atenderse un requerimiento de la institución o de una autoridad competente.
 
 6. Derechos ARCO
 Puedes ejercer tus derechos de acceso, rectificación, cancelación y oposición (Ley N.° 29733 y su reglamento) a través de: {{CANAL_ARCO}}.
+
+7. Moderación y sanciones
+Un filtro automático impide publicar insultos graves, odio, amenazas y enlaces maliciosos, y deja en revisión los avisos con términos dudosos o con 3 reportes de personas distintas. Puedes bloquear a otra persona desde su perfil. Según la falta, un administrador puede retirar el contenido, advertir, suspender la cuenta de 1 a 365 días o bloquearla; el aviso indica qué norma se infringió y cómo apelar dentro de los 7 días.

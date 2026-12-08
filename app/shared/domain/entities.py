@@ -12,6 +12,8 @@ from app.shared.domain.perfiles import FotoPerfil
 
 # --- Constantes fijas (SRS §3.3) ----------------------------------------------
 DURACION_PUBLICACION = timedelta(hours=24)            # RN-09
+VENTANA_EDICION = timedelta(minutes=15)  # v2.4 (RF-PUB-11): edición breve de la publicación propia
+UMBRAL_CUARENTENA = 3  # v2.4: reportes de usuarios distintos que ponen una publicación EN_REVISION
 # Una publicación vencida no se borra: solo se oculta (filtro por expiresAt). Mongo la elimina con un índice
 # TTL 30 días después de vencer; sus archivos se retiran un día antes (job EA-03) para no dejar huérfanos.
 RETENCION_PUBLICACION = timedelta(days=30)
@@ -70,6 +72,10 @@ class EstadoPublicacion(str, Enum):
     CLOSED = "CLOSED"
     EXPIRED = "EXPIRED"
     REMOVED = "REMOVED"   # Fase 5: eliminada por un administrador (se oculta; el TTL la borra a los 30 días)
+    EN_REVISION = "EN_REVISION"  # v2.4 (ADR-024): cuarentena por términos ambiguos o ≥ 3 reportes; no sale en el feed
+
+
+ESTADOS_VIGENTES = (EstadoPublicacion.ACTIVE, EstadoPublicacion.EN_REVISION)
 
 
 class EstadoReporte(str, Enum):
@@ -180,6 +186,7 @@ class ImagenAdjunta:
     mime_type: str     # FORMATOS_IMAGEN
     tamano_bytes: int  # 1 .. TAMANO_MAX_IMAGEN
     bucket: str | None = None  # storageBucket (Entregable 2 §5.3)
+    sha256: str | None = None  # v2.4: huella del archivo subido; si se sanciona, no se puede volver a subir
 
 
 # --- Entidades (10) -----------------------------------------------------------
@@ -208,6 +215,7 @@ class Estudiante:
     suspendido_hasta: datetime | None = None
     baneado: bool = False
     aviso_pendiente: str | None = None   # advertencia de un admin; se muestra hasta que la persona la lee
+    sancion_norma: str | None = None     # v2.4: norma de la suspensión o el baneo (N-01…), para apelar
 
     def bloqueada(self, ahora: datetime) -> bool:
         return self.baneado or (self.suspendido_hasta is not None and ahora < self.suspendido_hasta)
@@ -280,10 +288,15 @@ class Publicacion:
     imagenes: list[ImagenAdjunta] = field(default_factory=list)  # 0..3 (SRS v2.0, cambio 3.1)
     video: ImagenAdjunta | None = None  # 0..1 (mismos metadatos que una imagen: clave, MIME, tamaño)
     referencia: int | None = None       # número correlativo del aviso; se muestra como «LB-018» (Unidad III, S18)
+    fecha_edicion: datetime | None = None  # v2.4 (RF-PUB-11): se muestra «Editado»
 
     def activa(self, ahora: datetime) -> bool:
         """EA-02 evaluado al consultar."""
         return self.estado is EstadoPublicacion.ACTIVE and ahora < self.fecha_expiracion
+
+    def vigente(self, ahora: datetime) -> bool:
+        """Activa o en revisión, sin vencer: cuenta para el cupo del autor y sale en «Mis publicaciones»."""
+        return self.estado in ESTADOS_VIGENTES and ahora < self.fecha_expiracion
 
 
 @dataclass
@@ -428,6 +441,7 @@ class DocumentoAdjunto:
     nombre: str        # saneado, con la extensión del tipo detectado por contenido
     tipo: str          # pdf | docx | xlsx | pptx | txt, o audio: mp3 | wav | ogg | m4a | aac | flac
     bucket: str | None = None
+    sha256: str | None = None
 
 
 @dataclass

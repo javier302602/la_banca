@@ -16,6 +16,7 @@ from fastapi import APIRouter, Depends, Request, WebSocket, WebSocketDisconnect
 from app.shared.clock import get_clock
 from app.shared.config.provider import variable
 from app.shared.db.mongo import base_de_datos
+from app.shared.db.social import MongoBloqueos
 from app.shared.security.session import SesionActual, get_sesion_opcional, sesion_de_websocket
 from app.shared.web.plantillas import redirigir_a_login, render
 
@@ -55,7 +56,7 @@ async def videollamada(websocket: WebSocket) -> None:
     if sesion is None:
         await websocket.close(code=CIERRE_SIN_SESION)
         return
-    handler = VideollamadaHandler(MongoVideollamadaRepository(db), get_clock())
+    handler = VideollamadaHandler(MongoVideollamadaRepository(db), get_clock(), MongoBloqueos(db))
     conexion = await handler.conectar(sesion.estudiante_id)
     if conexion is None:
         await websocket.close(code=CIERRE_SIN_PERFIL)  # falta nombre o carrera en el perfil

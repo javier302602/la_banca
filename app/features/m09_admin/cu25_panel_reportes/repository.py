@@ -13,10 +13,12 @@ from pymongo.asynchronous.database import AsyncDatabase
 
 from app.shared.db.mapeo import doc_a_estudiante
 from app.shared.db.mongo import oid
+from app.shared.db.social import MongoMediosBloqueados
 from app.shared.domain.contracts import IAdminRepository
 from app.shared.domain.entities import EstadoPublicacion, EstadoReporte, EstadoSesion, ReporteAdmin
 
 TIPOS = {"PUBLICATION": "PUBLICACION", "CHAT": "CHAT"}
+CONSULTAR = "CONSULTAR"  # v2.4: auditoría de consulta de contenido reportado
 _PENDIENTE = {"$in": [None, EstadoReporte.PENDIENTE.value]}  # sin campo (anteriores al panel) o PENDIENTE
 
 
@@ -137,10 +139,43 @@ class MongoAdminRepository(IAdminRepository):
         await self._db.live_locations.delete_many({"chatId": clave})
         return claves
 
+    # --- v2.4 (ADR-024) ------------------------------------------------------------------------------------
+    async def restaurar_publicacion(self, publicacion_id):
+        r = await self._db.publications.update_one(
+            {"_id": oid(publicacion_id), "status": EstadoPublicacion.EN_REVISION.value},
+            {"$set": {"status": EstadoPublicacion.ACTIVE.value}})
+        return r.modified_count == 1
+
+    async def huellas_de_contenido(self, tipo, objeto_id):
+        clave = oid(objeto_id)
+        if tipo == "PUBLICACION":
+            doc = await self._db.publications.find_one({"_id": clave}, {"images": 1, "video": 1}) or {}
+            archivos = list(doc.get("images") or []) + ([doc["video"]] if doc.get("video") else [])
+        else:
+            archivos = [m[c] async for m in self._db.messages.find(
+                {"chatId": clave}, {"imageAttachment.sha256": 1, "documentAttachment.sha256": 1})
+                for c in ("imageAttachment", "documentAttachment") if m.get(c)]
+        return [a["sha256"] for a in archivos if a.get("sha256")]
+
+    async def bloquear_huellas(self, huellas, motivo, ahora):
+        await MongoMediosBloqueados(self._db).agregar(huellas, motivo, ahora)
+
+    async def registrar_sancion(self, estudiante_id, sancion):
+        await self._db.accounts.update_one({"_id": oid(estudiante_id)}, {"$set": {"sanction": sancion}})
+
+    async def avisar(self, estudiante_id, texto):
+        await self.advertir(estudiante_id, texto)
+
+    async def registrar_consulta(self, admin_id, detalle, ahora, reporte_id=None):
+        """Auditoría: quién consultó contenido reportado y cuándo (no sale en el historial de acciones)."""
+        await self._db.admin_actions.insert_one({"action": CONSULTAR, "adminId": admin_id, "at": ahora,
+                                                 "detail": detalle, "reportId": reporte_id})
+
     # --- historial ---------------------------------------------------------------------------------------
     async def registrar_accion(self, accion):
         await self._db.admin_actions.insert_one(dict(accion))
 
     async def historial(self, limite):
-        docs = await self._db.admin_actions.find().sort("at", DESCENDING).limit(limite).to_list(limite)
+        docs = await (self._db.admin_actions.find({"action": {"$ne": CONSULTAR}})
+                      .sort("at", DESCENDING).limit(limite).to_list(limite))
         return [_limpio({k: v for k, v in d.items() if k != "_id"}) for d in docs]

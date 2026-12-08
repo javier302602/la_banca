@@ -243,7 +243,7 @@ class FakePublicationRepository(IPublicationRepository):
         return [p for p in self.publicaciones.values() if p.activa(ahora)]
 
     async def contar_activas_por_usuario(self, autor_id, ahora):
-        return sum(1 for p in self._activas(ahora) if p.autor_id == autor_id)
+        return sum(1 for p in self.publicaciones.values() if p.vigente(ahora) and p.autor_id == autor_id)
 
     async def retirar_imagenes_vencidas(self, ahora):
         claves = []
@@ -271,7 +271,7 @@ class FakePublicationRepository(IPublicationRepository):
         return (p.fecha_creacion, self._orden[p.id])
 
     async def listar_activas_por_usuario(self, autor_id, ahora):
-        propias = [copy.deepcopy(p) for p in self._activas(ahora) if p.autor_id == autor_id]
+        propias = [copy.deepcopy(p) for p in self.publicaciones.values() if p.vigente(ahora) and p.autor_id == autor_id]
         return sorted(propias, key=self._clave, reverse=True)
 
     async def buscar_por_id(self, publicacion_id):
@@ -280,13 +280,13 @@ class FakePublicationRepository(IPublicationRepository):
 
     async def cerrar(self, publicacion_id, autor_id, ahora):
         p = self.publicaciones.get(publicacion_id)
-        if not p or p.autor_id != autor_id or not p.activa(ahora):
+        if not p or p.autor_id != autor_id or not p.vigente(ahora):
             return False
         p.estado, p.fecha_cierre = EstadoPublicacion.CLOSED, ahora
         return True
 
-    async def listar_feed(self, ahora, tipo, cursor, limite):
-        lista = sorted((p for p in self._activas(ahora) if tipo is None or p.tipo is tipo),
+    async def listar_feed(self, ahora, tipo, cursor, limite, excluir=()):
+        lista = sorted((p for p in self._activas(ahora) if (tipo is None or p.tipo is tipo) and p.autor_id not in excluir),
                        key=self._clave, reverse=True)
         inicio = int(cursor) if cursor else 0
         bloque = lista[inicio:inicio + limite]

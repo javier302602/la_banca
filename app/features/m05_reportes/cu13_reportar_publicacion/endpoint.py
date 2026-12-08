@@ -12,7 +12,7 @@ from app.shared.storage.image_storage import get_image_storage
 from app.shared.web.plantillas import redirigir_a_login, render
 
 from .handler import ReportarPublicacionHandler
-from .repository import MongoPublicacionLecturaRepository, MongoReportarPublicacionRepository
+from .repository import MongoCuarentenaRepository, MongoPublicacionLecturaRepository, MongoReportarPublicacionRepository
 from .request import ReporteRequest, ReporteResponse
 
 router = APIRouter(tags=["M05 Reportes"])
@@ -24,7 +24,9 @@ def get_handler(db: AsyncDatabase = Depends(get_database)) -> ReportarPublicacio
         reportes=MongoReportarPublicacionRepository(db),
         config=get_config(),
         clock=get_clock(),
-        imagenes=get_image_storage(),        avisos=get_email_sender(),
+        imagenes=get_image_storage(),
+        avisos=get_email_sender(),
+        cuarentena=MongoCuarentenaRepository(db),
     )
 
 

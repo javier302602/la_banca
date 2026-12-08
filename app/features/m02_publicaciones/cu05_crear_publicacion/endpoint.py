@@ -11,6 +11,7 @@ from app.features.m09_admin.cu28_filtro_automatico.repository import MongoFiltro
 from app.shared.clock import get_clock
 from app.shared.config.provider import get_config, variable
 from app.shared.db.mongo import get_database
+from app.shared.db.social import MongoMediosBloqueados
 from app.shared.domain.entities import MAX_IMAGENES_PUBLICACION, TAMANO_MAX_IMAGEN, TipoPublicacion
 from app.shared.domain.errors import ErrorValidacion
 from app.shared.email.sender import get_email_sender
@@ -19,7 +20,7 @@ from app.shared.storage.image_storage import get_image_storage
 from app.shared.web.plantillas import redirigir_a_login, render
 
 from .handler import CrearPublicacionHandler
-from .repository import MongoCrearPublicacionRepository
+from .repository import MongoCrearPublicacionRepository, MongoDuplicadosPublicacion
 from .request import CrearPublicacionRequest, CupoResponse, PublicacionResponse
 
 MSG_FORMULARIO = f"El formulario no es válido o tiene más de {MAX_IMAGENES_PUBLICACION} imágenes y 1 video"
@@ -39,7 +40,10 @@ def get_handler(db: AsyncDatabase = Depends(get_database)) -> CrearPublicacionHa
         clock=get_clock(),
         imagenes=get_image_storage(),
         tamano_max_video=tamano_max_video(),
-        filtro=FiltroAutomatico(MongoFiltroRepository(db), get_config(), get_clock(), get_email_sender()),
+        filtro=FiltroAutomatico(MongoFiltroRepository(db), get_config(), get_clock(), get_email_sender(),
+                                get_image_storage()),
+        medios=MongoMediosBloqueados(db),
+        duplicados=MongoDuplicadosPublicacion(db),
     )
 
 

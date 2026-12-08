@@ -77,6 +77,8 @@
       vence.dateTime = p.fecha_expiracion;
       vence.textContent = vencimiento(p.fecha_expiracion);
       document.getElementById("propia").classList.toggle("d-none", !p.es_propia);
+      document.getElementById("en-revision").classList.toggle("d-none", p.estado !== "EN_REVISION");  // v2.4
+      document.getElementById("editado").classList.toggle("d-none", !p.editado);
       const acciones = document.getElementById("acciones");
       acciones.replaceChildren();
       if (p.puede_responder) acciones.append(el("a", { class: "btn btn-primary", href: `/publicaciones/${enlaceId}/responder` }, icono("bi-reply"), ` ${t("feed.responder")}`));
@@ -124,6 +126,7 @@
           el("div", { class: "d-flex flex-wrap align-items-center gap-2" },
             el("span", { class: "badge etiqueta-tipo" }, ...etiquetaTipo(p.tipo)),
             p.es_propia ? el("span", { class: "badge etiqueta-propia", text: t("feed.tu_publicacion") }) : null,
+            p.editado ? el("span", { class: "badge text-bg-light border", text: t("feed.editado") }) : null,
             el("span", { class: "chip-expira ms-auto" }, icono("bi-clock"), ` ${t("feed.expira_en")} `,
               el("span", { "data-expira": p.fecha_expiracion, text: restante(p.fecha_expiracion) }))),
           el("h2", { class: "h6 card-title" }, el("a", { href, class: "enlace-titulo", text: p.titulo })),

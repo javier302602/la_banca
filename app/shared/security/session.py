@@ -43,10 +43,17 @@ class SesionActual:
 
 
 def mensaje_bloqueo(estudiante: Estudiante) -> str:
-    """Texto para una cuenta suspendida o baneada (Fase 5)."""
+    """Texto para una cuenta suspendida o baneada (Fase 5). v2.4: con la norma infringida y cómo apelar."""
+    from app.shared.config.moderacion import canal_apelacion, norma
+
     if estudiante.baneado:
-        return "Tu cuenta fue bloqueada por incumplir las normas de La Banca"
-    return f"Tu cuenta está suspendida hasta el {formato_fecha_hora(estudiante.suspendido_hasta)}"
+        texto = "Tu cuenta fue bloqueada por incumplir las Normas de la Comunidad"
+    else:
+        texto = f"Tu cuenta está suspendida hasta el {formato_fecha_hora(estudiante.suspendido_hasta)}"
+    if estudiante.sancion_norma:
+        texto += f". Norma infringida: {norma(estudiante.sancion_norma)}"
+    canal = canal_apelacion()
+    return texto + (f". Para apelar escribe a {canal}" if canal else "")
 
 
 def vencimiento_sesion(config: IConfigurationProvider, ahora):

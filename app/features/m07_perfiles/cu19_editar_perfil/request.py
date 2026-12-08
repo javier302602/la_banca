@@ -6,6 +6,8 @@ from datetime import datetime
 
 from pydantic import BaseModel, field_validator
 
+from app.shared.config.moderacion import validar_texto_publico
+
 from app.shared.config.carreras import carreras
 from app.shared.domain.perfiles import AVATARES, BIOGRAFIA_MAX, Apariencia
 
@@ -22,7 +24,7 @@ class EditarPerfilRequest(BaseModel):
         valor = " ".join(valor.split())  # sin saltos de línea ni espacios repetidos
         if len(valor) > BIOGRAFIA_MAX:
             raise ValueError(f"La biografía puede tener como máximo {BIOGRAFIA_MAX} caracteres")
-        return valor
+        return validar_texto_publico(valor, "Biografía")  # v2.4: filtro de moderación (CU-28)
 
     @field_validator("avatar")
     @classmethod
@@ -49,7 +51,7 @@ class EditarIdentidadRequest(BaseModel):
             raise ValueError(f"{campo} debe tener entre 2 y {LARGO_IDENTIDAD} caracteres")
         if info.field_name == "carrera" and valor not in carreras():
             raise ValueError("Elige una carrera de la lista")
-        return valor
+        return validar_texto_publico(valor, "Nombre") if info.field_name == "nombre" else valor
 
 
 class MiPerfilResponse(BaseModel):

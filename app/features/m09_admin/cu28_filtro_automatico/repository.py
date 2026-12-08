@@ -14,7 +14,8 @@ class MongoFiltroRepository:
         self._db = db
 
     async def crear_reporte_automatico(self, tipo: str, objeto_id: str, ofensor_id: str, palabras: list[str],
-                                       publicacion: dict | None, mensajes: list[dict], ahora, retencion_fin) -> str:
+                                       publicacion: dict | None, mensajes: list[dict], ahora, retencion_fin,
+                                       copias: list[str] | None = None) -> str:
         resultado = await self._db.reports.insert_one({
             "reporterId": None, "automatic": True, "status": EstadoReporte.PENDIENTE.value,
             "targetType": tipo, "targetId": oid(objeto_id), "reasonCode": CodigoMotivo.INAPPROPRIATE.value,
@@ -22,5 +23,5 @@ class MongoFiltroRepository:
             "reportedAt": ahora, "retentionEndsAt": retencion_fin,
             "reportedContentSnapshot": {"offenderUserId": oid(ofensor_id), "capturedAt": ahora,
                                         "publicationData": publicacion, "messagesSnapshot": mensajes,
-                                        "retainedImageKeys": []}})
+                                        "retainedImageKeys": list(copias or [])}})
         return str(resultado.inserted_id)

@@ -5,17 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <title>{{ t("app.titulo_pagina", titulo=self.title()) }}</title>
-  {# Modo claro/oscuro antes de pintar: la elección guardada o, si no hay, prefers-color-scheme #}
-  <script>
-    (() => {
-      let tema = null;
-      try { tema = localStorage.getItem("banca.tema"); } catch (e) { /* sin almacenamiento */ }
-      if (tema !== "claro" && tema !== "oscuro") {
-        tema = window.matchMedia("(prefers-color-scheme: dark)").matches ? "oscuro" : "claro";
-      }
-      document.documentElement.setAttribute("data-bs-theme", tema === "oscuro" ? "dark" : "light");
-    })();
-  </script>
+  {# Modo claro/oscuro antes de pintar (bloqueante a propósito: evita el destello del tema equivocado) #}
+  <script src="/static/js/tema.js"></script>
   <link rel="stylesheet" href="/static/vendor/bootstrap-5.3.3/bootstrap.min.css">
   <link rel="stylesheet" href="/static/vendor/bootstrap-icons-1.11.3/bootstrap-icons.min.css">
   <link rel="stylesheet" href="/static/css/tokens.css">
@@ -111,6 +102,7 @@
   {# WCAG 3.2.6 (ayuda consistente): el enlace de ayuda está en el mismo lugar en todas las páginas #}
   <footer class="border-top py-2 small text-body-secondary">
     <nav class="container d-flex flex-wrap gap-3 pie-enlaces" aria-label="{{ t('pie.ayuda') }}">
+      <a href="/normas" id="enlace-normas">{{ t("pie.normas") }}</a>
       <a href="/terminos">{{ t("pie.terminos") }}</a>
       <a href="/ayuda" id="enlace-ayuda">{{ t("pie.ayuda") }}</a>
       <span class="ms-auto py-1" id="version-app">{{ t("pie.version", version=version) }}</span>

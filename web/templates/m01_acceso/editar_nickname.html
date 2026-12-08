@@ -108,7 +108,16 @@
     </div>
   </div>
 
-  <p class="small mb-1"><a href="/terminos">{{ t("pie.terminos") }}</a></p>
+  <section class="card mb-3" aria-labelledby="titulo-bloqueados">
+    <div class="card-body">
+      <h2 class="h5" id="titulo-bloqueados"><i class="bi bi-slash-circle icono-titulo" aria-hidden="true"></i>{{ t("perfil.bloqueados_titulo") }}</h2>
+      <p class="form-text mt-0">{{ t("perfil.bloqueados_ayuda") }}</p>
+      <div id="mensajes-bloqueos" aria-live="polite"></div>
+      <ul class="list-group" id="lista-bloqueados"></ul>
+    </div>
+  </section>
+
+  <p class="small mb-1"><a href="/normas">{{ t("pie.normas") }}</a> · <a href="/terminos">{{ t("pie.terminos") }}</a></p>
   <button class="btn btn-link btn-sm px-0" type="button" data-cerrar-sesion>{{ t("nav.cerrar_sesion") }}</button>
 </div>
 {% endblock %}

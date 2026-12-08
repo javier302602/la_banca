@@ -136,6 +136,10 @@
       avisoCupo.classList.add("d-none");
       document.getElementById("codigo-publicacion").textContent = p.codigo;
       document.getElementById("ver-publicacion").href = `/publicaciones/${encodeURIComponent(p.id)}`;  // S22, H-11
+      document.getElementById("aviso-revision").hidden = p.estado !== "EN_REVISION";  // v2.4 (ADR-024)
+      const datos = document.getElementById("aviso-datos");
+      datos.hidden = !(p.avisos && p.avisos.length);
+      if (!datos.hidden) datos.textContent = t("publicaciones.datos_sensibles", { datos: p.avisos.join(", ") });
       const confirmacion = document.getElementById("confirmacion");
       confirmacion.hidden = false;
       document.getElementById("titulo-confirmacion").focus();
@@ -154,15 +158,52 @@
     const lista = document.getElementById("lista");
     const vacio = document.getElementById("vacio");
 
-    const fila = (p) => el("li", { class: "list-group-item d-flex justify-content-between align-items-center gap-2" },
+    const fila = (p) => el("li", { class: "list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2" },
       el("div", {},
         el("span", { class: `badge etiqueta-tipo tipo-${p.tipo} me-2` }, ...etiquetaTipo(p.tipo)),
         el("a", { href: `/publicaciones/${encodeURIComponent(p.id)}`, text: p.titulo }),
+        p.estado === "EN_REVISION" ? el("span", { class: "badge text-bg-warning ms-2", text: t("feed.en_revision") }) : null,
+        p.editado ? el("span", { class: "badge text-bg-light border ms-2", text: t("feed.editado") }) : null,
         el("div", { class: "small text-body-secondary" }, t("publicaciones.tiempo_restante"),
           el("span", { "data-expira": p.fecha_expiracion, text: restante(p.fecha_expiracion) }), t("separador"),
           el("time", { datetime: p.fecha_expiracion, text: t("publicaciones.vence", { fecha: vencimiento(p.fecha_expiracion) }) }))),
-      el("button", { class: "btn btn-outline-danger btn-sm", type: "button", onclick: (e) => cerrar(p, e.currentTarget) },
-        icono("bi-x-circle"), ` ${t("publicaciones.cerrar")}`));
+      el("div", { class: "d-flex gap-2" },
+        p.editable ? el("button", { class: "btn btn-outline-primary btn-sm", type: "button",
+                                    onclick: (e) => editar(p, e.currentTarget.closest("li")) },
+          icono("bi-pencil"), ` ${t("publicaciones.editar")}`) : null,
+        el("button", { class: "btn btn-outline-danger btn-sm", type: "button", onclick: (e) => cerrar(p, e.currentTarget) },
+          icono("bi-x-circle"), ` ${t("publicaciones.cerrar")}`)));
+
+    /* ---- v2.4, CU-29: edición breve (título y descripción), vuelve a pasar por el filtro --------------------- */
+    function editar(p, item) {
+      const id = (c) => `editar-${c}-${p.id}`;
+      const campo = (c, etiqueta, control) => el("div", { class: "mb-2" },
+        el("label", { class: "form-label", for: id(c), text: etiqueta }), control);
+      const titulo = el("input", { class: "form-control", id: id("titulo"), maxlength: "80", required: "" });
+      const descripcion = el("textarea", { class: "form-control", id: id("descripcion"), rows: "3", maxlength: "500", required: "" });
+      titulo.value = p.titulo;
+      descripcion.value = p.descripcion;
+      const avisos = el("div", { "aria-live": "polite" });
+      const guardar = el("button", { class: "btn btn-primary btn-sm", type: "submit" }, t("publicaciones.guardar"));
+      const formulario = el("form", { class: "w-100 mt-2", novalidate: "" }, avisos,
+        campo("titulo", t("publicaciones.campo_titulo"), titulo),
+        campo("descripcion", t("publicaciones.campo_descripcion"), descripcion),
+        el("div", { class: "d-flex gap-2" }, guardar,
+          el("button", { class: "btn btn-outline-secondary btn-sm", type: "button", onclick: () => cargar() }, t("publicaciones.cancelar_edicion"))));
+      formulario.addEventListener("submit", async (evento) => {
+        evento.preventDefault();
+        ocupado(guardar, true);
+        try {
+          const r = await api(`/api/publicaciones/${encodeURIComponent(p.id)}`, { metodo: "PATCH",
+            cuerpo: { titulo: titulo.value, descripcion: descripcion.value } });
+          alerta(mensajes, t(r.estado === "EN_REVISION" ? "publicaciones.editada_revision" : "publicaciones.editada",
+                             { titulo: r.titulo }), r.estado === "EN_REVISION" ? "warning" : "success");
+          cargar();
+        } catch (error) { ocupado(guardar, false); alerta(avisos, error.message); }
+      });
+      item.append(formulario);
+      titulo.focus();
+    }
 
     async function cargar() {
       try {

@@ -21,8 +21,9 @@ MSG_NO_DISPONIBLE = "Esta publicación ya no está disponible"  # RF-FED-10
 class VerDetallePublicacionHandler:
     def __init__(self, publicaciones: IPublicationRepository, chats: IChatRepository, clock: IClock,
                  cuentas: IAccountRepository | None = None, imagenes: ImageStorage | None = None,
-                 reacciones: IReactionRepository | None = None) -> None:
+                 reacciones: IReactionRepository | None = None, bloqueos=None) -> None:
         self._publicaciones = publicaciones
+        self._bloqueos = bloqueos  # v2.4 (CU-30): no se ve lo de una persona bloqueada
         self._reacciones = reacciones
         self._chats = chats
         self._clock = clock
@@ -31,9 +32,7 @@ class VerDetallePublicacionHandler:
 
     async def handle(self, estudiante_id: str, publicacion_id: str) -> DetallePublicacionResponse:
         ahora = self._clock.ahora()
-        p = await self._publicaciones.buscar_por_id(publicacion_id)
-        if p is None or not p.activa(ahora):
-            raise NoDisponible(MSG_NO_DISPONIBLE, codigo="publicacion_no_disponible")
+        p = await self._visible(publicacion_id, estudiante_id)
         es_propia = p.autor_id == estudiante_id
         chat_id = None
         if not es_propia:
@@ -51,23 +50,32 @@ class VerDetallePublicacionHandler:
             imagenes=[url_imagen_publicacion(p.id, i) for i in range(len(p.imagenes))],
             video=url_video_publicacion(p.id) if p.video else None,
             reacciones=ReaccionesResponse.desde(reacciones.get(p.id)),
+            estado=p.estado.value, editado=p.fecha_edicion is not None,
         )
 
-    async def video(self, publicacion_id: str) -> ImagenDescargada:
-        """Video de la publicación: solo mientras está activa, con sesión iniciada."""
+    async def _visible(self, publicacion_id: str, estudiante_id: str | None):
+        """Activa para todos; EN_REVISION solo para su autor (v2.4); nada de una persona bloqueada."""
+        ahora = self._clock.ahora()
         p = await self._publicaciones.buscar_por_id(publicacion_id)
-        if p is None or not p.activa(self._clock.ahora()):
+        propia = p is not None and p.autor_id == estudiante_id
+        if p is None or not (p.activa(ahora) or (propia and p.vigente(ahora))):
             raise NoDisponible(MSG_NO_DISPONIBLE, codigo="publicacion_no_disponible")
+        if (not propia and estudiante_id and self._bloqueos is not None
+                and await self._bloqueos.hay_bloqueo(estudiante_id, p.autor_id)):
+            raise NoDisponible(MSG_NO_DISPONIBLE, codigo="publicacion_no_disponible")
+        return p
+
+    async def video(self, publicacion_id: str, estudiante_id: str | None = None) -> ImagenDescargada:
+        """Video de la publicación: solo mientras está activa, con sesión iniciada."""
+        p = await self._visible(publicacion_id, estudiante_id)
         contenido = await self._imagenes.leer(p.video.referencia) if p.video else None
         if contenido is None:
             raise NoEncontrado("El video no existe", codigo="video_inexistente")
         return ImagenDescargada(contenido, p.video.mime_type)
 
-    async def imagen(self, publicacion_id: str, indice: int) -> ImagenDescargada:
+    async def imagen(self, publicacion_id: str, indice: int, estudiante_id: str | None = None) -> ImagenDescargada:
         """Imagen de la galería: solo mientras la publicación está activa (EA-02), con sesión iniciada."""
-        p = await self._publicaciones.buscar_por_id(publicacion_id)
-        if p is None or not p.activa(self._clock.ahora()):
-            raise NoDisponible(MSG_NO_DISPONIBLE, codigo="publicacion_no_disponible")
+        p = await self._visible(publicacion_id, estudiante_id)
         adjunta = p.imagenes[indice] if 0 <= indice < len(p.imagenes) else None
         contenido = await self._imagenes.leer(adjunta.referencia) if adjunta else None
         if contenido is None:

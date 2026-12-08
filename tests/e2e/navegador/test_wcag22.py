@@ -132,8 +132,8 @@ def test_3_2_6_ayuda_en_el_mismo_lugar(navegador, servidor, escenario):
         contexto, pagina = _abrir(navegador, servidor, ruta, correo, listo)
         try:
             enlaces = pagina.locator("footer nav.pie-enlaces a")
-            assert [enlaces.nth(i).get_attribute("href") for i in range(enlaces.count())] == ["/terminos", "/ayuda"], ruta
-            assert enlaces.nth(1).inner_text() == "Ayuda"
+            assert [enlaces.nth(i).get_attribute("href") for i in range(enlaces.count())] == ["/normas", "/terminos", "/ayuda"], ruta
+            assert enlaces.nth(2).inner_text() == "Ayuda"
         finally:
             contexto.close()
     contexto, pagina = _abrir(navegador, servidor, "/ayuda", None, "article")

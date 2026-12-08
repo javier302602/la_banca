@@ -18,6 +18,8 @@ from app.shared.web.plantillas import redirigir, redirigir_a_login, render
 from app.features.m02_publicaciones.cu21_reaccionar_publicacion.repository import MongoReaccionesRepository
 
 from .handler import ConsultarFeedHandler
+from app.shared.db.social import MongoBloqueos
+
 from .repository import MongoConsultarFeedRepository
 from .request import ConsultarFeedRequest, FeedResponse
 
@@ -26,7 +28,7 @@ router = APIRouter(tags=["M03 Feed"])
 
 def get_handler(db: AsyncDatabase = Depends(get_database)) -> ConsultarFeedHandler:
     return ConsultarFeedHandler(publicaciones=MongoConsultarFeedRepository(db), clock=get_clock(),
-                                cuentas=MongoPerfilesPublicosRepository(db),
+                                cuentas=MongoPerfilesPublicosRepository(db), bloqueos=MongoBloqueos(db),
                                 reacciones=MongoReaccionesRepository(db))
 
 

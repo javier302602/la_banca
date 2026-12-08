@@ -26,6 +26,8 @@ class DetallePublicacionResponse(BaseModel):
     chat_existente_id: str | None = None  # RF-CHT-23: ofrecer abrir el chat activo existente
     imagenes: list[str] = []  # galería: URLs de hasta 3 imágenes (SRS v2.0, cambio 3.1)
     video: str | None = None
+    estado: str = "ACTIVE"   # v2.4: el autor ve la suya aunque esté EN_REVISION
+    editado: bool = False    # v2.4 (RF-PUB-11)
     reacciones: ReaccionesResponse = ReaccionesResponse()
 
 

@@ -10,9 +10,13 @@ class MiPublicacionResponse(BaseModel):
     id: str
     tipo: TipoPublicacion
     titulo: str
+    descripcion: str = ""       # v2.4: para editarla (CU-29)
     fecha_creacion: datetime
     fecha_expiracion: datetime
     segundos_restantes: int
+    estado: str = "ACTIVE"      # v2.4: EN_REVISION mientras un administrador la revisa
+    editado: bool = False       # v2.4 (RF-PUB-11)
+    editable: bool = False      # aún dentro de la ventana de edición
 
 
 class MisPublicacionesResponse(BaseModel):

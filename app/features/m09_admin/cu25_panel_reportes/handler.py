@@ -31,12 +31,18 @@ def respuesta(r: ReporteAdmin, perfiles: dict[str, dict]) -> ReporteAdminRespons
 
 
 class PanelReportesHandler:
-    def __init__(self, admin: IAdminRepository, imagenes: ImageStorage | None = None) -> None:
+    def __init__(self, admin: IAdminRepository, imagenes: ImageStorage | None = None, clock=None) -> None:
         self._admin = admin
         self._imagenes = imagenes
+        self._clock = clock  # v2.4: con reloj se audita cada consulta de contenido reportado
 
-    async def listar(self, estado: EstadoReporte | None) -> PanelResponse:
+    async def _auditar(self, admin_id: str | None, detalle: str, reporte_id: str | None = None) -> None:
+        if admin_id and self._clock is not None and hasattr(self._admin, "registrar_consulta"):
+            await self._admin.registrar_consulta(admin_id, detalle, self._clock.ahora(), reporte_id)
+
+    async def listar(self, estado: EstadoReporte | None, admin_id: str | None = None) -> PanelResponse:
         reportes = await self._admin.listar_reportes(estado, LIMITE)
+        await self._auditar(admin_id, f"Panel de reportes ({estado.value if estado else 'todos'}, {len(reportes)})")
         perfiles = await self._admin.perfiles({i for r in reportes for i in (r.reportante_id, r.reportado_id) if i})
         return PanelResponse(pendientes=await self._admin.contar_pendientes(),
                              reportes=[respuesta(r, perfiles) for r in reportes])
@@ -44,9 +50,10 @@ class PanelReportesHandler:
     async def pendientes(self) -> PendientesResponse:
         return PendientesResponse(pendientes=await self._admin.contar_pendientes())
 
-    async def imagen(self, origen: str, reporte_id: str, indice: int) -> tuple[bytes, str]:
+    async def imagen(self, origen: str, reporte_id: str, indice: int, admin_id: str | None = None) -> tuple[bytes, str]:
         """Imagen o archivo retenido al reportar (el original pudo borrarse al expirar el chat)."""
         r = await self._admin.buscar_reporte(origen, reporte_id)
+        await self._auditar(admin_id, f"Archivo {indice + 1} del reporte", reporte_id)
         clave = r.imagenes[indice] if r and 0 <= indice < len(r.imagenes) else None
         contenido = await self._imagenes.leer(clave) if clave else None
         if contenido is None:

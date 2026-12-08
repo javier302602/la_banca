@@ -4,7 +4,7 @@ Ver docs/investigacion/01_nielsen_gestalt.md.
 """
 import re
 
-from tests.e2e.navegador.conftest import iniciar_sesion, publicar, responder
+from tests.e2e.navegador.conftest import esperar_condicion, iniciar_sesion, publicar, responder
 
 
 def _caja(pagina, selector):
@@ -100,7 +100,7 @@ def test_cupo_lleno_se_avisa_antes_de_escribir(contexto, pagina, usuarios):
     """Nielsen H5 (severidad 3): sin cupo, el formulario avisa y no se puede enviar."""
     iniciar_sesion(contexto, "caro@unas.edu.pe")
     while contexto.request.get("/api/publicaciones/cupo").json()["activas"] < 3:
-        publicar(contexto, "Relleno del cupo", "ACTIVIDAD")
+        publicar(contexto, "Relleno del cupo", "ACTIVIDAD")  # cada una con su número (anti-duplicados)
     pagina.goto("/publicaciones/nueva")
     aviso = pagina.locator("#aviso-cupo:not(.d-none)")
     aviso.wait_for()
@@ -127,7 +127,7 @@ def test_menu_avisa_chats_con_mensajes_nuevos(navegador, servidor, usuarios):
         p.locator("#historial .burbuja").first.wait_for()
         p.goto("/feed")
         p.locator(".tarjeta-publicacion").first.wait_for()
-        p.wait_for_function("() => document.querySelector('#nav-no-leidos').dataset.cargado === '1'")
+        esperar_condicion(p, "document.querySelector('#nav-no-leidos').dataset.cargado === '1'")
         texto = p.inner_text("#nav-no-leidos") if p.locator("#nav-no-leidos").is_visible() else ""
         assert (int(texto.split()[0]) if texto else 0) == antes - 1
     finally:

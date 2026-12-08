@@ -26,7 +26,8 @@
   "pie": {
     "terminos": "Términos de uso y política de privacidad",
     "ayuda": "Ayuda",
-    "version": "Versión {version}"
+    "version": "Versión {version}",
+    "normas": "Normas de la Comunidad"
   },
   "idioma": {
     "etiqueta": "Idioma",
@@ -110,7 +111,9 @@
     "nombre": "Nombre y apellido",
     "carrera": "Carrera",
     "guardar_identidad": "Guardar nombre y carrera",
-    "elige_carrera": "Elige tu carrera"
+    "elige_carrera": "Elige tu carrera",
+    "bloqueados_titulo": "Personas bloqueadas",
+    "bloqueados_ayuda": "No ves sus avisos, no pueden escribirse por chat y la videollamada no los junta. No reciben ningún aviso."
   },
   "tipos": {
     "TODOS": "Todos",
@@ -154,7 +157,8 @@
     "descartar_titulo": "¿Descartar el borrador?",
     "descartar_texto": "Lo que escribiste no se publicará y se perderá.",
     "seguir_editando": "Seguir editando",
-    "descartar": "Descartar y salir"
+    "descartar": "Descartar y salir",
+    "en_revision": "Tu aviso quedó en revisión: tiene palabras que un administrador debe revisar antes de mostrarlo en el feed."
   },
   "mias": {
     "titulo_pagina": "Mis publicaciones",
@@ -291,7 +295,9 @@
       "expira_en": "Expira en",
       "cupo_valor": "{activas} de {maximo}",
       "vacio": "No hay publicaciones activas en este momento",
-      "vacio_tipo": "No hay publicaciones de este tipo en este momento"
+      "vacio_tipo": "No hay publicaciones de este tipo en este momento",
+      "editado": "Editado",
+      "en_revision": "En revisión"
     },
     "chat": {
       "texto_o_imagen": "Un mensaje lleva texto o una imagen, no ambos",
@@ -331,7 +337,15 @@
       "fallo": "No se pudo publicar. Tus datos se conservaron. Selecciona Reintentar publicación.",
       "reintentar": "Reintentar publicación",
       "cerrada_ir_mias": "Se cerró «{titulo}». Volviendo a Mis publicaciones…",
-      "vence": "Vence {fecha}"
+      "vence": "Vence {fecha}",
+      "datos_sensibles": "Tu aviso parece tener datos personales ({datos}). Si no hace falta, edítalo y quítalos (norma N-06).",
+      "editar": "Editar",
+      "guardar": "Guardar cambios",
+      "cancelar_edicion": "Cancelar",
+      "editada": "Se guardaron los cambios de «{titulo}».",
+      "editada_revision": "Se guardaron los cambios de «{titulo}», pero quedó en revisión.",
+      "campo_titulo": "Título",
+      "campo_descripcion": "Descripción"
     },
     "reportes": {
       "volver": "Volver",
@@ -355,7 +369,13 @@
       "es_propio": "Así ven tu perfil los demás.",
       "titulo": "@{nickname}",
       "avatar_alt": "Avatar {n}",
-      "ver": "Perfil de @{nickname}"
+      "ver": "Perfil de @{nickname}",
+      "bloquear": "Bloquear a @{nickname}",
+      "desbloquear": "Desbloquear a @{nickname}",
+      "confirmar_bloqueo": "¿Bloquear a @{nickname}? No verás sus avisos, no podrán escribirse por chat y la videollamada no los juntará. No se le avisa.",
+      "bloqueado": "Bloqueaste a @{nickname}.",
+      "desbloqueado": "Desbloqueaste a @{nickname}.",
+      "sin_bloqueados": "No has bloqueado a nadie."
     },
     "galeria": {
       "alt": "Imagen {n} de {total} de la publicación «{titulo}»",
@@ -534,7 +554,8 @@
   "ver_perfil": {
     "titulo": "Perfil",
     "editar": "Editar mi perfil",
-    "volver": "← Volver"
+    "volver": "← Volver",
+    "bloqueo_ayuda": "Si bloqueas a esta persona no verás sus avisos, no podrán escribirse y la videollamada no los juntará."
   },
   "videollamada": {
     "titulo": "Videollamada",
@@ -612,11 +633,40 @@
     "col_accion": "Acción",
     "col_usuario": "Persona",
     "col_tipo": "Tipo",
-    "col_detalle": "Detalle"
+    "col_detalle": "Detalle",
+    "norma": "Norma infringida",
+    "norma_motivo": "La del motivo del reporte",
+    "norma_ayuda": "Se cita en el aviso a la persona, junto con cómo apelar."
   },
   "cerrar_publicacion": {
     "titulo": "Cerrar publicación",
     "cancelar": "Cancelar",
     "confirmar": "Cerrar publicación"
+  },
+  "normas": {
+    "titulo": "Normas de la Comunidad",
+    "intro": "La Banca es un espacio entre estudiantes. Estas normas aplican a publicaciones, chats, perfiles y videollamadas. Las sanciones siempre dicen qué norma se infringió.",
+    "que_no": "Qué no se permite",
+    "lista": {
+      "N-01": "Respeto: sin insultos, acoso ni discriminación.",
+      "N-02": "Sin amenazas ni violencia.",
+      "N-03": "Contenido apropiado: sin material sexual u obsceno.",
+      "N-04": "Sin spam, estafas ni enlaces maliciosos.",
+      "N-05": "Honestidad: sin fraude ni suplantación.",
+      "N-06": "Privacidad: no publiques datos personales tuyos ni de otros (teléfono, DNI, dirección).",
+      "N-07": "Avisos reales, temporales y de la vida universitaria.",
+      "N-08": "Videollamada con respeto: no grabes ni difundas a nadie."
+    },
+    "moderacion_titulo": "Cómo se modera",
+    "capa1": "Bloqueo inmediato: los insultos graves, el odio, las amenazas y los enlaces maliciosos no se publican ni se envían.",
+    "capa2": "Revisión: si un aviso tiene términos dudosos o lo reportan {umbral} personas distintas, queda en revisión y sale del feed hasta que un administrador decida.",
+    "capa3": "Bloqueo entre usuarios: desde el perfil de una persona puedes bloquearla. No verás sus avisos, no podrán escribirse por chat y la videollamada no los juntará.",
+    "limites": "Para evitar el spam hay un límite de envíos seguidos y no se puede publicar dos veces el mismo aviso.",
+    "edicion": "Puedes editar el título y la descripción de tu aviso durante los primeros {minutos} minutos. Queda marcado como «Editado».",
+    "sanciones_titulo": "Sanciones",
+    "sanciones": "Según la falta, un administrador puede retirar el contenido, advertir, suspender la cuenta de 1 a 365 días o bloquearla. Un archivo retirado no se puede volver a subir.",
+    "apelacion_titulo": "Apelación",
+    "apelacion": "Si crees que una sanción es un error, escribe dentro de los 7 días a {canal} con tu nickname y la norma citada.",
+    "apelacion_correo": "Si crees que una sanción es un error, responde dentro de los 7 días al correo del aviso con tu nickname y la norma citada."
   }
 }

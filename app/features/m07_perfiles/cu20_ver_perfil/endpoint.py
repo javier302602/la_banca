@@ -3,6 +3,7 @@ from fastapi import APIRouter, Depends, Request, Response
 from pymongo.asynchronous.database import AsyncDatabase
 
 from app.shared.db.mongo import get_database
+from app.shared.db.social import MongoBloqueos
 from app.shared.security.session import SesionActual, get_sesion_actual, get_sesion_opcional
 from app.shared.storage.image_storage import get_image_storage
 from app.shared.web.plantillas import redirigir_a_login, render
@@ -15,7 +16,8 @@ router = APIRouter(tags=["M07 Perfiles"])
 
 
 def get_handler(db: AsyncDatabase = Depends(get_database)) -> VerPerfilHandler:
-    return VerPerfilHandler(cuentas=MongoVerPerfilRepository(db), imagenes=get_image_storage())
+    return VerPerfilHandler(cuentas=MongoVerPerfilRepository(db), imagenes=get_image_storage(),
+                            bloqueos=MongoBloqueos(db))
 
 
 @router.get("/api/perfiles/{nickname}", response_model=PerfilPublicoResponse, status_code=200)

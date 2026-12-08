@@ -10,10 +10,13 @@ Flujo (cada navegador tiene una `Conexion` con su estado: inactivo → esperando
    El audio y el video van directo entre los navegadores: el servidor no los ve ni los graba.
 4. «siguiente» cuelga y vuelve a buscar (sin repetir a las últimas personas); «colgar» termina.
 Requisito: cuenta activa con sesión y con nombre y carrera en el perfil (la llamada no es anónima).
+v2.4 (ADR-024): el chat pasa por el filtro (lo grave no se entrega) y nunca se empareja a dos personas
+que se bloquearon (CU-30).
 """
 import json
 from dataclasses import dataclass, field
 
+from app.shared.config.moderacion import BLOQUEAR, clasificar, mensaje_bloqueo
 from app.shared.domain.contracts import IClock, IVideollamadaRepository
 from app.shared.domain.entities import VIGENCIA_EN_COLA, VIGENCIA_SENAL, ParticipanteVideollamada
 from app.shared.domain.reglas import normalizar_texto
@@ -38,9 +41,15 @@ def publico(p: ParticipanteVideollamada) -> dict:
 
 
 class VideollamadaHandler:
-    def __init__(self, llamadas: IVideollamadaRepository, clock: IClock) -> None:
+    def __init__(self, llamadas: IVideollamadaRepository, clock: IClock, bloqueos=None) -> None:
         self._llamadas = llamadas
         self._clock = clock
+        self._bloqueos = bloqueos  # v2.4 (CU-30)
+
+    async def _evitar(self, c: Conexion) -> list[str]:
+        """Las últimas parejas («Siguiente») y las personas bloqueadas, en los dos sentidos."""
+        bloqueadas = await self._bloqueos.relacionados(c.yo.estudiante_id) if self._bloqueos else set()
+        return list(dict.fromkeys([*c.evitar, *sorted(bloqueadas)]))
 
     async def conectar(self, estudiante_id: str) -> Conexion | None:
         """None si el perfil no tiene nombre y carrera."""
@@ -52,7 +61,7 @@ class VideollamadaHandler:
     # --- acciones del navegador -------------------------------------------------------------------------
     async def buscar(self, c: Conexion) -> list[dict]:
         respuestas = await self.colgar(c) if c.estado != "inactivo" else []
-        await self._llamadas.entrar_a_la_cola(c.yo, c.evitar, self._clock.ahora() + VIGENCIA_EN_COLA)
+        await self._llamadas.entrar_a_la_cola(c.yo, await self._evitar(c), self._clock.ahora() + VIGENCIA_EN_COLA)
         c.estado = "esperando"
         return respuestas + [{"tipo": "esperando"}]
 
@@ -83,6 +92,9 @@ class VideollamadaHandler:
         texto = normalizar_texto(str(mensaje.get("texto") or ""))
         if not 1 <= len(texto) <= LARGO_CHAT:
             return [{"tipo": "error", "mensaje": f"El mensaje debe tener entre 1 y {LARGO_CHAT} caracteres"}]
+        veredicto = clasificar(texto)
+        if veredicto.nivel == BLOQUEAR:  # capa 1: no se entrega
+            return [{"tipo": "error", "mensaje": mensaje_bloqueo(veredicto).replace("No se publicó", "No se envió")}]
         await self._avisar(c.pareja_id, {"tipo": "chat", "sala": c.sala_id, "texto": texto})
         return []
 
@@ -93,9 +105,10 @@ class VideollamadaHandler:
         ahora = self._clock.ahora()
         if not await self._llamadas.salir_de_la_cola(c.yo.estudiante_id):
             return []  # otra persona me tomó: el aviso «emparejado» llega a mi buzón
-        pareja = await self._llamadas.tomar_al_azar(c.yo.estudiante_id, c.evitar, ahora)
+        evitar = await self._evitar(c)
+        pareja = await self._llamadas.tomar_al_azar(c.yo.estudiante_id, evitar, ahora)
         if pareja is None:
-            await self._llamadas.entrar_a_la_cola(c.yo, c.evitar, ahora + VIGENCIA_EN_COLA)  # renueva mi lugar
+            await self._llamadas.entrar_a_la_cola(c.yo, evitar, ahora + VIGENCIA_EN_COLA)  # renueva mi lugar
             return []
         sala = await self._llamadas.crear_sala([c.yo.estudiante_id, pareja.estudiante_id], ahora)
         await self._avisar(pareja.estudiante_id, {"tipo": "emparejado", "sala": sala.id, "pareja": publico(c.yo),

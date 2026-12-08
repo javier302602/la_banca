@@ -27,15 +27,19 @@ def extracto(texto: str) -> str:
 
 class ConsultarFeedHandler:
     def __init__(self, publicaciones: IPublicationRepository, clock: IClock,
-                 cuentas: IAccountRepository | None = None, reacciones: IReactionRepository | None = None) -> None:
+                 cuentas: IAccountRepository | None = None, reacciones: IReactionRepository | None = None,
+                 bloqueos=None) -> None:
         self._publicaciones = publicaciones
+        self._bloqueos = bloqueos  # v2.4 (CU-30)
         self._reacciones = reacciones
         self._clock = clock
         self._cuentas = cuentas
 
     async def handle(self, estudiante_id: str, body: ConsultarFeedRequest) -> FeedResponse:
         ahora = self._clock.ahora()
-        bloque, siguiente = await self._publicaciones.listar_feed(ahora, body.tipo, body.cursor, TAMANO_BLOQUE_FEED)
+        excluir = sorted(await self._bloqueos.relacionados(estudiante_id)) if self._bloqueos else []
+        bloque, siguiente = await self._publicaciones.listar_feed(ahora, body.tipo, body.cursor, TAMANO_BLOQUE_FEED,
+                                                                  excluir=excluir)
         bloque = [p for p in bloque if p.activa(ahora)]
         caras = await apariencias(self._cuentas, {p.autor_id: p.nickname_autor for p in bloque})
         reacciones = await self._reacciones.resumen([p.id for p in bloque], estudiante_id) if self._reacciones else {}
@@ -48,7 +52,8 @@ class ConsultarFeedHandler:
                              miniatura=url_imagen_publicacion(p.id, 0) if p.imagenes else None,
                              extracto=extracto(p.descripcion),
                              video=url_video_publicacion(p.id) if p.video else None,
-                             reacciones=ReaccionesResponse.desde(reacciones.get(p.id)))
+                             reacciones=ReaccionesResponse.desde(reacciones.get(p.id)),
+                             editado=p.fecha_edicion is not None)
             for p in bloque
         ]
         vacio = None

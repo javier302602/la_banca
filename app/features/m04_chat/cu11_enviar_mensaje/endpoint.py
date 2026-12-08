@@ -8,6 +8,7 @@ from app.shared.clock import get_clock
 from app.shared.config.provider import get_config
 from app.shared.config.provider import variable
 from app.shared.db.mongo import get_database
+from app.shared.db.social import MongoBloqueos, MongoContadores, MongoMediosBloqueados
 from app.shared.domain.documentos import TAMANO_MAX_DOCUMENTO
 from app.shared.domain.errors import ErrorValidacion
 from app.shared.domain.reglas import MSG_UN_CONTENIDO
@@ -33,7 +34,9 @@ def get_handler(db: AsyncDatabase = Depends(get_database)) -> EnviarMensajeHandl
         imagenes=get_image_storage(),
         clock=get_clock(),
         tamano_max_audio=tamano_max_audio(),
-        filtro=FiltroAutomatico(MongoFiltroRepository(db), get_config(), get_clock(), get_email_sender()),
+        filtro=FiltroAutomatico(MongoFiltroRepository(db), get_config(), get_clock(), get_email_sender(),
+                                get_image_storage()),
+        bloqueos=MongoBloqueos(db), medios=MongoMediosBloqueados(db), contadores=MongoContadores(db),
     )
 
 

@@ -92,6 +92,8 @@
     $("texto-accion").textContent = t(`admin.confirmaciones.${accion}`, { nickname: reporte.reportado ? reporte.reportado.nickname : "—" });
     $("campo-dias").hidden = accion !== "SUSPENDER";
     $("campo-mensaje").hidden = accion !== "ADVERTIR";
+    $("campo-norma").hidden = accion === "DESCARTAR";  // v2.4: la sanción cita la norma infringida
+    $("norma-accion").value = "";
     $("mensaje-accion").value = "";
     dialogo.showModal();
   }
@@ -103,6 +105,7 @@
     const cuerpo = { accion };
     if (accion === "SUSPENDER") cuerpo.dias = Number($("dias").value);
     if (accion === "ADVERTIR") cuerpo.mensaje = $("mensaje-accion").value;
+    if (accion !== "DESCARTAR" && $("norma-accion").value) cuerpo.norma = $("norma-accion").value;
     try {
       await api(`/api/admin/reportes/${reporte.origen}/${encodeURIComponent(reporte.id)}/acciones`, { metodo: "POST", cuerpo });
       dialogo.close();

@@ -99,6 +99,7 @@ def doc_a_estudiante(doc: dict) -> Estudiante:
         suspendido_hasta=doc.get("suspendedUntil"),
         baneado=bool(doc.get("banned")),
         aviso_pendiente=doc.get("pendingWarning"),
+        sancion_norma=(doc.get("sanction") or {}).get("rule"),
         avatar=doc.get("avatar"),
         foto=doc_a_foto(doc.get("photo")),
     )
@@ -147,12 +148,14 @@ def doc_a_sesion(doc: dict) -> Sesion:
 
 # --- publications -----------------------------------------------------------------
 def imagen_a_doc(i: ImagenAdjunta) -> dict:
-    return {"objectKey": i.referencia, "mimeType": i.mime_type, "sizeBytes": i.tamano_bytes,
-            "storageBucket": i.bucket}
+    doc = {"objectKey": i.referencia, "mimeType": i.mime_type, "sizeBytes": i.tamano_bytes, "storageBucket": i.bucket}
+    if i.sha256:
+        doc["sha256"] = i.sha256
+    return doc
 
 
 def doc_a_imagen(d: dict) -> ImagenAdjunta:
-    return ImagenAdjunta(d["objectKey"], d["mimeType"], d["sizeBytes"], d.get("storageBucket"))
+    return ImagenAdjunta(d["objectKey"], d["mimeType"], d["sizeBytes"], d.get("storageBucket"), d.get("sha256"))
 
 
 def publicacion_a_doc(p: Publicacion) -> dict:
@@ -160,7 +163,8 @@ def publicacion_a_doc(p: Publicacion) -> dict:
             "title": p.titulo, "description": p.descripcion, "createdAt": p.fecha_creacion,
             "expiresAt": p.fecha_expiracion, "closedAt": p.fecha_cierre, "status": p.estado.value,
             "images": [imagen_a_doc(i) for i in p.imagenes],
-            "video": imagen_a_doc(p.video) if p.video else None, "reference": p.referencia}
+            "video": imagen_a_doc(p.video) if p.video else None, "reference": p.referencia,
+            "editedAt": p.fecha_edicion}
 
 
 def doc_a_publicacion(doc: dict) -> Publicacion:
@@ -170,7 +174,7 @@ def doc_a_publicacion(doc: dict) -> Publicacion:
                        estado=EstadoPublicacion(doc["status"]), fecha_cierre=doc.get("closedAt"),
                        imagenes=[doc_a_imagen(d) for d in doc.get("images") or []],
                        video=doc_a_imagen(doc["video"]) if doc.get("video") else None,
-                       referencia=doc.get("reference"))
+                       referencia=doc.get("reference"), fecha_edicion=doc.get("editedAt"))
 
 
 # --- chats / messages -----------------------------------------------------------------
@@ -209,6 +213,8 @@ def mensaje_a_doc(m: Mensaje) -> dict:
         d = m.documento
         doc["documentAttachment"] = {"objectKey": d.referencia, "mimeType": d.mime_type, "sizeBytes": d.tamano_bytes,
                                      "fileName": d.nombre, "kind": d.tipo, "storageBucket": d.bucket}
+        if d.sha256:
+            doc["documentAttachment"]["sha256"] = d.sha256
     return doc
 
 
@@ -224,7 +230,7 @@ def doc_a_documento(d: dict | None) -> DocumentoAdjunto | None:
     if not d:
         return None
     return DocumentoAdjunto(d["objectKey"], d["mimeType"], d["sizeBytes"], d["fileName"], d["kind"],
-                            d.get("storageBucket"))
+                            d.get("storageBucket"), d.get("sha256"))
 
 
 # --- reports ---------------------------------------------------------------------------

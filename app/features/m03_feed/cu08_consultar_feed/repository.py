@@ -38,10 +38,12 @@ class MongoConsultarFeedRepository(IPublicationRepository):
     def __init__(self, db: AsyncDatabase) -> None:
         self._db = db
 
-    async def listar_feed(self, ahora, tipo, cursor, limite):
+    async def listar_feed(self, ahora, tipo, cursor, limite, excluir=()):
         filtro: dict = {"status": EstadoPublicacion.ACTIVE.value, "expiresAt": {"$gt": ahora}}  # EA-02
         if tipo is not None:
             filtro["type"] = tipo.value
+        if excluir:  # v2.4 (CU-30): autores bloqueados en cualquier sentido
+            filtro["authorId"] = {"$nin": [oid(e) for e in excluir]}
         if cursor:
             fecha, id_ = decodificar_cursor(cursor)
             filtro["$or"] = [{"createdAt": {"$lt": fecha}}, {"createdAt": fecha, "_id": {"$lt": id_}}]

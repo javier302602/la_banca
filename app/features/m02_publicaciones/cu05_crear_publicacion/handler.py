@@ -11,15 +11,21 @@ creación falla (por ejemplo, sin cupo), para no dejar objetos huérfanos.
 
 Video opcional (1): MP4 o WebM detectado por el contenido, tamaño máximo desde .env (PUBLICACION_VIDEO_MAX_MB).
 Se guarda tal cual (no se recodifica).
+
+v2.4 (ADR-024): el filtro (CU-28) bloquea antes de guardar lo grave y deja EN_REVISION lo ambiguo; no se
+aceptan archivos retirados antes por un administrador (huella SHA-256) ni un aviso igual a otro vigente del
+mismo autor. La respuesta avisa si el texto tiene un teléfono o un DNI (N-06).
 """
+from app.shared.config.moderacion import REVISAR, Veredicto, datos_sensibles, rechazar_archivos_retirados
 from app.shared.domain.contracts import IClock, IConfigurationProvider, ImageStorage, IPublicationRepository
-from app.shared.domain.entities import (DURACION_PUBLICACION, MAX_IMAGENES_PUBLICACION, ClaveParametro, ImagenAdjunta,
-                                        Publicacion)
+from app.shared.domain.entities import (DURACION_PUBLICACION, MAX_IMAGENES_PUBLICACION, ClaveParametro,
+                                        EstadoPublicacion, ImagenAdjunta, Publicacion)
 from app.shared.domain.errors import Conflicto, ErrorValidacion
-from app.shared.domain.reglas import segundos_restantes, validar_imagen, validar_video
+from app.shared.domain.reglas import huella, segundos_restantes, validar_imagen, validar_video
 
 PREFIJO_IMAGENES = "publicaciones"
 MSG_DEMASIADAS = f"Puedes adjuntar hasta {MAX_IMAGENES_PUBLICACION} imágenes"
+MSG_DUPLICADA = "Ya tienes un aviso igual publicado. Edítalo o espera a que venza"
 
 
 def url_imagen_publicacion(publicacion_id: str, indice: int) -> str:
@@ -40,8 +46,10 @@ from .request import CrearPublicacionRequest, CupoResponse, PublicacionResponse
 class CrearPublicacionHandler:
     def __init__(self, publicaciones: IPublicationRepository, config: IConfigurationProvider, clock: IClock,
                  imagenes: ImageStorage | None = None, tamano_max_video: int = 15 * 1024 * 1024,
-                 filtro=None) -> None:
+                 filtro=None, medios=None, duplicados=None) -> None:
         self._publicaciones = publicaciones
+        self._medios = medios            # v2.4: huellas de archivos retirados
+        self._duplicados = duplicados    # v2.4: anti-duplicados (aviso igual vigente del mismo autor)
         self._filtro = filtro  # Fase 5: filtro automático de palabras ofensivas (CU-28)
         self._tamano_max_video = tamano_max_video
         self._config = config
@@ -51,9 +59,13 @@ class CrearPublicacionHandler:
     async def handle(self, estudiante_id: str, nickname: str, body: CrearPublicacionRequest,
                      imagenes: list[bytes] | None = None, video: bytes | None = None) -> PublicacionResponse:
         ahora = self._clock.ahora()
+        veredicto = self._filtro.verificar(body.titulo, body.descripcion) if self._filtro else Veredicto()
         maximo = self._config.entero(ClaveParametro.MAX_PUBLICACIONES_ACTIVAS)
         formatos = self._validar_imagenes(imagenes or [])
         mime_video = self._validar_video(video)
+        await rechazar_archivos_retirados(self._medios, [*(imagenes or []), video], "imagenes")
+        if self._duplicados is not None and await self._duplicados.existe(estudiante_id, body.titulo, body.descripcion, ahora):
+            raise Conflicto(MSG_DUPLICADA, codigo="publicacion_duplicada")
         if (formatos or mime_video) and await self._publicaciones.contar_activas_por_usuario(estudiante_id, ahora) >= maximo:
             raise self._sin_cupo(maximo)  # antes de guardar archivos que no se usarían
         adjuntas = await self._guardar(imagenes or [], formatos)
@@ -68,6 +80,7 @@ class CrearPublicacionHandler:
             descripcion=body.descripcion, fecha_creacion=ahora,
             fecha_expiracion=ahora + DURACION_PUBLICACION,  # RF-PUB-05 / RF-PUB-07
             imagenes=adjuntas, video=adjunto_video,
+            estado=EstadoPublicacion.EN_REVISION if veredicto.nivel == REVISAR else EstadoPublicacion.ACTIVE,
         )
         try:
             publicacion_id = await self._publicaciones.crear_si_hay_cupo(publicacion, maximo, ahora)
@@ -79,7 +92,7 @@ class CrearPublicacionHandler:
             raise self._sin_cupo(maximo)
         publicacion.id = publicacion_id
         if self._filtro is not None:
-            await self._filtro.revisar_publicacion(publicacion)  # marca para revisión; no bloquea
+            await self._filtro.revisar_publicacion(publicacion, veredicto)  # capa 2: reporte automático
         return PublicacionResponse(
             id=publicacion.id, tipo=publicacion.tipo, titulo=publicacion.titulo,
             descripcion=publicacion.descripcion, nickname_autor=nickname, fecha_creacion=ahora,
@@ -88,6 +101,7 @@ class CrearPublicacionHandler:
             codigo=codigo_publicacion(publicacion.referencia),
             imagenes=[url_imagen_publicacion(publicacion.id, i) for i in range(len(adjuntas))],
             video=url_video_publicacion(publicacion.id) if adjunto_video else None,
+            estado=publicacion.estado.value, avisos=datos_sensibles(body.titulo, body.descripcion),
         )
 
     @staticmethod
@@ -119,14 +133,14 @@ class CrearPublicacionHandler:
         if video is None:
             return None
         referencia = await self._imagenes.guardar_procesado(video, mime, PREFIJO_IMAGENES)  # sin recodificar
-        return ImagenAdjunta(referencia, mime, len(video), self._imagenes.bucket)
+        return ImagenAdjunta(referencia, mime, len(video), self._imagenes.bucket, huella(video))
 
     async def _guardar(self, imagenes: list[bytes], formatos: list[str]) -> list[ImagenAdjunta]:
         adjuntas: list[ImagenAdjunta] = []
         try:
             for contenido, mime in zip(imagenes, formatos):
                 referencia = await self._imagenes.guardar(contenido, mime, PREFIJO_IMAGENES)
-                adjuntas.append(ImagenAdjunta(referencia, mime, len(contenido), self._imagenes.bucket))
+                adjuntas.append(ImagenAdjunta(referencia, mime, len(contenido), self._imagenes.bucket, huella(contenido)))
         except ErrorValidacion as e:
             await self._borrar(adjuntas)
             raise ErrorValidacion(e.mensaje, codigo="imagen_invalida", campo="imagenes") from None

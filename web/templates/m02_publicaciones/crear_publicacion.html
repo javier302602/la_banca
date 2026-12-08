@@ -18,6 +18,8 @@
       <span class="badge etiqueta-propia">{{ t("publicar.publicado_vigente") }}</span>
       <h2 class="h4" id="titulo-confirmacion" tabindex="-1">{{ t("publicar.aviso_publicado") }}</h2>
       <p>{{ t("publicar.ya_aparece") }}</p>
+      <p class="alert alert-warning" id="aviso-revision" hidden>{{ t("publicar.en_revision") }}</p>
+      <p class="alert alert-info" id="aviso-datos" hidden></p>
       <dl class="codigo-publicacion"><dt>{{ t("publicar.codigo") }}</dt><dd id="codigo-publicacion"></dd></dl>
       <div class="d-flex flex-wrap gap-2">
         {# S22 (H-11): «Ver publicación» abre el aviso recién creado (publicaciones.js pone el enlace) #}

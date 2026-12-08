@@ -2,7 +2,7 @@
 "use strict";
 
 (() => {
-  const { api, alerta, limpiar, ocupado, mostrarErrores, limpiarErrores, contador, comprimirImagen, pintarAvatar,
+  const { api, alerta, el, icono, limpiar, ocupado, mostrarErrores, limpiarErrores, contador, comprimirImagen, pintarAvatar,
           formatoFecha, t } = Banca;
   const pagina = document.body.dataset.pagina;
   const TAMANO_MAX_FOTO = 2 * 1024 * 1024;
@@ -116,7 +116,7 @@
       if (p.es_propio) {
         document.getElementById("perfil-propio-texto").textContent = t("perfil.es_propio");
         document.getElementById("perfil-propio").hidden = false;
-      }
+      } else prepararBloqueo(p.nickname, p.bloqueado);
       document.title = t("perfil.ver", { nickname: p.nickname }) + " · " + document.title.split(" · ").pop();
       tarjeta.hidden = false;
     } catch (error) {
@@ -124,8 +124,50 @@
     }
   }
 
+  /* ---- v2.4, CU-30: bloquear o desbloquear ------------------------------------------------------------------- */
+  function prepararBloqueo(nickname, bloqueado) {
+    const boton = document.getElementById("boton-bloqueo");
+    const avisos = document.getElementById("mensajes");
+    const pintar = () => {
+      boton.replaceChildren(icono(bloqueado ? "bi-unlock" : "bi-slash-circle"),
+                            ` ${t(bloqueado ? "perfil.desbloquear" : "perfil.bloquear", { nickname })}`);
+      boton.className = `btn btn-sm ${bloqueado ? "btn-outline-secondary" : "btn-outline-danger"}`;
+    };
+    boton.addEventListener("click", async () => {
+      if (!bloqueado && !window.confirm(t("perfil.confirmar_bloqueo", { nickname }))) return;
+      ocupado(boton, true);
+      try {
+        await api(`/api/bloqueos/${encodeURIComponent(nickname)}`, { metodo: bloqueado ? "DELETE" : "PUT" });
+        bloqueado = !bloqueado;
+        alerta(avisos, t(bloqueado ? "perfil.bloqueado" : "perfil.desbloqueado", { nickname }), "success");
+        pintar();
+      } catch (error) { alerta(avisos, error.message); } finally { ocupado(boton, false); boton.focus(); }
+    });
+    pintar();
+    document.getElementById("perfil-bloqueo").hidden = false;
+  }
+
+  async function listarBloqueados() {
+    const lista = document.getElementById("lista-bloqueados");
+    const avisos = document.getElementById("mensajes-bloqueos");
+    try {
+      const r = await api("/api/bloqueos");
+      lista.replaceChildren(...(r.items.length ? r.items.map((b) => el("li", { class: "list-group-item d-flex justify-content-between align-items-center gap-2" },
+        el("span", { text: `@${b.nickname}` }),
+        el("button", { class: "btn btn-outline-secondary btn-sm", type: "button", onclick: async (e) => {
+          ocupado(e.currentTarget, true);
+          try {
+            await api(`/api/bloqueos/${encodeURIComponent(b.nickname)}`, { metodo: "DELETE" });
+            alerta(avisos, t("perfil.desbloqueado", { nickname: b.nickname }), "success");
+            listarBloqueados();
+          } catch (error) { ocupado(e.currentTarget, false); alerta(avisos, error.message); }
+        } }, t("perfil.desbloquear", { nickname: b.nickname })))) :
+        [el("li", { class: "list-group-item text-body-secondary", text: t("perfil.sin_bloqueados") })]));
+    } catch (error) { if (error.status !== 401) alerta(avisos, error.message); }
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
-    if (pagina === "perfil") prepararEdicion();
+    if (pagina === "perfil") { prepararEdicion(); listarBloqueados(); }
     if (pagina === "ver-perfil") mostrarPublico();
   });
 })();

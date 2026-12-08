@@ -5,6 +5,7 @@ from pymongo.asynchronous.database import AsyncDatabase
 from app.features.m02_publicaciones.cu21_reaccionar_publicacion.repository import MongoReaccionesRepository
 from app.shared.clock import get_clock
 from app.shared.db.mongo import get_database
+from app.shared.db.social import MongoBloqueos
 from app.shared.db.perfiles import MongoPerfilesPublicosRepository
 from app.shared.security.session import SesionActual, get_sesion_actual, get_sesion_opcional
 from app.shared.storage.image_storage import get_image_storage
@@ -26,6 +27,7 @@ def get_handler(db: AsyncDatabase = Depends(get_database)) -> VerDetallePublicac
         cuentas=MongoPerfilesPublicosRepository(db),
         imagenes=get_image_storage(),
         reacciones=MongoReaccionesRepository(db),
+        bloqueos=MongoBloqueos(db),
     )
 
 
@@ -45,7 +47,7 @@ async def ver_imagen(
     sesion: SesionActual = Depends(get_sesion_actual),
     handler: VerDetallePublicacionHandler = Depends(get_handler),
 ) -> Response:
-    imagen = await handler.imagen(publicacion_id, indice)
+    imagen = await handler.imagen(publicacion_id, indice, sesion.estudiante_id)
     return Response(imagen.contenido, media_type=imagen.mime_type,
                     headers={"Cache-Control": "private, max-age=3600", "X-Content-Type-Options": "nosniff"})
 
@@ -57,7 +59,7 @@ async def ver_video(
     sesion: SesionActual = Depends(get_sesion_actual),
     handler: VerDetallePublicacionHandler = Depends(get_handler),
 ) -> Response:
-    video = await handler.video(publicacion_id)
+    video = await handler.video(publicacion_id, sesion.estudiante_id)
     return respuesta_con_rango(request, video.contenido, video.mime_type,
                                {"Cache-Control": "private, max-age=3600", "X-Content-Type-Options": "nosniff"})
 

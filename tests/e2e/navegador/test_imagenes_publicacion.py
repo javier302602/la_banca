@@ -4,7 +4,7 @@ import os
 
 from PIL import Image
 
-from tests.e2e.navegador.conftest import iniciar_sesion
+from tests.e2e.navegador.conftest import esperar_condicion, iniciar_sesion
 
 
 def _id_por_titulo(contexto, titulo: str) -> str:
@@ -57,7 +57,7 @@ def test_publicar_con_imagenes_y_ver_la_galeria(contexto, usuarios, tmp_path):
     miniaturas.nth(1).click()
     assert miniaturas.nth(1).get_attribute("aria-current") == "true"
     assert "Imagen 2 de 2" in grande.get_attribute("alt") and grande.get_attribute("src").endswith("/imagenes/1")
-    p.wait_for_function("document.getElementById('galeria-imagen').naturalWidth > 0")
+    esperar_condicion(p, "document.getElementById('galeria-imagen').naturalWidth > 0")
     # La imagen de ruido se redujo en el navegador antes de subirla (el servidor acepta ≤ 5 MB)
     ancho = p.evaluate("document.getElementById('galeria-imagen').naturalWidth")
     assert 0 < ancho <= 1800

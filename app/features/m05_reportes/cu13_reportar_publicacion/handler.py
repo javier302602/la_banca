@@ -6,12 +6,15 @@ Publicación activa de otro autor; un solo reporte por usuario y publicación. C
 (inicial 7 días, RF-CFG-06). La publicación sigue su ciclo normal (RF-REP-10).
 SRS v2.0, cambio 3.3: sus imágenes se copian al área de retención igual que las del chat (CU-14), así la
 limpieza de la publicación no borra la evidencia; EA-05 las elimina al vencer el plazo.
+v2.4 (ADR-024): también se retiene el video, y con 3 reportes de personas distintas la publicación queda
+EN_REVISION (sale del feed) hasta que un administrador decida.
 """
 from datetime import timedelta
 
 from app.shared.domain.contracts import (IClock, IConfigurationProvider, ImageStorage, IPublicationRepository,
                                         IReportRepository)
-from app.shared.domain.entities import ClaveParametro, ContenidoReportado, Reporte, TipoObjetoReportado
+from app.shared.domain.entities import (UMBRAL_CUARENTENA, ClaveParametro, ContenidoReportado, Reporte,
+                                        TipoObjetoReportado)
 from app.shared.domain.errors import Conflicto, NoDisponible, Prohibido
 from app.shared.notificaciones import avisar_a_admins
 
@@ -24,7 +27,9 @@ MSG_NO_DISPONIBLE = "Esta publicación ya no está disponible"
 
 class ReportarPublicacionHandler:
     def __init__(self, publicaciones: IPublicationRepository, reportes: IReportRepository,
-                 config: IConfigurationProvider, clock: IClock, imagenes: ImageStorage | None = None, avisos=None) -> None:
+                 config: IConfigurationProvider, clock: IClock, imagenes: ImageStorage | None = None, avisos=None,
+                 cuarentena=None) -> None:
+        self._cuarentena = cuarentena  # v2.4
         self._avisos = avisos  # Fase 5: correo para avisar a los administradores
         self._imagenes = imagenes
         self._publicaciones = publicaciones
@@ -45,8 +50,8 @@ class ReportarPublicacionHandler:
         dias = self._config.entero(ClaveParametro.DIAS_RETENCION_REPORTES)  # RF-CFG-10: fijo al reportar
         copias: list[str] = []
         try:
-            for imagen in p.imagenes:
-                copias.append(await self._imagenes.copiar_a_retencion(imagen.referencia))
+            for archivo in p.imagenes + ([p.video] if p.video else []):
+                copias.append(await self._imagenes.copiar_a_retencion(archivo.referencia))
             await self._reportes.crear(Reporte(
                 id="", reportante_id=estudiante_id, tipo_objeto=TipoObjetoReportado.PUBLICATION, objeto_id=p.id,
                 codigo_motivo=body.codigo_motivo, fecha_reporte=ahora,
@@ -66,5 +71,8 @@ class ReportarPublicacionHandler:
             for copia in copias:  # sin evidencia huérfana si el reporte no se registra (RNF-FIA-03)
                 await self._imagenes.eliminar(copia)
             raise
+        if self._cuarentena is not None and await self._cuarentena.aplicar(p.id, UMBRAL_CUARENTENA):
+            await avisar_a_admins(self._avisos, f"La publicación «{p.titulo}» quedó en revisión por "
+                                                f"{UMBRAL_CUARENTENA} reportes o más.")
         await avisar_a_admins(self._avisos, f"Nuevo reporte de una publicación («{p.titulo}»), motivo {body.codigo_motivo.value}.")
         return ReporteResponse(mensaje=MSG_REGISTRADO)

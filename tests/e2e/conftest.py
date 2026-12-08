@@ -32,7 +32,8 @@ def entorno_e2e():
         pytest.skip(f"MongoDB de pruebas no disponible en {uri}: {error}")
     valores = {"MONGO_URI": uri, "MONGO_DB": BASE_E2E, "DOMINIO_INSTITUCIONAL": "unas.edu.pe",
                "CRON_SECRET": "s3cr3t", "APP_BASE_URL": "https://testserver",
-               "IMAGE_STORAGE": "memoria", "EMAIL_SENDER": "consola", "ENTORNO": "desarrollo"}
+               "IMAGE_STORAGE": "memoria", "EMAIL_SENDER": "consola", "ENTORNO": "desarrollo",
+               "LIMITE_SOLICITUDES": "off"}  # v2.4: el límite anti-spam tiene su propia prueba
     anteriores = {k: os.environ.get(k) for k in valores}
     os.environ.update(valores)
     yield MongoClient(uri)

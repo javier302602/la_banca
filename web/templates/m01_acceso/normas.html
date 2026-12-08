@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{# v2.4 (ADR-024) — Normas de la Comunidad: reglas, moderación en 3 capas, sanciones y apelación #}
+
+{% block title %}{{ t("normas.titulo") }}{% endblock %}
+{% block pagina %}normas{% endblock %}
+
+{% block content %}
+<article class="contenedor-ancho card"><div class="card-body contenido-ayuda">
+  <h1 class="h4">{{ t("normas.titulo") }}</h1>
+  <p>{{ t("normas.intro") }}</p>
+
+  <h2 class="h5 mt-4" id="lista-normas">{{ t("normas.que_no") }}</h2>
+  <dl class="lista-normas">
+    {% for codigo in normas %}
+    <dt id="{{ codigo | lower }}">{{ codigo }}</dt><dd>{{ t("normas.lista." ~ codigo) }}</dd>
+    {% endfor %}
+  </dl>
+
+  <h2 class="h5 mt-4">{{ t("normas.moderacion_titulo") }}</h2>
+  <ol>
+    <li>{{ t("normas.capa1") }}</li>
+    <li>{{ t("normas.capa2", umbral=umbral) }}</li>
+    <li>{{ t("normas.capa3") }}</li>
+  </ol>
+  <p>{{ t("normas.limites") }}</p>
+  <p>{{ t("normas.edicion", minutos=minutos_edicion) }}</p>
+
+  <h2 class="h5 mt-4">{{ t("normas.sanciones_titulo") }}</h2>
+  <p>{{ t("normas.sanciones") }}</p>
+
+  <h2 class="h5 mt-4" id="apelacion">{{ t("normas.apelacion_titulo") }}</h2>
+  <p>{% if canal_apelacion %}{{ t("normas.apelacion", canal=canal_apelacion) }}{% else %}{{ t("normas.apelacion_correo") }}{% endif %}</p>
+
+  <p class="small text-body-secondary mb-0"><a href="/terminos">{{ t("pie.terminos") }}</a> · <a href="/ayuda">{{ t("pie.ayuda") }}</a></p>
+</div></article>
+{% endblock %}

@@ -19,6 +19,11 @@
         <p class="small text-body-secondary mb-2" id="perfil-propio-texto"></p>
         <a class="btn btn-outline-primary btn-sm" href="/perfil"><i class="bi bi-pencil" aria-hidden="true"></i> {{ t("ver_perfil.editar") }}</a>
       </div>
+      {# v2.4 (CU-30): bloquear o desbloquear; la otra persona no recibe aviso #}
+      <div id="perfil-bloqueo" hidden>
+        <p class="small text-body-secondary mb-2" id="texto-bloqueo">{{ t("ver_perfil.bloqueo_ayuda") }}</p>
+        <button class="btn btn-outline-danger btn-sm" type="button" id="boton-bloqueo"></button>
+      </div>
     </div>
   </article>
 </div>

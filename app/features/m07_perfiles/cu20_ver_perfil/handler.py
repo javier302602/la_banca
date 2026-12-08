@@ -14,8 +14,9 @@ MSG_NO_EXISTE = "Este perfil no existe"
 
 
 class VerPerfilHandler:
-    def __init__(self, cuentas: IAccountRepository, imagenes: ImageStorage) -> None:
+    def __init__(self, cuentas: IAccountRepository, imagenes: ImageStorage, bloqueos=None) -> None:
         self._cuentas = cuentas
+        self._bloqueos = bloqueos  # v2.4 (CU-30)
         self._imagenes = imagenes
 
     async def handle(self, estudiante_id: str, nickname: str) -> PerfilPublicoResponse:
@@ -24,7 +25,9 @@ class VerPerfilHandler:
             raise NoEncontrado(MSG_NO_EXISTE, codigo="perfil_inexistente")
         return PerfilPublicoResponse(nickname=e.nickname, biografia=e.biografia, fecha_ingreso=e.fecha_ingreso,
                                      apariencia=apariencia(e.id, e.nickname, e.foto, e.avatar),
-                                     es_propio=e.id == estudiante_id)
+                                     es_propio=e.id == estudiante_id,
+                                     bloqueado=bool(self._bloqueos and e.id != estudiante_id
+                                                    and await self._bloqueos.bloqueo(estudiante_id, e.id)))
 
     async def foto(self, nickname: str) -> FotoDescargada:
         e = await self._cuentas.buscar_activa_por_nickname(nickname)

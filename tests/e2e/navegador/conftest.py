@@ -62,7 +62,8 @@ def servidor(base_navegador, registro_servidor):
                "COOKIE_SECURE": "false", "EMAIL_SENDER": "consola", "IMAGE_STORAGE": "memoria",
                "ENTORNO": "desarrollo", "CRON_SECRET": "s3cr3t", "APP_BASE_URL": url,
                "TERMINOS_VERSION": "1.0", "TERMINOS_FECHA": "2026-11-01", "CANAL_ARCO": "datospersonales@unas.edu.pe",
-               "ADMIN_EMAILS": "dani@unas.edu.pe"}  # Fase 5: una cuenta administradora
+               "ADMIN_EMAILS": "dani@unas.edu.pe",  # Fase 5: una cuenta administradora
+               "LIMITE_SOLICITUDES": "off"}  # v2.4: el límite anti-spam tiene su propia prueba
     # A un archivo y no a una tubería: una tubería sin leer se llena y bloquea al servidor
     with open(registro_servidor, "wb") as salida:
         proceso = subprocess.Popen([sys.executable, "-m", "uvicorn", "app.main:app", "--host", "127.0.0.1",
@@ -195,16 +196,33 @@ def multipart(campos, archivos) -> tuple[bytes, str]:
     return b"".join(partes), f"multipart/form-data; boundary={limite}"
 
 
+_publicadas = iter(range(1, 1_000_000))
+
+
+def esperar_condicion(pagina, expresion: str, timeout: int = 10_000) -> None:
+    """Como wait_for_function, pero con page.evaluate: la CSP de la app (v2.4, sin 'unsafe-eval') bloquea el
+    sondeo con eval que usa wait_for_function dentro de la página."""
+    import time
+
+    limite = time.monotonic() + timeout / 1000
+    while not pagina.evaluate(expresion):
+        if time.monotonic() > limite:
+            raise AssertionError(f"No se cumplió a tiempo: {expresion}")
+        pagina.wait_for_timeout(100)
+
+
 def publicar(contexto, titulo: str = "Apuntes de cálculo", tipo: str = "OFREZCO", imagenes: int = 0) -> str:
+    # v2.4: la descripción lleva un número para no chocar con el anti-duplicados (mismo aviso vigente)
+    descripcion = f"Los presto ({next(_publicadas)})"
     if imagenes:  # SRS v2.0: multipart con hasta 3 imágenes (el campo «imagenes» se repite)
-        campos = [("tipo", tipo), ("titulo", titulo), ("descripcion", "Los presto")]
+        campos = [("tipo", tipo), ("titulo", titulo), ("descripcion", descripcion)]
         colores = [(60, 120, 200), (200, 90, 60), (60, 160, 90)]
         archivos = [("imagenes", f"foto{i}.png", png(colores[i % 3])) for i in range(imagenes)]
         cuerpo, tipo_contenido = multipart(campos, archivos)
         r = contexto.request.post("/api/publicaciones", data=cuerpo, headers={"Content-Type": tipo_contenido})
         assert r.ok, r.text()
         return r.json()["id"]
-    r = contexto.request.post("/api/publicaciones", data={"tipo": tipo, "titulo": titulo, "descripcion": "Los presto"})
+    r = contexto.request.post("/api/publicaciones", data={"tipo": tipo, "titulo": titulo, "descripcion": descripcion})
     assert r.ok, r.text()
     return r.json()["id"]
 

@@ -222,3 +222,10 @@ def validar_contenido_mensaje(texto: str | None, imagen: bytes | None) -> tuple[
             raise ValueError(f"El mensaje debe tener entre 1 y {LONGITUD_MENSAJE} caracteres")
         return texto_normalizado, None
     return None, validar_imagen(imagen or b"")
+
+
+def huella(contenido: bytes) -> str:
+    """SHA-256 del archivo tal como se subió (v2.4): identifica un archivo retirado aunque cambie su nombre."""
+    import hashlib
+
+    return hashlib.sha256(contenido).hexdigest()

@@ -23,6 +23,7 @@ from app.features.m02_publicaciones.cu07_cerrar_publicacion.endpoint import rout
 from app.features.m03_feed.cu08_consultar_feed.endpoint import router as cu08_consultar_feed
 from app.features.m03_feed.cu09_ver_detalle_publicacion.endpoint import router as cu09_ver_detalle_publicacion
 from app.features.m02_publicaciones.cu21_reaccionar_publicacion.endpoint import router as cu21_reaccionar_publicacion
+from app.features.m02_publicaciones.cu29_editar_publicacion.endpoint import router as cu29_editar_publicacion
 from app.features.m04_chat.cu10_responder_publicacion.endpoint import router as cu10_responder_publicacion
 from app.features.m04_chat.cu11_enviar_mensaje.endpoint import router as cu11_enviar_mensaje
 from app.features.m04_chat.cu12_ver_mis_chats.endpoint import router as cu12_ver_mis_chats
@@ -37,6 +38,7 @@ from app.features.m05_reportes.cu14_reportar_chat.endpoint import router as cu14
 from app.features.m06_configuracion.cu15_configurar_parametros.endpoint import router as cu15_configurar_parametros
 from app.features.m07_perfiles.cu19_editar_perfil.endpoint import router as cu19_editar_perfil
 from app.features.m07_perfiles.cu20_ver_perfil.endpoint import router as cu20_ver_perfil
+from app.features.m07_perfiles.cu30_bloquear_usuario.endpoint import router as cu30_bloquear_usuario
 from app.jobs.ea03_limpiar_chats_expirados.endpoint import router as ea03_limpiar_chats_expirados
 from app.jobs.ea05_depurar_contenido_reportado.endpoint import router as ea05_depurar_contenido_reportado
 from app.jobs.ea07_eliminar_cuentas_no_activadas.endpoint import router as ea07_eliminar_cuentas_no_activadas
@@ -49,6 +51,7 @@ from app.shared.db.migraciones import aplicar_al_arrancar as aplicar_migraciones
 from app.shared.db.mongo import asegurar_indices_una_vez
 from app.shared.domain.errors import ErrorDominio
 from app.pruebas.reloj import router as reloj_de_pruebas
+from app.shared.web.aspectos import cabeceras_seguridad, limitar_solicitudes, registrar_solicitud
 from app.shared.web.https import forzar_https
 from app.shared.web.i18n import t, traducir_api
 from app.shared.web.idioma import idioma_de_la_solicitud, router as idioma
@@ -69,8 +72,13 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(title="La Banca", version=VERSION, lifespan=lifespan)
-app.middleware("http")(forzar_https)  # RNF-SEG-03: HTTP → HTTPS y HSTS en producción
+# Aspectos transversales (AOP, ADR-024). El último registrado envuelve a los demás: el log mide todo y el
+# límite de solicitudes corre ya con el idioma fijado (su mensaje se traduce).
+app.middleware("http")(limitar_solicitudes)  # v2.4: anti-spam con conteo en Mongo
 app.middleware("http")(idioma_de_la_solicitud)  # S22: es-PE / en-US según la cookie banca_idioma
+app.middleware("http")(cabeceras_seguridad)  # v2.4: CSP, X-Frame-Options, nosniff, Referrer-Policy
+app.middleware("http")(forzar_https)  # RNF-SEG-03: HTTP → HTTPS y HSTS en producción
+app.middleware("http")(registrar_solicitud)  # v2.4: log estructurado con request_id
 
 
 @app.exception_handler(ErrorDominio)
@@ -113,10 +121,11 @@ for router in [
     cu01_registrar_cuenta, cu02_iniciar_sesion, cu03_cerrar_sesion, cu04_editar_nickname,
     cu16_consultar_terminos, cu17_activar_cuenta, cu18_recuperar_contrasena,
     cu05_crear_publicacion, cu06_ver_mis_publicaciones, cu07_cerrar_publicacion, cu21_reaccionar_publicacion,
+    cu29_editar_publicacion,
     cu08_consultar_feed, cu09_ver_detalle_publicacion,
     cu10_responder_publicacion, cu11_enviar_mensaje, cu12_ver_mis_chats, cu22_compartir_ubicacion,
     cu13_reportar_publicacion, cu14_reportar_chat, cu15_configurar_parametros,
-    cu19_editar_perfil, cu20_ver_perfil, cu23_videollamada, cu24_reportar_videollamada,
+    cu19_editar_perfil, cu20_ver_perfil, cu30_bloquear_usuario, cu23_videollamada, cu24_reportar_videollamada,
     cu25_panel_reportes, cu26_moderar_reporte, cu27_historial_moderacion,
     ea03_limpiar_chats_expirados, ea05_depurar_contenido_reportado, ea07_eliminar_cuentas_no_activadas,
     idioma,  # S22: selector de idioma de la cabecera

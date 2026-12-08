@@ -274,6 +274,20 @@ class IAdminRepository(ABC):
     async def registrar_accion(self, accion: dict) -> None: raise NotImplementedError
     async def historial(self, limite: int) -> list[dict]: raise NotImplementedError
     async def quitar_aviso(self, estudiante_id: str) -> None: raise NotImplementedError
+    # v2.4 (ADR-024). Con implementación vacía por omisión: los dobles de prueba anteriores siguen sirviendo.
+    async def restaurar_publicacion(self, publicacion_id: str) -> bool:
+        """EN_REVISION → ACTIVE (el reporte no procede)."""
+        return False
+    async def huellas_de_contenido(self, tipo: str, objeto_id: str) -> list[str]:
+        """SHA-256 de los archivos de la publicación o del chat, antes de retirarlos."""
+        return []
+    async def bloquear_huellas(self, huellas: list[str], motivo: str, ahora: datetime) -> None: return None
+    async def registrar_sancion(self, estudiante_id: str, sancion: dict) -> None:
+        """Norma infringida de la suspensión o el baneo (se muestra al intentar entrar)."""
+        return None
+    async def avisar(self, estudiante_id: str, texto: str) -> None:
+        """Aviso al autor de un contenido retirado (se muestra al entrar, como una advertencia)."""
+        return None
 
 
 class IChatRepository(ABC):

@@ -6,7 +6,7 @@ from datetime import datetime, timedelta, timezone
 
 from bson import ObjectId
 
-from tests.e2e.navegador.conftest import iniciar_sesion, publicar, responder
+from tests.e2e.navegador.conftest import esperar_condicion, iniciar_sesion, publicar, responder
 
 MENU = ["Ahora", "Publicar", "Mis publicaciones", "Mis chats", "Videollamada"]
 
@@ -200,7 +200,7 @@ def test_404_conserva_la_barra_de_sesion_y_el_pie(navegador, servidor, usuarios)
         assert p.locator("#nav-principal .nav-link", has_text="Mis chats").count() == 1
         assert p.locator("main a.btn", has_text="Ir al inicio").get_attribute("href") == "/feed"
         pie = [t.strip() for t in p.locator("footer a").all_inner_texts()]
-        assert pie[:2] == ["Términos de uso y política de privacidad", "Ayuda"]
+        assert pie[:3] == ["Normas de la Comunidad", "Términos de uso y política de privacidad", "Ayuda"]  # v2.4
         q = anonimo.new_page()
         q.goto("/no-existe")
         assert q.locator("main a.btn", has_text="Ir al inicio").get_attribute("href") == "/"
@@ -215,7 +215,7 @@ def _chats_sin_leer(contexto) -> int:
 
 def _insignia(pagina) -> str:
     """Texto de «N nuevos» en el menú, una vez cargado."""
-    pagina.wait_for_function("document.getElementById('nav-no-leidos').dataset.cargado === '1'")
+    esperar_condicion(pagina, "document.getElementById('nav-no-leidos').dataset.cargado === '1'")
     return pagina.locator("#nav-no-leidos").inner_text()
 
 

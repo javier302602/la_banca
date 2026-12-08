@@ -2,7 +2,7 @@
 simulados), chat de la llamada, silenciar, siguiente/colgar y reporte; más la portada en los tres navegadores."""
 import pytest
 
-from tests.e2e.navegador.conftest import iniciar_sesion
+from tests.e2e.navegador.conftest import esperar_condicion, iniciar_sesion
 
 MEDIOS_FALSOS = ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"]
 
@@ -56,7 +56,7 @@ def test_videollamada_webrtc_entre_dos_personas(playwright_sync, navegador, serv
         pb.locator("#pareja-nombre:has-text('Ana Ríos')").wait_for(timeout=20_000)
         assert pa.locator("#pareja-carrera").inner_text() == "Agronomía"
         for p in (pa, pb):
-            p.wait_for_function("document.getElementById('video-remoto').videoWidth > 0", timeout=20_000)
+            esperar_condicion(p, "document.getElementById('video-remoto').videoWidth > 0", timeout=20_000)
             p.locator("#estado-llamada[hidden]").wait_for(state="attached", timeout=20_000)
 
         # Chat de la llamada

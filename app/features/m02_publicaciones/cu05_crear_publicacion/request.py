@@ -62,6 +62,8 @@ class PublicacionResponse(BaseModel):
     codigo: str = ""          # referencia visible del aviso, p. ej. «LB-018» (consigna S18)
     imagenes: list[str] = []  # URLs de la galería (SRS v2.0, cambio 3.1)
     video: str | None = None
+    estado: str = "ACTIVE"    # v2.4: EN_REVISION si el filtro la puso en cuarentena (no sale en el feed)
+    avisos: list[str] = []    # v2.4 (N-06): datos personales detectados («teléfono», «DNI»); solo avisa
 
 
 class CupoResponse(BaseModel):

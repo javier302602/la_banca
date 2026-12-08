@@ -49,7 +49,17 @@
     "Un mensaje lleva texto, una imagen, un sticker, un documento o un audio: solo uno": "A message carries text, an image, a sticker, a document or an audio file: only one",
     "Escribe un mensaje, adjunta una imagen, un documento o un audio, o elige un sticker": "Write a message, attach an image, a document or an audio file, or choose a sticker",
     "Inicia sesión para continuar": "Log in to continue",
-    "Tu sesión se cerró por inactividad": "Your session was closed due to inactivity"
+    "Tu sesión se cerró por inactividad": "Your session was closed due to inactivity",
+    "Ya tienes un aviso igual publicado. Edítalo o espera a que venza": "You already have an identical post. Edit it or wait until it expires",
+    "Ese archivo fue retirado por incumplir las Normas de la Comunidad y no se puede volver a subir": "That file was removed for breaking the Community Guidelines and cannot be uploaded again",
+    "No puedes escribir a esta persona": "You cannot write to this person",
+    "Ya enviaste ese mensaje. Espera un momento antes de repetirlo": "You already sent that message. Wait a moment before repeating it",
+    "Hiciste demasiadas solicitudes seguidas. Espera un momento y vuelve a intentarlo": "You made too many requests in a row. Wait a moment and try again",
+    "Ese perfil no existe": "That profile does not exist",
+    "No puedes bloquearte a ti mismo": "You cannot block yourself",
+    "La publicación no existe": "The post does not exist",
+    "Solo puedes editar una publicación activa durante los primeros 15 minutos": "You can only edit an active post during the first 15 minutes",
+    "Elige una norma de la lista (N-01 a N-08)": "Choose a rule from the list (N-01 to N-08)"
   },
   "app": {
     "nombre": "La Banca",
@@ -72,7 +82,8 @@
   "pie": {
     "terminos": "Terms of use and privacy policy",
     "ayuda": "Help",
-    "version": "Version {version}"
+    "version": "Version {version}",
+    "normas": "Community Guidelines"
   },
   "idioma": {
     "etiqueta": "Language",
@@ -156,7 +167,9 @@
     "nombre": "First and last name",
     "carrera": "Major",
     "guardar_identidad": "Save name and major",
-    "elige_carrera": "Choose your major"
+    "elige_carrera": "Choose your major",
+    "bloqueados_titulo": "Blocked people",
+    "bloqueados_ayuda": "You do not see their posts, you cannot chat and the video call does not pair you. They are not notified."
   },
   "tipos": {
     "TODOS": "All",
@@ -200,7 +213,8 @@
     "descartar_titulo": "Discard the draft?",
     "descartar_texto": "What you wrote will not be posted and will be lost.",
     "seguir_editando": "Keep editing",
-    "descartar": "Discard and leave"
+    "descartar": "Discard and leave",
+    "en_revision": "Your post is under review: it has words an administrator must check before it shows in the feed."
   },
   "mias": {
     "titulo_pagina": "My posts",
@@ -337,7 +351,9 @@
       "expira_en": "Expires in",
       "cupo_valor": "{activas} of {maximo}",
       "vacio": "There are no active posts right now",
-      "vacio_tipo": "There are no posts of this type right now"
+      "vacio_tipo": "There are no posts of this type right now",
+      "editado": "Edited",
+      "en_revision": "Under review"
     },
     "chat": {
       "texto_o_imagen": "A message carries text or an image, not both",
@@ -377,7 +393,15 @@
       "fallo": "Could not post. Your data was kept. Select Retry post.",
       "reintentar": "Retry post",
       "cerrada_ir_mias": "“{titulo}” was closed. Going back to My posts…",
-      "vence": "Expires {fecha}"
+      "vence": "Expires {fecha}",
+      "datos_sensibles": "Your post seems to include personal data ({datos}). If it is not needed, edit it and remove it (rule N-06).",
+      "editar": "Edit",
+      "guardar": "Save changes",
+      "cancelar_edicion": "Cancel",
+      "editada": "Changes to “{titulo}” were saved.",
+      "editada_revision": "Changes to “{titulo}” were saved, but it is now under review.",
+      "campo_titulo": "Title",
+      "campo_descripcion": "Description"
     },
     "reportes": {
       "volver": "Back",
@@ -401,7 +425,13 @@
       "es_propio": "This is how others see your profile.",
       "titulo": "@{nickname}",
       "avatar_alt": "Avatar {n}",
-      "ver": "Profile of @{nickname}"
+      "ver": "Profile of @{nickname}",
+      "bloquear": "Block @{nickname}",
+      "desbloquear": "Unblock @{nickname}",
+      "confirmar_bloqueo": "Block @{nickname}? You will not see their posts, you cannot chat and the video call will not pair you. They are not notified.",
+      "bloqueado": "You blocked @{nickname}.",
+      "desbloqueado": "You unblocked @{nickname}.",
+      "sin_bloqueados": "You have not blocked anyone."
     },
     "galeria": {
       "alt": "Image {n} of {total} of the post “{titulo}”",
@@ -580,7 +610,8 @@
   "ver_perfil": {
     "titulo": "Profile",
     "editar": "Edit my profile",
-    "volver": "← Back"
+    "volver": "← Back",
+    "bloqueo_ayuda": "If you block this person you will not see their posts, you cannot chat and the video call will not pair you."
   },
   "videollamada": {
     "titulo": "Video call",
@@ -658,11 +689,40 @@
     "col_accion": "Action",
     "col_usuario": "Person",
     "col_tipo": "Type",
-    "col_detalle": "Details"
+    "col_detalle": "Details",
+    "norma": "Rule broken",
+    "norma_motivo": "The one for the report reason",
+    "norma_ayuda": "It is quoted in the notice to the person, along with how to appeal."
   },
   "cerrar_publicacion": {
     "titulo": "Close post",
     "cancelar": "Cancel",
     "confirmar": "Close post"
+  },
+  "normas": {
+    "titulo": "Community Guidelines",
+    "intro": "La Banca is a space between students. These rules apply to posts, chats, profiles and video calls. Every sanction says which rule was broken.",
+    "que_no": "What is not allowed",
+    "lista": {
+      "N-01": "Respect: no insults, harassment or discrimination.",
+      "N-02": "No threats or violence.",
+      "N-03": "Appropriate content: no sexual or obscene material.",
+      "N-04": "No spam, scams or malicious links.",
+      "N-05": "Honesty: no fraud or impersonation.",
+      "N-06": "Privacy: do not post your own or others' personal data (phone, ID number, address).",
+      "N-07": "Real, temporary posts about university life.",
+      "N-08": "Respectful video calls: do not record or share anyone."
+    },
+    "moderacion_titulo": "How moderation works",
+    "capa1": "Immediate block: serious insults, hate, threats and malicious links are not posted or sent.",
+    "capa2": "Review: if a post has doubtful terms or {umbral} different people report it, it goes under review and leaves the feed until an administrator decides.",
+    "capa3": "Blocking between users: you can block someone from their profile. You will not see their posts, you cannot chat and the video call will not pair you.",
+    "limites": "To prevent spam there is a limit on repeated submissions, and you cannot post the same notice twice.",
+    "edicion": "You can edit the title and description of your post during the first {minutos} minutes. It is marked as “Edited”.",
+    "sanciones_titulo": "Sanctions",
+    "sanciones": "Depending on the offense, an administrator can remove the content, warn, suspend the account for 1 to 365 days or ban it. A removed file cannot be uploaded again.",
+    "apelacion_titulo": "Appeals",
+    "apelacion": "If you think a sanction is a mistake, write within 7 days to {canal} with your nickname and the rule cited.",
+    "apelacion_correo": "If you think a sanction is a mistake, reply within 7 days to the notice email with your nickname and the rule cited."
   }
 }

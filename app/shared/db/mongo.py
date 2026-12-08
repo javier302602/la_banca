@@ -175,9 +175,69 @@ VALIDADOR_LOGIN_ATTEMPTS = {"$jsonSchema": {
     },
 }}
 
+# --- v2.4 (ADR-024): integridad en la base. Validan lo esencial de cada documento (campos obligatorios,
+# tipos y valores permitidos) con validationLevel "moderate", como accounts y login_attempts.
+_ID = {"bsonType": "objectId"}
+_FECHA = {"bsonType": "date"}
+_FECHA_O_NULO = {"bsonType": ["date", "null"]}
+_ARCHIVO = {"bsonType": ["object", "null"], "required": ["objectKey", "mimeType", "sizeBytes"],
+            "properties": {"objectKey": {"bsonType": "string"}, "mimeType": {"bsonType": "string"},
+                           "sizeBytes": {"bsonType": ["int", "long"], "minimum": 1},
+                           "sha256": {"bsonType": "string", "pattern": "^[0-9a-f]{64}$"}}}
+NORMA = {"bsonType": "string", "pattern": "^N-0[1-8]$"}
+
+
+def _esquema(requeridos: list[str], propiedades: dict) -> dict:
+    return {"$jsonSchema": {"bsonType": "object", "required": requeridos, "properties": propiedades}}
+
+
+VALIDADORES_V24 = {
+    "publications": _esquema(
+        ["authorId", "authorNickname", "type", "title", "description", "createdAt", "expiresAt", "status"],
+        {"authorId": _ID, "authorNickname": {"bsonType": "string"},
+         "type": {"enum": ["NECESITO", "OFREZCO", "ACTIVIDAD"]},
+         "title": {"bsonType": "string", "minLength": 1, "maxLength": 80},          # RN-08
+         "description": {"bsonType": "string", "minLength": 1, "maxLength": 500},   # RN-08
+         "createdAt": _FECHA, "expiresAt": _FECHA, "closedAt": _FECHA_O_NULO, "editedAt": _FECHA_O_NULO,
+         "status": {"enum": ["ACTIVE", "CLOSED", "EXPIRED", "REMOVED", "EN_REVISION"]},
+         "images": {"bsonType": "array", "maxItems": 3, "items": _ARCHIVO}, "video": _ARCHIVO,
+         "reference": {"bsonType": ["int", "long", "null"]}}),
+    "chats": _esquema(
+        ["publicationId", "participants", "startedAt", "expiresAt", "status"],
+        {"publicationId": _ID, "authorId": _ID, "responderId": _ID,
+         "participants": {"bsonType": "array", "minItems": 1, "maxItems": 2, "items": _ID},
+         "startedAt": _FECHA, "lastActivityAt": _FECHA, "expiresAt": _FECHA, "status": {"enum": ["ACTIVE", "EXPIRED"]}}),
+    "messages": _esquema(
+        ["chatId", "senderId", "sentAt"],
+        {"chatId": _ID, "senderId": _ID, "senderNickname": {"bsonType": "string"}, "sentAt": _FECHA,
+         "text": {"bsonType": ["string", "null"], "maxLength": 2000}, "sticker": {"bsonType": ["string", "null"]},
+         "imageAttachment": _ARCHIVO, "documentAttachment": _ARCHIVO}),
+    "reports": _esquema(
+        ["targetType", "targetId", "reasonCode", "reportedAt", "retentionEndsAt", "reportedContentSnapshot"],
+        {"reporterId": {"bsonType": ["objectId", "null"]}, "automatic": {"bsonType": "bool"},
+         "targetType": {"enum": ["PUBLICATION", "CHAT"]}, "targetId": _ID,
+         "reasonCode": {"enum": ["INAPPROPRIATE", "HARASSMENT", "SPAM", "FRAUD", "OTHER"]},
+         "status": {"enum": ["PENDIENTE", "RESUELTO", "DESCARTADO"]},
+         "reportedAt": _FECHA, "retentionEndsAt": _FECHA,
+         "reportedContentSnapshot": {"bsonType": "object", "required": ["offenderUserId"]},
+         "actions": {"bsonType": "array"}}),
+    "admin_actions": _esquema(
+        ["action", "adminId", "at"],
+        {"action": {"enum": ["ELIMINAR_CONTENIDO", "ADVERTIR", "SUSPENDER", "BANEAR", "DESCARTAR", "CONSULTAR"]},
+         "adminId": {"bsonType": "string"}, "at": _FECHA, "detail": {"bsonType": "string"}, "rule": NORMA}),
+    "user_blocks": _esquema(["blockerId", "blockedId", "createdAt"],
+                            {"blockerId": _ID, "blockedId": _ID, "createdAt": _FECHA}),
+    "blocked_media_hashes": _esquema(["_id", "createdAt"],
+                                     {"_id": {"bsonType": "string", "pattern": "^[0-9a-f]{64}$"},
+                                      "reason": {"bsonType": "string"}, "createdAt": _FECHA}),
+    "rate_limits": _esquema(["_id", "expiresAt"],
+                            {"_id": {"bsonType": "string"}, "count": {"bsonType": ["int", "long"]}, "expiresAt": _FECHA}),
+}
+
 COLECCIONES = ["accounts", "login_attempts", "sessions", "publications", "chats", "messages",
                "reports", "system_parameters", "reactions", "live_locations",
-               "videocall_queue", "videocall_signals", "videocall_rooms", "videocall_reports", "admin_actions", "counters"]
+               "videocall_queue", "videocall_signals", "videocall_rooms", "videocall_reports", "admin_actions", "counters",
+               "user_blocks", "blocked_media_hashes", "rate_limits"]  # v2.4
 
 
 async def _asegurar_coleccion(db: AsyncDatabase, nombre: str, validador: dict | None) -> None:
@@ -194,7 +254,8 @@ async def _asegurar_coleccion(db: AsyncDatabase, nombre: str, validador: dict | 
 
 async def crear_indices(db: AsyncDatabase, dominio: str | None) -> None:
     """Crea colecciones, validadores $jsonSchema e índices. Idempotente."""
-    validadores = {"accounts": _validador_accounts(dominio), "login_attempts": VALIDADOR_LOGIN_ATTEMPTS}
+    validadores = {"accounts": _validador_accounts(dominio), "login_attempts": VALIDADOR_LOGIN_ATTEMPTS,
+                   **VALIDADORES_V24}
     for nombre in COLECCIONES:
         await _asegurar_coleccion(db, nombre, validadores.get(nombre))
 
@@ -260,6 +321,12 @@ async def crear_indices(db: AsyncDatabase, dominio: str | None) -> None:
     await db.videocall_reports.create_index([("status", ASCENDING), ("createdAt", DESCENDING)],
                                             name="ix_videocall_reports_status")
     await db.admin_actions.create_index([("at", DESCENDING)], name="ix_admin_actions_at")
+
+    # v2.4 (ADR-024): bloqueos entre usuarios (uno por pareja y sentido), huellas y contadores anti-spam
+    await db.user_blocks.create_index([("blockerId", ASCENDING), ("blockedId", ASCENDING)], unique=True,
+                                      name="uq_user_blocks_pair")
+    await db.user_blocks.create_index([("blockedId", ASCENDING)], name="ix_user_blocks_blocked")
+    await db.rate_limits.create_index([("expiresAt", ASCENDING)], expireAfterSeconds=0, name="ttl_rate_limits")
 
 
 async def asegurar_indices_una_vez() -> None:

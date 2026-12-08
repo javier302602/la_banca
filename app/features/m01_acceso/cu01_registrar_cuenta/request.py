@@ -4,6 +4,7 @@ Los DTOs de respuesta nunca exponen el correo institucional, solo el nickname.
 """
 from pydantic import BaseModel, Field, ValidationInfo, field_validator
 
+from app.shared.config.moderacion import validar_texto_publico
 from app.shared.domain.reglas import normalizar_correo, validar_confirmacion, validar_contrasena, validar_nickname
 
 
@@ -27,7 +28,7 @@ class RegistrarCuentaRequest(BaseModel):
     @field_validator("nickname")
     @classmethod
     def _nickname(cls, v: str) -> str:
-        return validar_nickname(v)
+        return validar_texto_publico(validar_nickname(v), "Nickname")  # v2.4: filtro de moderación (CU-28)
 
     @field_validator("contrasena")
     @classmethod

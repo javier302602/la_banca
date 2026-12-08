@@ -55,6 +55,14 @@
         <label class="form-label" for="dias">{{ t("admin.dias") }}</label>
         <input class="form-control" type="number" id="dias" min="1" max="365" value="7">
       </div>
+      <div class="mb-3" id="campo-norma" hidden>
+        <label class="form-label" for="norma-accion">{{ t("admin.norma") }}</label>
+        <select class="form-select" id="norma-accion" aria-describedby="ayuda-norma">
+          <option value="">{{ t("admin.norma_motivo") }}</option>
+          {% for codigo in normas %}<option value="{{ codigo }}">{{ codigo }} · {{ t("normas.lista." ~ codigo) }}</option>{% endfor %}
+        </select>
+        <div class="form-text" id="ayuda-norma">{{ t("admin.norma_ayuda") }}</div>
+      </div>
       <div class="mb-3" id="campo-mensaje" hidden>
         <label class="form-label" for="mensaje-accion">{{ t("admin.mensaje") }}</label>
         <textarea class="form-control" id="mensaje-accion" maxlength="500" rows="3"></textarea>

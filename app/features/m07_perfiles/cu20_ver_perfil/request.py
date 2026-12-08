@@ -13,6 +13,7 @@ class PerfilPublicoResponse(BaseModel):
     fecha_ingreso: datetime
     apariencia: Apariencia
     es_propio: bool
+    bloqueado: bool = False   # v2.4 (CU-30): yo bloqueé a esta persona
 
 
 @dataclass(frozen=True)
