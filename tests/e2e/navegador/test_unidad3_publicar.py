@@ -10,8 +10,8 @@ import pytest
 from tests.e2e.navegador.conftest import iniciar_sesion
 
 MSG_TIPO = "Selecciona un tipo de publicación."
-MSG_TITULO = "Escribe un título de 1 a 80 caracteres."
-MSG_DESCRIPCION = "Escribe una descripción de 1 a 500 caracteres."
+MSG_TITULO = "El campo «Título» debe tener entre 1 y 80 caracteres."
+MSG_DESCRIPCION = "El campo «Descripción» debe tener entre 1 y 500 caracteres."
 MSG_FALLO = "No se pudo publicar. Tus datos se conservaron. Selecciona Reintentar publicación."
 MSG_CUPO = "Ya tienes 3 publicaciones activas. Cierra una o espera a que expire"
 

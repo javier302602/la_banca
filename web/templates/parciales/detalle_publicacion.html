@@ -1,4 +1,4 @@
-{# Detalle de una publicación (CU-09). Una sola plantilla para dos lugares (ADR-023, decisión 2):
+{# Detalle de una publicación (CU-09). Una sola plantilla para dos lugares (ADR-022, decisión 2):
    - la página /publicaciones/{id} (por debajo de 1024 px y al abrir el enlace directo), con título h1;
    - el panel lateral de Ahora desde 1024 px (ADR-020, Opción C), con título h2.
    feed.js la rellena con mostrarDetalle(). Nunca se oculta con display:none ni depende de hover. #}
@@ -17,9 +17,16 @@
       <div class="galeria-miniaturas d-flex gap-2" id="galeria-miniaturas"></div>
     </section>
     <video class="video-publicacion mb-3" id="video" controls preload="metadata" playsinline hidden></video>
-    <p class="small text-body-secondary mb-3">{{ t("detalle.por") }} <span id="autor"></span> ·
+    {# S22: «hace…» (H-02), tiempo restante, fecha y hora de vencimiento (H-04) y vigencia, calculados en feed.js
+       desde fecha_creacion y fecha_expiracion con Intl, en America/Lima #}
+    <p class="small text-body-secondary mb-2">{{ t("detalle.por") }} <span id="autor"></span> ·
+      <time id="publicado"></time> ·
       <span class="chip-expira"><i class="bi bi-clock" aria-hidden="true"></i> {{ t("js.feed.expira_en") }}
         <span id="restante"></span></span></p>
+    <dl class="datos-vigencia small mb-3">
+      <div><dt>{{ t("detalle.vence") }}</dt><dd><time id="vence"></time></dd></div>
+      <div><dt>{{ t("detalle.vigencia") }}</dt><dd>{{ t("detalle.vigencia_valor") }}</dd></div>
+    </dl>
     <div class="mb-3" id="reacciones"></div>
     <div class="d-flex flex-wrap gap-2" id="acciones"></div>
   </div>

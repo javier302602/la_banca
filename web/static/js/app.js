@@ -6,9 +6,12 @@ const Banca = (() => {
   const CABECERA_AUTOMATICA = { "X-Actualizacion-Automatica": "1" };  // RF-AUT-25
   let desfase = 0;  // ms entre la hora del servidor y la del navegador (RF-FED-09: hora del sistema)
 
-  /* i18n: los textos vienen del catálogo es-PE que la página incrusta en <script id="i18n"> (claves «js.*» de
-   * web/i18n/es-PE.json). Idioma y zona horaria fijos por el SRS: es-PE y America/Lima (RN-34). */
-  const IDIOMA = "es-PE";
+  /* i18n: los textos vienen del catálogo del idioma de la página, incrustado en <script id="i18n"> (claves «js.*»
+   * de web/i18n/<idioma>.json). El idioma es el atributo lang de <html> (es-PE o en-US, S22); la zona horaria es
+   * siempre America/Lima (RN-34). Fechas, duraciones, «hace…» y plurales se calculan con Intl desde el dato
+   * canónico (instante ISO o número), nunca desde un texto ya formateado. */
+  const raiz = typeof document !== "undefined" ? document.documentElement : null;
+  const IDIOMA = (raiz && raiz.lang) || "es-PE";
   const ZONA_HORARIA = "America/Lima";
   let catalogo = null;
 
@@ -27,9 +30,18 @@ const Banca = (() => {
 
   const TIPOS = new Proxy({}, { get: (_, tipo) => t(`tipos.${String(tipo)}`) });
 
+  // RF-CHT-11: HH:MM de 24 h en es-PE; en en-US, el formato propio del idioma (9:59 AM)
   const FORMATO_HORA = new Intl.DateTimeFormat(IDIOMA, { timeZone: ZONA_HORARIA, hour: "2-digit", minute: "2-digit",
-                                                         hourCycle: "h23" });
+                                                         ...(IDIOMA === "es-PE" ? { hourCycle: "h23" } : {}) });
   const FORMATO_FECHA = new Intl.DateTimeFormat(IDIOMA, { timeZone: ZONA_HORARIA, dateStyle: "long" });
+  // S22 (H-04): fecha y hora de vencimiento, «1 dic. 2026, 9:59 a. m.» / «Dec 1, 2026, 9:59 AM»
+  const FORMATO_VENCE = new Intl.DateTimeFormat(IDIOMA, { timeZone: ZONA_HORARIA, dateStyle: "medium", timeStyle: "short" });
+  const RELATIVO = new Intl.RelativeTimeFormat(IDIOMA, { numeric: "auto" });
+  const PLURAL = new Intl.PluralRules(IDIOMA);
+  const UNIDAD = {
+    hour: new Intl.NumberFormat(IDIOMA, { style: "unit", unit: "hour", unitDisplay: "short" }),
+    minute: new Intl.NumberFormat(IDIOMA, { style: "unit", unit: "minute", unitDisplay: "short" }),
+  };
 
   function formatoHora(fechaIso) { return FORMATO_HORA.format(new Date(fechaIso)); }  // RF-CHT-11: HH:MM en Lima
 
@@ -79,14 +91,33 @@ const Banca = (() => {
     return datos;
   }
 
+  function duracion(minutos) {  // «23 h 59 min» (es-PE) / «23 hr 59 min» (en-US), con Intl.NumberFormat
+    const h = Math.floor(minutos / 60), m = minutos % 60;
+    if (h === 0) return UNIDAD.minute.format(m);
+    return m === 0 ? UNIDAD.hour.format(h) : `${UNIDAD.hour.format(h)} ${UNIDAD.minute.format(m)}`;
+  }
+
   function restante(fechaIso) {  // RNF-USA-01: «X h Y min», «X h», «Y min» o «menos de 1 min»
     const ms = new Date(fechaIso).getTime() - ahora();
     if (ms <= 0) return t("tiempo.expirada");
     const minutos = Math.floor(ms / 60000);
-    if (minutos < 1) return t("tiempo.menos_de_un_minuto");
-    const h = Math.floor(minutos / 60), m = minutos % 60;
-    if (h === 0) return t("tiempo.minutos", { m });
-    return m === 0 ? t("tiempo.horas", { h }) : t("tiempo.horas_minutos", { h, m });
+    return minutos < 1 ? t("tiempo.menos_de_un_minuto") : duracion(minutos);
+  }
+
+  function hace(fechaIso) {  // S22 (H-02): «hace 12 horas» / «12 hours ago», desde el instante de creación
+    const minutos = Math.max(0, Math.floor((ahora() - new Date(fechaIso).getTime()) / 60000));
+    if (minutos < 1) return RELATIVO.format(0, "second");                     // «ahora» / «now»
+    if (minutos < 60) return RELATIVO.format(-minutos, "minute");
+    if (minutos < 1440) return RELATIVO.format(-Math.round(minutos / 60), "hour");  // 715 min → «hace 12 horas»
+    return RELATIVO.format(-Math.floor(minutos / 1440), "day");
+  }
+
+  function vencimiento(fechaIso) { return FORMATO_VENCE.format(new Date(fechaIso)); }
+
+  /* S22 (H-10): plural con Intl.PluralRules. El catálogo tiene subclaves «one» y «other» (las categorías CLDR). */
+  function plural(clave, n, parametros = {}) {
+    const forma = `${clave}.${PLURAL.select(n)}`;
+    return t(forma in cargarCatalogo() ? forma : `${clave}.other`, { n, ...parametros });
   }
 
   function el(etiqueta, atributos = {}, ...hijos) {
@@ -293,7 +324,7 @@ const Banca = (() => {
     try {
       const r = await api("/api/chats", { automatica: true });
       const n = r.items.filter((c) => c.no_leidos).length;
-      insignia.textContent = n ? t(n === 1 ? "no_leidos.uno" : "no_leidos.varios", { n }) : "";
+      insignia.textContent = n ? plural("no_leidos", n) : "";
       insignia.classList.toggle("d-none", n === 0);
       insignia.dataset.cargado = "1";
     } catch (e) { /* informativo */ }
@@ -459,8 +490,26 @@ const Banca = (() => {
     }
   }
 
+  /* S22 (ADR-023): al elegir otro idioma se envía el formulario de la cabecera (POST /idioma guarda la cookie y
+   * vuelve a la misma página). Tras recargar, el foco regresa al selector para no perder la posición. */
+  function prepararIdioma() {
+    const selector = document.querySelector("[data-cambiar-idioma]");
+    if (!selector) return;
+    try {
+      if (sessionStorage.getItem("banca.foco-idioma")) {
+        sessionStorage.removeItem("banca.foco-idioma");
+        selector.focus();
+      }
+    } catch (e) { /* sin almacenamiento */ }
+    selector.addEventListener("change", () => {
+      try { sessionStorage.setItem("banca.foco-idioma", "1"); } catch (e) { /* */ }
+      selector.form.submit();
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
     prepararTema();
+    prepararIdioma();
     // Fechas visibles formateadas con Intl en America/Lima (p. ej. la versión de los términos)
     document.querySelectorAll("time[data-fecha]").forEach((n) => { n.textContent = formatoFecha(n.getAttribute("datetime")); });
     prepararSelectorArchivo();
@@ -479,7 +528,7 @@ const Banca = (() => {
           const r = await api("/api/admin/reportes/pendientes", { automatica: true });
           navReportes.textContent = r.pendientes;
           navReportes.classList.toggle("d-none", !r.pendientes);
-          navReportes.setAttribute("aria-label", t("admin.pendientes", { n: r.pendientes }));
+          navReportes.setAttribute("aria-label", plural("admin.pendientes", r.pendientes));
         } catch (e) { /* informativo */ }
       };
       contarReportes();
@@ -509,6 +558,7 @@ const Banca = (() => {
   });
 
   return { api, ErrorApi, TIPOS, t, icono, etiquetaTipo, avatar, pintarAvatar, autor, barraReacciones, urlPerfil, formatoHora, formatoFecha, IDIOMA, ZONA_HORARIA, sincronizar, ahora, restante, el,
+           duracion, hace, vencimiento, plural,
            alerta, limpiar, contador,
            limpiarErrores, errorEnCampo, mostrarErrores, vaciarContrasenas,
            refrescarRestantes, ocupado, parametro, comprimirImagen, confirmarCierre, protegerBorrador, LIMITE_SUBIDA };

@@ -55,7 +55,7 @@ En cualquier otro entorno esas rutas responden 404.
   `python scripts/exportar_tokens.py` genera `docs/investigacion/tokens.json` para Tokens Studio (Figma).
 - `python scripts/tomar_capturas.py --mongo-uri "<replica set>"` captura las 15 páginas en los tres anchos.
 - `docs/investigacion/`: evaluación heurística y Gestalt (01), WCAG 2.2 e i18n (02) y diseño responsivo (03).
-- Textos de la interfaz: `web/i18n/es-PE.json` (único idioma activo).
+- Textos de la interfaz: `web/i18n/es-PE.json` (por omisión) y `web/i18n/en-US.json`, con las mismas claves. La persona elige el idioma en la cabecera (cookie `banca_idioma`; ver ADR-023 de la S22).
 
 ## Respaldos (Entregable 2 §8.1)
 

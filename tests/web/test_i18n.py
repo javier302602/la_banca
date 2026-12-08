@@ -21,35 +21,27 @@ CATALOGO = i18n.catalogo()
 
 
 # --- catálogo ----------------------------------------------------------------------------------------
-def test_solo_es_pe_activo_con_zona_de_lima():
-    assert i18n.IDIOMA_ACTIVO == "es-PE" and i18n.IDIOMAS_DISPONIBLES == ("es-PE",)  # SRS: interfaz en español
+def test_es_pe_por_omision_y_en_us_con_zona_de_lima():
+    assert i18n.IDIOMA_ACTIVO == "es-PE" and i18n.IDIOMAS_DISPONIBLES == ("es-PE", "en-US")  # S22, ADR-023
     assert i18n.ZONA_HORARIA == "America/Lima"
     with pytest.raises(ValueError):
-        i18n.catalogo("en-US")
+        i18n.catalogo("fr-FR")
 
 
 def test_interpolacion_y_clave_inexistente():
     assert i18n.t("app.titulo_pagina", titulo="Ahora") == "Ahora · La Banca"
-    assert i18n.t("js.publicaciones.cupo", activas=1, maximo=3) == "Publicaciones activas: {activas} de {maximo}" \
-        .replace("{activas}", "1").replace("{maximo}", "3")
+    assert i18n.t("js.publicaciones.cupo", activas=1, maximo=3) == "Publicaciones activas: 1 de 3"
+    assert i18n.t("js.publicaciones.cupo", idioma="en-US", activas=1, maximo=3) == "Active posts: 1 of 3"
     with pytest.raises(KeyError):
         i18n.t("no.existe")
 
 
-def test_listo_para_otro_idioma(tmp_path, monkeypatch):
-    """Agregar un idioma es agregar su archivo con las mismas claves."""
-    origen = json.loads((i18n.DIRECTORIO / "es-PE.json").read_text(encoding="utf-8"))
-    (tmp_path / "es-PE.json").write_text(json.dumps(origen), encoding="utf-8")
-    origen["nav"]["ahora"] = "Now"
-    (tmp_path / "en-US.json").write_text(json.dumps(origen), encoding="utf-8")
-    monkeypatch.setattr(i18n, "DIRECTORIO", tmp_path)
-    monkeypatch.setattr(i18n, "IDIOMAS_DISPONIBLES", ("es-PE", "en-US"))
-    i18n.catalogo.cache_clear()
-    try:
-        assert i18n.t("nav.ahora", idioma="en-US") == "Now" and i18n.t("nav.ahora") == "Ahora"
-        assert set(i18n.catalogo("en-US")) == set(i18n.catalogo("es-PE"))
-    finally:
-        i18n.catalogo.cache_clear()
+def test_catalogos_con_las_mismas_claves_y_parametros():
+    """Agregar un idioma es agregar su archivo con las mismas claves y los mismos {parámetros}."""
+    es, en = i18n.catalogo("es-PE"), i18n.catalogo("en-US")
+    assert set(es) == set(en)
+    distintos = [c for c in es if set(re.findall(r"\{\w+\}", es[c])) != set(re.findall(r"\{\w+\}", en[c]))]
+    assert not distintos, distintos
 
 
 def test_claves_usadas_en_plantillas_existen():

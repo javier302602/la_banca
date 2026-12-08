@@ -3,7 +3,7 @@
 
 (() => {
   const { api, alerta, el, limpiar, contador, ocupado, restante, refrescarRestantes, mostrarErrores, limpiarErrores,
-          errorEnCampo, TIPOS, t, icono, etiquetaTipo, comprimirImagen } = Banca;
+          errorEnCampo, TIPOS, t, icono, etiquetaTipo, comprimirImagen, vencimiento } = Banca;
   const pagina = document.body.dataset.pagina;
   const mensajes = document.getElementById("mensajes");
 
@@ -135,6 +135,7 @@
       formulario.hidden = true;
       avisoCupo.classList.add("d-none");
       document.getElementById("codigo-publicacion").textContent = p.codigo;
+      document.getElementById("ver-publicacion").href = `/publicaciones/${encodeURIComponent(p.id)}`;  // S22, H-11
       const confirmacion = document.getElementById("confirmacion");
       confirmacion.hidden = false;
       document.getElementById("titulo-confirmacion").focus();
@@ -158,7 +159,8 @@
         el("span", { class: `badge etiqueta-tipo tipo-${p.tipo} me-2` }, ...etiquetaTipo(p.tipo)),
         el("a", { href: `/publicaciones/${encodeURIComponent(p.id)}`, text: p.titulo }),
         el("div", { class: "small text-body-secondary" }, t("publicaciones.tiempo_restante"),
-          el("span", { "data-expira": p.fecha_expiracion, text: restante(p.fecha_expiracion) }))),
+          el("span", { "data-expira": p.fecha_expiracion, text: restante(p.fecha_expiracion) }), t("separador"),
+          el("time", { datetime: p.fecha_expiracion, text: t("publicaciones.vence", { fecha: vencimiento(p.fecha_expiracion) }) }))),
       el("button", { class: "btn btn-outline-danger btn-sm", type: "button", onclick: (e) => cerrar(p, e.currentTarget) },
         icono("bi-x-circle"), ` ${t("publicaciones.cerrar")}`));
 

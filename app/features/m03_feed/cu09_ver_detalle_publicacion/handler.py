@@ -43,7 +43,8 @@ class VerDetallePublicacionHandler:
         reacciones = await self._reacciones.resumen([p.id], estudiante_id) if self._reacciones else {}
         return DetallePublicacionResponse(
             ahora=ahora, id=p.id, tipo=p.tipo, titulo=p.titulo, descripcion=p.descripcion,
-            nickname_autor=p.nickname_autor, apariencia_autor=cara, fecha_expiracion=p.fecha_expiracion,
+            nickname_autor=p.nickname_autor, apariencia_autor=cara, fecha_creacion=p.fecha_creacion,
+            fecha_expiracion=p.fecha_expiracion,
             segundos_restantes=segundos_restantes(p.fecha_expiracion, ahora), es_propia=es_propia,
             puede_responder=not es_propia and chat_id is None, puede_reportar=not es_propia,
             chat_existente_id=chat_id,

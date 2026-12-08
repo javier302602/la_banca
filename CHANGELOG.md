@@ -7,20 +7,43 @@ El formato sigue [Keep a Changelog 1.1.0](https://keepachangelog.com/es-ES/1.1.0
 
 ## [Unreleased]
 
+## [2.3.0] - 2026-12-08
+
+Unidad III, sesión 22: usabilidad e idioma (`docs/unidad3/sesion_22/`, ADR-023). Hallazgos H-01 a H-12 revisados
+en la app real.
+
 ### Added
-- **Unidad III · Sincronización S17–S22 (`docs/unidad3/`):**
-  - **S22 · Usabilidad y localización (`docs/unidad3/sesion_22/`, ADR-022):** inspección heurística (`H-01`–`H-12`), prueba de usabilidad (`P01`/`P02` + recorridos automatizados), localización `es-PE`/`en-US` con `Intl`, validación alineada al SRS (`1–80` / `1–500`), revisión por pares (`05_revisor_pares.csv`) y prototipo corregido con contraste WCAG AA en modo claro y oscuro.
-  - **S21 · Completitud documental (`docs/unidad3/sesion_21/`):** `matriz_trazabilidad.csv`, `revision_pares.csv`, `revision_por_pares.md`, CSV normalizados a coma con verificación de contraste en `tokens.csv` y resultados observados en `pruebas.csv`.
-  - **S17 y S18:** `README.md` en `docs/unidad3/sesion_17/` y `docs/unidad3/sesion_18/`.
-  - Filas `S22-*` añadidas a `docs/unidad3/trazabilidad_implementacion.csv` y verificadas en `tests/web/test_unidad3_trazabilidad.py`.
+- Selector de idioma **es-PE / en-US** en la cabecera. La elección se guarda en la cookie `banca_idioma`
+  (`POST /idioma`) y `<html lang>` la sigue. Textos en `web/i18n/en-US.json` (mismas claves que es-PE).
+- Detalle de la publicación con «hace…», tiempo restante y **fecha y hora de vencimiento**
+  («Vence 1 dic. 2026, 9:59 a. m.»), calculados con `Intl` desde `fecha_creacion` y `fecha_expiracion` en
+  America/Lima. La API del detalle devuelve ahora `fecha_creacion`.
+- Publicar: marca * y rango visible en los campos obligatorios; botón «Ver publicación» que abre el aviso creado.
+- Mis publicaciones muestra el vencimiento de cada aviso.
+- Errores de la API traducidos a en-US cuando el mensaje está en el catálogo (`_api`).
+- Documentos de la Unidad III sincronizados por Victor Estrada (commit b0c15bb): `docs/unidad3/sesion_22/`
+  (hallazgos H-01 a H-12, prueba de usabilidad P01/P02, localización, revisión por pares y prototipo corregido),
+  completitud documental de la S21 y `README.md` de S17 y S18.
+- Pruebas `tests/web/test_s22_idioma.py` y `tests/e2e/navegador/test_unidad3_s22.py`; filas S22-01 a S22-10 en
+  `docs/unidad3/trazabilidad_implementacion.csv`.
 
 ### Changed
-- **Numeración ADR:** el ADR de mapa del sitio v2.1 y adaptación a producción se renumera de `docs/unidad3/ADR-022.md` a `docs/unidad3/ADR-023.md` para evitar colisión con el ADR oficial de la Sesión 22 (`docs/unidad3/sesion_22/ADR-022.md`).
+- Duraciones y plurales con `Intl.NumberFormat` e `Intl.PluralRules` (subclaves `one`/`other` en el catálogo).
+- Mensajes de largo con el formato de la S22 sin cambiar la RN-08: «El campo «Título» debe tener entre 1 y 80
+  caracteres.» y «El campo «Descripción» debe tener entre 1 y 500 caracteres.».
+- Numeración de ADR: el de la S22 queda como **ADR-023** (`sesion_22/ADR-023.md`) y el mapa del sitio v2.1 sigue
+  siendo **ADR-022** (`docs/unidad3/ADR-022.md`); se revierte la renumeración inversa del commit b0c15bb.
+- Con sesión, entre 768 y 1399 px la barra usa dos filas (marca, idioma y tema arriba; menú abajo) para que el
+  selector quepa sin desplazamiento horizontal.
+
+### Fixed
+- Pruebas intermitentes: P-02 compara fechas como `datetime` (no como texto) y las pruebas de contraste con cambio de
+  tema emulan `prefers-reduced-motion` para medir el color final y no uno de la transición.
 
 ## [2.2.0] - 2026-11-30
 
 Unidad III (sesiones 17 a 21): reglas de UX de `docs/unidad3/` (ADR-017 a ADR-021) aplicadas sobre la v2.1, sin
-quitar funciones. El ADR-023 (originalmente ADR-022) documenta el mapa del sitio v2.1 y las desviaciones.
+quitar funciones. El ADR-022 documenta el mapa del sitio v2.1 y las desviaciones.
 
 ### Added
 - **S17 · Portada (ADR-017):** titular «Entre clases también hay planes», una acción principal y una secundaria,
@@ -28,7 +51,7 @@ quitar funciones. El ADR-023 (originalmente ADR-022) documenta el mapa del sitio
 - **S18 · Publicar (ADR-018):** mensajes exactos de validación, código de referencia global `LB-001`, estados
   «Publicando tu aviso…», fallo con «Reintentar publicación» y confirmación; aviso antes de descartar un borrador y
   cierre de publicaciones con confirmación por título.
-- **S19 · Navegación (ADR-019, ADR-023):** menú «Mi perfil», retornos explícitos, filtro en la URL, «Cerrar
+- **S19 · Navegación (ADR-019, ADR-022):** menú «Mi perfil», retornos explícitos, filtro en la URL, «Cerrar
   publicación» desde el detalle, tarjeta de contexto en Reportar (sin marcar el chat como leído) y páginas de
   error con la barra de sesión.
 - **S20 · Responsividad (ADR-020):** cortes en 520, 768 y 1024 px; resumen de Ahora; botón «Menú» de 44×44 con

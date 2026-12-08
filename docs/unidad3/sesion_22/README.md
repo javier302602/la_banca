@@ -8,5 +8,5 @@
 - `04_trazabilidad.csv`: cadena requisito → problema → decisión → componente → prueba → evidencia.
 - `05_revisor_pares.csv`: lista de verificación de revisión por pares según la rúbrica S22.
 - `06_pruebas_tareas_automatizadas.csv`, `pruebas_automaticas.md` y `pruebas_tareas_automatizadas.md`: verificación automatizada con Chromium sobre ambos prototipos (no sustituyen participantes humanos).
-- `ADR-022.md`: decisión de estrategia de usabilidad y localización, alcance frente a `RNF-USA-05` y nota de numeración respecto al repositorio `la_banca`.
+- `ADR-023.md`: decisión de estrategia de usabilidad y localización y su aplicación en la app real (v2.3.0). Es ADR-023 porque el ADR-022 del repositorio es el mapa del sitio v2.1.
 - `evidencias/`: capturas `antes_*` y `despues_*` (`es-PE`, `en-US` y móvil `375 px`).

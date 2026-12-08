@@ -1,0 +1,668 @@
+{
+  "_meta": {
+    "idioma": "en-US",
+    "nombre": "English (US)",
+    "zona_horaria": "America/Lima",
+    "nota": "S22 (ADR-023). Same keys as es-PE.json. Dates and times stay in America/Lima. User content is not translated."
+  },
+  "_api": {
+    "El correo institucional es obligatorio": "The institutional email is required",
+    "Debes aceptar los términos de uso y la política de privacidad": "You must accept the terms of use and the privacy policy",
+    "El código tiene 6 dígitos": "The code has 6 digits",
+    "Selecciona un motivo": "Choose a reason",
+    "Selecciona una foto": "Choose a photo",
+    "Elige uno de los avatares disponibles": "Choose one of the available avatars",
+    "El cuerpo de la solicitud no es válido": "The request body is not valid",
+    "El cursor del feed no es válido": "The feed cursor is not valid",
+    "Te enviamos un código de 6 dígitos a tu correo para activar tu cuenta": "We sent a 6-digit code to your email to activate your account",
+    "Este correo ya tiene una cuenta. Inicia sesión": "This email already has an account. Log in",
+    "Este correo tiene una cuenta pendiente de activación": "This email has an account pending activation",
+    "Ese nickname ya está en uso. Elige otro": "That nickname is already taken. Choose another one",
+    "Correo o contraseña incorrectos": "Wrong email or password",
+    "Tu cuenta aún no está activada. Ingresa el código que te enviamos al correo": "Your account is not activated yet. Enter the code we sent to your email",
+    "El código no es válido. Pide uno nuevo": "The code is not valid. Request a new one",
+    "El código venció. Pide uno nuevo": "The code expired. Request a new one",
+    "Agotaste los 5 intentos. Pide un código nuevo": "You used all 5 attempts. Request a new code",
+    "El enlace no es válido o ya venció": "The link is not valid or has expired",
+    "Puedes adjuntar hasta 3 imágenes": "You can attach up to 3 images",
+    "El formulario no es válido o tiene más de 3 imágenes y 1 video": "The form is not valid or has more than 3 images and 1 video",
+    "Selecciona un tipo de publicación.": "Choose a post type.",
+    "El campo «Título» debe tener entre 1 y 80 caracteres.": "The “Title” field must be 1 to 80 characters long.",
+    "El campo «Descripción» debe tener entre 1 y 500 caracteres.": "The “Description” field must be 1 to 500 characters long.",
+    "Ya tienes 3 publicaciones activas. Cierra una o espera a que expire": "You already have 3 active posts. Close one or wait for it to expire",
+    "Esta publicación ya no está disponible": "This post is no longer available",
+    "No puedes responder a tu propia publicación": "You cannot reply to your own post",
+    "Ya tienes un chat activo sobre esta publicación": "You already have an active chat about this post",
+    "Este chat expiró": "This chat has expired",
+    "Ya reportaste esta publicación": "You already reported this post",
+    "La foto supera el tamaño máximo de 2 MB": "The photo exceeds the maximum size of 2 MB",
+    "Formato de imagen no permitido. Usa JPG, PNG o WebP": "Image format not allowed. Use JPG, PNG or WebP",
+    "Este perfil no existe": "This profile does not exist",
+    "El audio está vacío": "The audio file is empty",
+    "Formato de audio no permitido. Usa MP3, WAV, OGG, M4A, AAC, FLAC o WebM": "Audio format not allowed. Use MP3, WAV, OGG, M4A, AAC, FLAC or WebM",
+    "El documento está vacío": "The document is empty",
+    "El documento supera el tamaño máximo de 10 MB": "The document exceeds the maximum size of 10 MB",
+    "Formato de documento no permitido. Usa PDF, DOCX, XLSX, PPTX o TXT": "Document format not allowed. Use PDF, DOCX, XLSX, PPTX or TXT",
+    "No se permiten archivos ejecutables": "Executable files are not allowed",
+    "No se permiten documentos de Office con macros (.docm, .xlsm, .pptm)": "Office documents with macros are not allowed (.docm, .xlsm, .pptm)",
+    "El documento está dañado o no se puede leer": "The document is damaged or cannot be read",
+    "Un mensaje lleva texto, una imagen, un sticker, un documento o un audio: solo uno": "A message carries text, an image, a sticker, a document or an audio file: only one",
+    "Escribe un mensaje, adjunta una imagen, un documento o un audio, o elige un sticker": "Write a message, attach an image, a document or an audio file, or choose a sticker",
+    "Inicia sesión para continuar": "Log in to continue",
+    "Tu sesión se cerró por inactividad": "Your session was closed due to inactivity"
+  },
+  "app": {
+    "nombre": "La Banca",
+    "titulo_pagina": "{titulo} · La Banca"
+  },
+  "nav": {
+    "ahora": "Now",
+    "publicar": "Post",
+    "mis_publicaciones": "My posts",
+    "mis_chats": "My chats",
+    "cerrar_sesion": "Log out",
+    "iniciar_sesion": "Log in",
+    "registrarse": "Sign up",
+    "videollamada": "Video call",
+    "admin": "Admin",
+    "mi_perfil": "My profile",
+    "menu": "Menu",
+    "saltar_contenido": "Skip to main content"
+  },
+  "pie": {
+    "terminos": "Terms of use and privacy policy",
+    "ayuda": "Help",
+    "version": "Version {version}"
+  },
+  "idioma": {
+    "etiqueta": "Language",
+    "aplicar": "Apply"
+  },
+  "campos": {
+    "correo_institucional": "Institutional email",
+    "contrasena": "Password",
+    "confirmar_contrasena": "Confirm the password",
+    "ayuda_nickname": "3 to 20 characters: letters without accents, digits or underscore (_).",
+    "ayuda_contrasena": "8 to 64 characters, with at least one letter and one digit."
+  },
+  "login": {
+    "titulo": "Log in",
+    "aviso_inactividad": "Your session was closed due to inactivity",
+    "ingresar": "Log in",
+    "olvidaste": "Forgot your password?",
+    "crear_cuenta": "Create an account",
+    "nuevo_enlace": "Activate my account with the code"
+  },
+  "registro": {
+    "titulo_pagina": "Sign up",
+    "titulo": "Create account",
+    "placeholder_correo": "user@{dominio}",
+    "nickname": "Public nickname",
+    "acepto": "I accept the",
+    "terminos": "terms of use and the privacy policy",
+    "boton": "Sign me up",
+    "ya_tienes": "Already have an account?",
+    "inicia_sesion": "Log in"
+  },
+  "activar": {
+    "titulo": "Activate account",
+    "instrucciones": "We sent a 6-digit code to your institutional email. It expires in 10 minutes and you have 5 attempts.",
+    "continuar": "Continue",
+    "correo": "Email you signed up with",
+    "codigo": "6-digit code",
+    "verificar": "Verify code",
+    "no_llego": "Didn't get it or did it expire?",
+    "enviar": "Send a new code"
+  },
+  "recuperar": {
+    "titulo": "Recover password",
+    "enviar": "Send link",
+    "volver": "Back to log in"
+  },
+  "restablecer": {
+    "titulo": "New password",
+    "nueva": "New password",
+    "guardar": "Save password",
+    "nuevo_enlace": "Request a new link"
+  },
+  "terminos": {
+    "titulo": "Terms of use and privacy policy",
+    "version": "Version {version}"
+  },
+  "perfil": {
+    "titulo": "My profile",
+    "nickname": "Nickname",
+    "guardar": "Save nickname",
+    "datos": "Photo, avatar and bio",
+    "biografia": "Bio (optional)",
+    "ayuda_biografia": "Up to 160 characters. Anyone who visits your profile can see it.",
+    "foto": "Profile photo (optional)",
+    "ayuda_foto": "JPG, PNG or WebP, up to 2 MB. It is cropped to a square and its metadata (EXIF), including location, is removed.",
+    "subir_foto": "Upload photo",
+    "quitar_foto": "Remove photo",
+    "avatar": "Avatar",
+    "ayuda_avatar": "If you have no photo, the avatar you choose is shown; if you choose none, your initials. Only the chosen avatar is saved.",
+    "grupos": {
+      "hombre": "Man",
+      "mujer": "Woman",
+      "neutro": "Neutral"
+    },
+    "sin_avatar": "My initials",
+    "guardar_perfil": "Save profile",
+    "privacidad": "Your institutional email is never shown to anyone.",
+    "ver_publico": "View my public profile",
+    "identidad_titulo": "Video call details",
+    "identidad_ayuda": "Your name and major are only seen by the other person during a video call. They do not appear on your public profile.",
+    "nombre": "First and last name",
+    "carrera": "Major",
+    "guardar_identidad": "Save name and major",
+    "elige_carrera": "Choose your major"
+  },
+  "tipos": {
+    "TODOS": "All",
+    "NECESITO": "I need",
+    "OFREZCO": "I offer",
+    "ACTIVIDAD": "Activity"
+  },
+  "motivos": {
+    "INAPPROPRIATE": "Obscene or inappropriate content",
+    "HARASSMENT": "Insults or harassment",
+    "SPAM": "Spam",
+    "FRAUD": "Fraud or deception",
+    "OTHER": "Other"
+  },
+  "publicar": {
+    "titulo_pagina": "Create post",
+    "titulo": "Post a notice",
+    "obligatorios": "Fields marked * are required.",
+    "tipo": "Type",
+    "campo_titulo": "Title",
+    "ayuda_titulo": "Required. 1 to 80 characters.",
+    "campo_descripcion": "Description",
+    "ayuda_descripcion": "Required. 1 to 500 characters. Avoid sensitive personal data.",
+    "duracion": "Your post will be active for 24 hours.",
+    "boton": "Post notice",
+    "imagenes": "Images (optional)",
+    "ayuda_imagenes": "Up to 3 JPG, PNG or WebP images of up to 5 MB each. Their metadata (EXIF), including location, is removed.",
+    "elegir_imagenes": "Choose images",
+    "video": "Video (optional)",
+    "elegir_video": "Choose video",
+    "ningun_video": "No video chosen",
+    "ayuda_video": "One MP4 or WebM video of up to {mb} MB.",
+    "cancelar": "Cancel",
+    "publicado_vigente": "Posted · Active",
+    "aviso_publicado": "Notice posted",
+    "ya_aparece": "It now appears in Now and in My posts. Initial time left: 24 h.",
+    "codigo": "Post code",
+    "ver_publicacion": "View post",
+    "ver_mias": "View my posts",
+    "ir_ahora": "Go to Now",
+    "descartar_titulo": "Discard the draft?",
+    "descartar_texto": "What you wrote will not be posted and will be lost.",
+    "seguir_editando": "Keep editing",
+    "descartar": "Discard and leave"
+  },
+  "mias": {
+    "titulo_pagina": "My posts",
+    "titulo": "My active posts",
+    "nueva": "New post",
+    "vacio": "You have no active posts."
+  },
+  "feed": {
+    "titulo": "Now",
+    "tipo": "Type",
+    "ver_todos": "Show all",
+    "actualizar": "Refresh",
+    "subtitulo": "Active posts from students · fixed validity of 24 hours from creation.",
+    "publicar_aviso": "+ Post a notice",
+    "resumen": "Activity summary",
+    "avisos_visibles": "Visible notices",
+    "tu_cupo": "Your active quota",
+    "plazos": "Time limits",
+    "plazos_valor": "24 h post · 24 h chat",
+    "panel_detalle": "Details of the selected post",
+    "elige_publicacion": "Choose a post from the list to see its details here."
+  },
+  "detalle": {
+    "titulo_pagina": "Post",
+    "volver": "← Back to feed",
+    "por": "By",
+    "tiempo_restante": "Time left:",
+    "galeria": "Post images",
+    "vence": "Expires",
+    "vigencia": "Validity",
+    "vigencia_valor": "24 h from creation"
+  },
+  "chats": {
+    "titulo": "My chats",
+    "vacio": "You have no active chats."
+  },
+  "chat": {
+    "titulo_pagina": "Chat",
+    "volver": "← My chats",
+    "reportar": "Report",
+    "mensaje": "Message",
+    "placeholder": "Write a message",
+    "imagen": "Or an image (JPG, PNG or WebP, up to 5 MB)",
+    "enviar": "Send",
+    "imagen_corto": "Image",
+    "documento": "Document",
+    "emojis": "Emojis",
+    "stickers": "Stickers",
+    "ayuda_adjuntos": "JPG, PNG or WebP image up to 5 MB. PDF, DOCX, XLSX, PPTX or TXT document up to 10 MB (no macros). MP3, WAV, OGG, M4A, AAC or FLAC audio or music.",
+    "historial": "Messages",
+    "audio": "Audio"
+  },
+  "responder": {
+    "titulo": "Reply",
+    "volver": "← Back to the post",
+    "contexto": "You are replying to the post by",
+    "primer_mensaje": "First message",
+    "o_imagen": "or attach an image (not both)",
+    "imagen": "Image (JPG, PNG or WebP, up to 5 MB)",
+    "enviar": "Send and open chat"
+  },
+  "reportar": {
+    "titulo_publicacion": "Report post",
+    "titulo_chat": "Report chat",
+    "volver": "← Back",
+    "motivo": "Reason",
+    "observacion": "Note (optional)",
+    "enviar": "Send report"
+  },
+  "ayuda": {
+    "titulo": "Help",
+    "intro": "Answers to the most common questions about La Banca.",
+    "p_activar": "I did not get the activation code",
+    "r_activar": "Check your spam folder. The code expires after 10 minutes and allows 5 attempts; you can request a new one with “Send a new code” (up to 5 in 24 hours). An account that is not activated is deleted 72 hours after sign-up.",
+    "p_publicacion": "How long does a post last?",
+    "r_publicacion": "24 hours from when you create it. You can have up to 3 active at a time and close them earlier from “My posts”.",
+    "p_chat": "Why did a chat disappear?",
+    "r_chat": "A chat expires after 24 hours without messages and its content is deleted. When 10 minutes are left you will see a notice inside the chat; sending a message keeps it active.",
+    "p_reporte": "What happens when I report something?",
+    "r_reporte": "Reports are confidential: nobody knows you made one. A copy of the content is kept for 7 days and then deleted.",
+    "p_contrasena": "I forgot my password",
+    "r_contrasena": "Use “Forgot your password?” on the log in screen. The link expires after 30 minutes and, when you use it, all your sessions are closed.",
+    "p_datos": "How do I exercise my rights over my personal data?",
+    "r_datos": "See the “ARCO rights” section of the terms of use and privacy policy."
+  },
+  "error": {
+    "ir_al_inicio": "Go to home",
+    "404": {
+      "titulo": "Page not found",
+      "mensaje": "The address you are looking for does not exist or is no longer available."
+    },
+    "405": {
+      "titulo": "Action not allowed",
+      "mensaje": "This address does not allow the requested action."
+    }
+  },
+  "js": {
+    "error_generico": "Something went wrong. Try again",
+    "sin_conexion": "No connection. Check your network and try again",
+    "tipos": {
+      "NECESITO": "I need",
+      "OFREZCO": "I offer",
+      "ACTIVIDAD": "Activity"
+    },
+    "tiempo": {
+      "expirada": "Expired",
+      "menos_de_un_minuto": "less than 1 min"
+    },
+    "contador": "{usados}/{maximo}",
+    "separador": " · ",
+    "imagen": {
+      "danada": "The image is damaged or cannot be read",
+      "no_reducible": "The image could not be reduced below {mb} MB",
+      "alt": "Image from {nickname}",
+      "elegir": "Choose image",
+      "ninguna": "No file selected"
+    },
+    "no_leidos": {
+      "one": "{n} new",
+      "other": "{n} new"
+    },
+    "acceso": {
+      "nickname_actualizado": "Nickname updated",
+      "solicitar_enlace": "Activate with code",
+      "ir_a_iniciar_sesion": "Go to log in",
+      "iniciar_sesion": "Log in"
+    },
+    "feed": {
+      "tu_publicacion": "Your post",
+      "cargando_mas": "Loading more…",
+      "responder": "Reply",
+      "abrir_chat": "Open chat",
+      "reportar": "Report",
+      "expira_en": "Expires in",
+      "cupo_valor": "{activas} of {maximo}",
+      "vacio": "There are no active posts right now",
+      "vacio_tipo": "There are no posts of this type right now"
+    },
+    "chat": {
+      "texto_o_imagen": "A message carries text or an image, not both",
+      "vacio": "Write a message or attach an image",
+      "nuevo": "New",
+      "expiro": "This chat has expired",
+      "abrir_chat": "Open the chat",
+      "vacio_v2": "Write a message, attach an image, a document or an audio file, or choose a sticker",
+      "un_contenido": "A message carries text, an image, a sticker, a document or an audio file: only one",
+      "enviado": "Sent",
+      "visto": "Seen",
+      "descargar": "Download",
+      "quitar_adjunto": "Remove attachment",
+      "adjunto": "Attachment: {nombre} ({tamano})",
+      "documento_grande": "The document exceeds the maximum size of 10 MB",
+      "panel_emojis": "Choose an emoji",
+      "panel_stickers": "Send a sticker",
+      "audio_grande": "The audio exceeds the maximum size of {mb} MB",
+      "descargar_audio": "Download {nombre}"
+    },
+    "publicaciones": {
+      "cupo": "Active posts: {activas} of {maximo}",
+      "cupo_lleno": "You already have {maximo} active posts. Close one or wait for it to expire",
+      "ir_a_mias": "Go to My posts",
+      "selecciona_tipo": "Choose a post type.",
+      "tiempo_restante": "Time left: ",
+      "cerrar": "Close post",
+      "confirmar_cierre": "Close “{titulo}”? It will no longer show in Now and cannot be reactivated.",
+      "cerrada": "“{titulo}” was closed.",
+      "demasiadas_imagenes": "You can attach up to 3 images",
+      "imagenes_elegidas": "{n} of 3 images chosen",
+      "ninguna_imagen": "No image chosen",
+      "quitar_imagen": "Remove {nombre}",
+      "titulo_invalido": "The “Title” field must be 1 to 80 characters long.",
+      "descripcion_invalida": "The “Description” field must be 1 to 500 characters long.",
+      "publicando": "Posting your notice…",
+      "fallo": "Could not post. Your data was kept. Select Retry post.",
+      "reintentar": "Retry post",
+      "cerrada_ir_mias": "“{titulo}” was closed. Going back to My posts…",
+      "vence": "Expires {fecha}"
+    },
+    "reportes": {
+      "volver": "Back",
+      "volver_publicacion": "← Back to the post",
+      "volver_chat": "← Back to the chat",
+      "de_publicacion": "Post by",
+      "de_chat": "Chat with"
+    },
+    "iconos_tipo": {
+      "NECESITO": "bi-search",
+      "OFREZCO": "bi-gift",
+      "ACTIVIDAD": "bi-people"
+    },
+    "perfil": {
+      "guardado": "Profile updated",
+      "foto_subida": "Photo updated",
+      "foto_quitada": "Photo removed",
+      "foto_grande": "The photo exceeds the maximum size of 2 MB",
+      "ingreso": "Joined on {fecha}",
+      "sin_biografia": "No bio yet.",
+      "es_propio": "This is how others see your profile.",
+      "titulo": "@{nickname}",
+      "avatar_alt": "Avatar {n}",
+      "ver": "Profile of @{nickname}"
+    },
+    "galeria": {
+      "alt": "Image {n} of {total} of the post “{titulo}”",
+      "miniatura": "View image {n} of {total}",
+      "miniatura_alt": "First image of “{titulo}”",
+      "video_de": "Video of “{titulo}”",
+      "con_video": "Video",
+      "imagenes": {
+        "one": "{n} image",
+        "other": "{n} images"
+      }
+    },
+    "tamano": {
+      "kb": "{n} KB",
+      "mb": "{n} MB",
+      "bytes": "{n} B"
+    },
+    "stickers": {
+      "sticker-01": "Happy face",
+      "sticker-02": "Laughing face",
+      "sticker-03": "Sad face",
+      "sticker-04": "Surprised face",
+      "sticker-05": "Winking face",
+      "sticker-06": "Face in love",
+      "sticker-07": "Thinking face",
+      "sticker-08": "Cup of coffee",
+      "sticker-09": "Open book",
+      "sticker-10": "Pencil",
+      "sticker-11": "Calculator",
+      "sticker-12": "Clock",
+      "sticker-13": "Light bulb: idea!",
+      "sticker-14": "Rocket",
+      "sticker-15": "Heart",
+      "sticker-16": "Star",
+      "sticker-17": "Thumbs up",
+      "sticker-18": "Party",
+      "sticker-19": "Backpack",
+      "sticker-20": "Check mark"
+    },
+    "iconos_documento": {
+      "pdf": "bi-file-earmark-pdf",
+      "docx": "bi-file-earmark-word",
+      "xlsx": "bi-file-earmark-excel",
+      "pptx": "bi-file-earmark-ppt",
+      "txt": "bi-file-earmark-text",
+      "mp3": "bi-file-earmark-music",
+      "wav": "bi-file-earmark-music",
+      "ogg": "bi-file-earmark-music",
+      "m4a": "bi-file-earmark-music",
+      "aac": "bi-file-earmark-music",
+      "flac": "bi-file-earmark-music",
+      "webm": "bi-file-earmark-music"
+    },
+    "reacciones": {
+      "grupo": "Reactions",
+      "boton": "{nombre}: {n}",
+      "ME_GUSTA": "Like",
+      "ME_ENCANTA": "Love",
+      "ME_DIVIERTE": "Haha",
+      "ME_ASOMBRA": "Wow",
+      "ME_ENTRISTECE": "Sad"
+    },
+    "camara": {
+      "tomar_foto": "Take photo",
+      "titulo": "Take a photo",
+      "capturar": "Capture",
+      "cancelar": "Cancel",
+      "esperando": "Waiting for permission to use the camera…",
+      "sistema": "Use the system camera",
+      "sin_permiso": "The camera could not be opened here. Use the system camera or check the browser permission."
+    },
+    "ubicacion": {
+      "compartir": "Share location",
+      "dejar": "Stop sharing",
+      "compartiendo": "You are sharing your location in real time.",
+      "de_otra": "{nickname} is sharing their location · accuracy ± {precision} m · {hora}",
+      "ver_mapa": "View on the map",
+      "otra_detuvo": "The other person stopped sharing their location.",
+      "sin_permiso": "You did not allow access to your location. You can enable it in the browser settings.",
+      "no_disponible": "Your browser cannot get the location.",
+      "confirmar": "Your location will be shown in real time only to the other person in this chat until you stop it. Share it?"
+    },
+    "voz": {
+      "grabar": "Voice note",
+      "detener": "Stop ({segundos} s)",
+      "sin_permiso": "You did not allow access to the microphone.",
+      "nombre": "Voice note"
+    },
+    "videollamada": {
+      "falta_perfil": "To use video calls, add your name and major to your profile (calls are not anonymous).",
+      "silenciar": "Mute",
+      "activar_microfono": "Unmute",
+      "apagar_camara": "Turn camera off",
+      "encender_camara": "Turn camera on",
+      "tu": "You",
+      "buscando": "Looking for another student…",
+      "conectando": "Connecting…",
+      "se_fue": "The other person left. Looking for someone else…",
+      "fallo": "The video could not connect. Try “Next”.",
+      "desconectado": "The connection to the server was lost. Hang up and start again.",
+      "sin_permiso": "We need permission to use your camera and microphone. Check the browser settings."
+    },
+    "admin": {
+      "motivos": {
+        "INAPPROPRIATE": "Obscene or inappropriate content",
+        "HARASSMENT": "Insults or harassment",
+        "SPAM": "Spam",
+        "FRAUD": "Fraud or deception",
+        "OTHER": "Other",
+        "OBSCENO": "Obscene content",
+        "INSULTOS": "Insults",
+        "OTRO": "Other"
+      },
+      "tipos": {
+        "PUBLICACION": "Post",
+        "CHAT": "Chat",
+        "VIDEOLLAMADA": "Video call"
+      },
+      "estados": {
+        "PENDIENTE": "Pending",
+        "RESUELTO": "Resolved",
+        "DESCARTADO": "Dismissed"
+      },
+      "acciones": {
+        "ELIMINAR_CONTENIDO": "Delete content",
+        "ADVERTIR": "Warn",
+        "SUSPENDER": "Suspend",
+        "BANEAR": "Ban",
+        "DESCARTAR": "Dismiss"
+      },
+      "confirmaciones": {
+        "ELIMINAR_CONTENIDO": "The post will be hidden or the chat of @{nickname} will be deleted. This cannot be undone.",
+        "ADVERTIR": "@{nickname} will see a warning when logging in and will get it by email.",
+        "SUSPENDER": "@{nickname} will not be able to log in for the given days; their sessions are closed.",
+        "BANEAR": "@{nickname} will never be able to log in to La Banca again; their sessions are closed.",
+        "DESCARTAR": "The report will be marked as dismissed (not valid)."
+      },
+      "automatico": "Automatic filter",
+      "filtro": "Automatic word filter",
+      "reporto": "Reported by",
+      "reportado": "Reported",
+      "detalle": "Details",
+      "sin_video": "Video calls are not recorded: only the room record is kept.",
+      "sala": "Call from {inicio} to {fin}.",
+      "chat_de": "Chat about the post “{titulo}”",
+      "imagen_reportada": "Image saved when reported",
+      "hecho": "Action applied and saved in the history.",
+      "pendientes": {
+        "one": "{n} pending report",
+        "other": "{n} pending reports"
+      }
+    }
+  },
+  "tema": {
+    "oscuro": "Dark mode"
+  },
+  "portada": {
+    "titulo_pagina": "Welcome",
+    "lema": "Between classes there are plans too",
+    "descripcion": "Find out what students at your university need, offer and organize.",
+    "iniciar_sesion": "Log in to see Now",
+    "crear_cuenta": "Create account",
+    "ejemplos_titulo": "Examples",
+    "ejemplo_actividad": "Organize a review session between classes.",
+    "ejemplo_necesito": "Ask for a calculator for the exam.",
+    "ejemplo_ofrezco": "Lend a calculus book.",
+    "ver_ahora": "Log in to see the posts in Now.",
+    "reglas_titulo": "Time limits",
+    "regla_publicacion": "A post lasts 24 hours from creation.",
+    "regla_chat": "A chat expires after 24 hours without messages."
+  },
+  "vacio": {
+    "publicar": "Create a post",
+    "ver_feed": "See what's on now"
+  },
+  "ver_perfil": {
+    "titulo": "Profile",
+    "editar": "Edit my profile",
+    "volver": "← Back"
+  },
+  "videollamada": {
+    "titulo": "Video call",
+    "subtitulo": "Meet other UNAS students in a random video call.",
+    "paso1_titulo": "Allow your camera and microphone",
+    "paso1": "The browser will ask when you start. You can mute yourself or turn off the camera at any time.",
+    "paso2_titulo": "We connect you with someone at random",
+    "paso2": "You wait a few seconds until another logged-in student is also looking.",
+    "paso3_titulo": "Talk, move on to the next or hang up",
+    "paso3": "You will see their name and major, and they will see yours. You can also write in the chat.",
+    "reglas_titulo": "Safety rules",
+    "regla1": "Do not share personal data: phone number, address, passwords or bank details.",
+    "regla2": "You can leave at any time with “Next” or “Hang up”.",
+    "regla3": "Reporting takes one click: the admin team reviews every report.",
+    "regla4": "Calls are not recorded. Only who talked to whom is saved, in case there is a report.",
+    "empezar": "Start",
+    "falta_perfil": "To use video calls, add your name and major to your profile (calls are not anonymous).",
+    "completar_perfil": "Complete my profile",
+    "video_otra": "Other person's video",
+    "video_propio": "Your video",
+    "controles": "Call controls",
+    "silenciar": "Mute",
+    "activar_microfono": "Unmute",
+    "apagar_camara": "Turn camera off",
+    "encender_camara": "Turn camera on",
+    "siguiente": "Next",
+    "colgar": "Hang up",
+    "reportar": "Report",
+    "chat": "Call chat",
+    "escribe": "Write a message",
+    "enviar": "Send",
+    "tu": "You",
+    "buscando": "Looking for another student…",
+    "conectando": "Connecting…",
+    "se_fue": "The other person left. Looking for someone else…",
+    "fallo": "The video could not connect. Try “Next”.",
+    "desconectado": "The connection to the server was lost. Hang up and start again.",
+    "sin_permiso": "We need permission to use your camera and microphone. Check the browser settings.",
+    "reporte_titulo": "Report this person",
+    "motivo": "Reason",
+    "motivos": {
+      "OBSCENO": "Obscene content",
+      "INSULTOS": "Insults",
+      "SPAM": "Spam",
+      "OTRO": "Other"
+    },
+    "detalle": "Tell us what happened (optional)",
+    "cancelar": "Cancel",
+    "enviar_reporte": "Send report"
+  },
+  "aviso": {
+    "titulo": "Warning from an administrator:",
+    "entendido": "Got it"
+  },
+  "admin": {
+    "titulo": "Admin panel",
+    "subtitulo": "Reports of posts, chats and video calls, and moderation actions.",
+    "secciones": "Panel sections",
+    "reportes": "Reports",
+    "historial": "History",
+    "estado": "Status",
+    "estados": {
+      "PENDIENTE": "Pending",
+      "RESUELTO": "Resolved",
+      "DESCARTADO": "Dismissed",
+      "TODOS": "All"
+    },
+    "sin_reportes": "There are no reports with this status.",
+    "dias": "Suspension days (1 to 365)",
+    "mensaje": "Message for the person (optional)",
+    "cancelar": "Cancel",
+    "confirmar": "Confirm",
+    "col_fecha": "Date",
+    "col_admin": "Administrator",
+    "col_accion": "Action",
+    "col_usuario": "Person",
+    "col_tipo": "Type",
+    "col_detalle": "Details"
+  },
+  "cerrar_publicacion": {
+    "titulo": "Close post",
+    "cancelar": "Cancel",
+    "confirmar": "Close post"
+  }
+}

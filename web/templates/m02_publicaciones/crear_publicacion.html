@@ -20,14 +20,18 @@
       <p>{{ t("publicar.ya_aparece") }}</p>
       <dl class="codigo-publicacion"><dt>{{ t("publicar.codigo") }}</dt><dd id="codigo-publicacion"></dd></dl>
       <div class="d-flex flex-wrap gap-2">
-        <a class="btn btn-primary" href="/publicaciones/mias" id="ver-mias">{{ t("publicar.ver_mias") }}</a>
+        {# S22 (H-11): «Ver publicación» abre el aviso recién creado (publicaciones.js pone el enlace) #}
+        <a class="btn btn-primary" href="/publicaciones/mias" id="ver-publicacion">{{ t("publicar.ver_publicacion") }}</a>
+        <a class="btn btn-outline-secondary" href="/publicaciones/mias" id="ver-mias">{{ t("publicar.ver_mias") }}</a>
         <a class="btn btn-outline-secondary" href="/feed" id="ir-ahora">{{ t("publicar.ir_ahora") }}</a>
       </div>
     </section>
 
     <form id="form-publicacion" novalidate>
+      {# S22 (H-06): campos obligatorios marcados con * y el rango de caracteres visible antes de enviar #}
+      <p class="small text-body-secondary" id="nota-obligatorios">{{ t("publicar.obligatorios") }}</p>
       <fieldset class="mb-3">
-        <legend class="form-label fs-6">{{ t("publicar.tipo") }}</legend>
+        <legend class="form-label fs-6">{{ t("publicar.tipo") }} <span class="marca-obligatorio" aria-hidden="true">*</span></legend>
         <div class="opciones-tipo">
           {% for valor in tipos %}
           <label class="mosaico-tipo" for="tipo-{{ valor }}">
@@ -39,17 +43,20 @@
       </fieldset>
       <div class="mb-3">
         <div class="d-flex justify-content-between">
-          <label class="form-label" for="titulo">{{ t("publicar.campo_titulo") }}</label>
+          <label class="form-label" for="titulo">{{ t("publicar.campo_titulo") }} <span class="marca-obligatorio" aria-hidden="true">*</span></label>
           <span class="small text-body-secondary" id="contador-titulo"></span>
         </div>
-        <input class="form-control" id="titulo" name="titulo" maxlength="80" required>
+        <input class="form-control" id="titulo" name="titulo" maxlength="80" required aria-describedby="ayuda-titulo">
+        <div class="form-text" id="ayuda-titulo">{{ t("publicar.ayuda_titulo") }}</div>
       </div>
       <div class="mb-3">
         <div class="d-flex justify-content-between">
-          <label class="form-label" for="descripcion">{{ t("publicar.campo_descripcion") }}</label>
+          <label class="form-label" for="descripcion">{{ t("publicar.campo_descripcion") }} <span class="marca-obligatorio" aria-hidden="true">*</span></label>
           <span class="small text-body-secondary" id="contador-descripcion"></span>
         </div>
-        <textarea class="form-control" id="descripcion" name="descripcion" rows="5" maxlength="500" required></textarea>
+        <textarea class="form-control" id="descripcion" name="descripcion" rows="5" maxlength="500" required
+                  aria-describedby="ayuda-descripcion"></textarea>
+        <div class="form-text" id="ayuda-descripcion">{{ t("publicar.ayuda_descripcion") }}</div>
       </div>
       <div class="mb-3">
         <label class="form-label" for="imagenes">{{ t("publicar.imagenes") }}</label>

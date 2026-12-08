@@ -1,4 +1,4 @@
-"""Unidad III · Sesión 19 (ADR-019, ampliado por ADR-023): navegación, flujos y retornos en el navegador.
+"""Unidad III · Sesión 19 (ADR-019, ampliado por ADR-022): navegación, flujos y retornos en el navegador.
 
 Puntos de interacción P-01 a P-06 (docs/unidad3/sesion_19/puntos_interaccion.csv) y hallazgos #15, #19 y #28.
 """
@@ -34,7 +34,7 @@ def test_p01_menu_seccion_activa_insignia_y_admin(navegador, servidor, usuarios)
             assert [m.split("\n")[0].strip() for m in menu] == MENU
             activo = p.locator("#nav-principal [aria-current=page]")
             assert activo.count() == 1 and nombre in activo.inner_text()
-        # A la derecha: Mi perfil y Cerrar sesión; «Admin» solo para administradores (ADR-023)
+        # A la derecha: Mi perfil y Cerrar sesión; «Admin» solo para administradores (ADR-022)
         assert p.locator("#nav-nickname").inner_text().strip() == "Mi perfil"
         assert p.locator("[data-cerrar-sesion]").count() == 1 and p.locator("#nav-admin").count() == 0
         q = dani.new_page()
@@ -76,7 +76,8 @@ def test_p02_filtro_se_mantiene_al_recargar_y_ver_todos(navegador, servidor, usu
         assert p.input_value("#filtro-tipo") == "" and p.url.endswith("/feed")
         # Bloque de 20, de la más reciente a la más antigua (la API manda el orden y el tamaño)
         r = ana.request.get("/api/feed").json()
-        fechas = [i["fecha_creacion"] for i in r["items"]]
+        # como fechas: en texto, «07Z» (0 ms) quedaría antes que «07.026Z» del mismo segundo
+        fechas = [datetime.fromisoformat(i["fecha_creacion"].replace("Z", "+00:00")) for i in r["items"]]
         assert r["tamano_bloque"] == 20 and fechas == sorted(fechas, reverse=True)
     finally:
         _cerrar_todas(caro)

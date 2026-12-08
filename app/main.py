@@ -50,7 +50,8 @@ from app.shared.db.mongo import asegurar_indices_una_vez
 from app.shared.domain.errors import ErrorDominio
 from app.pruebas.reloj import router as reloj_de_pruebas
 from app.shared.web.https import forzar_https
-from app.shared.web.i18n import t
+from app.shared.web.i18n import t, traducir_api
+from app.shared.web.idioma import idioma_de_la_solicitud, router as idioma
 from app.shared.web.plantillas import plantillas
 from app.shared.web.validacion import mensaje_en_espanol
 
@@ -69,11 +70,12 @@ async def lifespan(_: FastAPI):
 
 app = FastAPI(title="La Banca", version=VERSION, lifespan=lifespan)
 app.middleware("http")(forzar_https)  # RNF-SEG-03: HTTP → HTTPS y HSTS en producción
+app.middleware("http")(idioma_de_la_solicitud)  # S22: es-PE / en-US según la cookie banca_idioma
 
 
 @app.exception_handler(ErrorDominio)
 async def manejar_error_dominio(_: Request, error: ErrorDominio) -> JSONResponse:
-    return JSONResponse({"detail": error.mensaje, "codigo": error.codigo, **error.extra}, status_code=error.status)
+    return JSONResponse({"detail": traducir_api(error.mensaje), "codigo": error.codigo, **error.extra}, status_code=error.status)
 
 
 ERRORES_HTTP = {404: "no_encontrado", 405: "metodo_no_permitido"}  # RNF-USA-05: textos en el catálogo i18n
@@ -97,12 +99,12 @@ async def manejar_http(request: Request, error: StarletteHTTPException):
 @app.exception_handler(RequestValidationError)
 @app.exception_handler(ValidationError)
 async def manejar_validacion(_: Request, error: RequestValidationError | ValidationError) -> JSONResponse:
-    """422 con el mensaje del SRS, siempre en español (RNF-USA-05)."""
+    """422 con el mensaje del SRS en español; en en-US, traducido si está en el catálogo (S22)."""
     inicio = 1 if isinstance(error, RequestValidationError) else 0
     errores = []
     for e in error.errors():
         errores.append({"campo": ".".join(str(p) for p in e.get("loc", [])[inicio:]),
-                        "mensaje": mensaje_en_espanol(e)})
+                        "mensaje": traducir_api(mensaje_en_espanol(e))})
     detalle = errores[0]["mensaje"] if errores else "Datos inválidos"
     return JSONResponse({"detail": detalle, "codigo": "validacion", "errores": errores}, status_code=422)
 
@@ -117,6 +119,7 @@ for router in [
     cu19_editar_perfil, cu20_ver_perfil, cu23_videollamada, cu24_reportar_videollamada,
     cu25_panel_reportes, cu26_moderar_reporte, cu27_historial_moderacion,
     ea03_limpiar_chats_expirados, ea05_depurar_contenido_reportado, ea07_eliminar_cuentas_no_activadas,
+    idioma,  # S22: selector de idioma de la cabecera
     reloj_de_pruebas,  # RNF-MAN-02: solo responde con ENTORNO=pruebas
     salud,
 ]:

@@ -17,6 +17,7 @@ class DetallePublicacionResponse(BaseModel):
     descripcion: str
     nickname_autor: str
     apariencia_autor: Apariencia  # SRS v2.0, cambio 2.4
+    fecha_creacion: datetime  # S22: «hace…» calculado en el navegador con Intl (H-02)
     fecha_expiracion: datetime
     segundos_restantes: int
     es_propia: bool

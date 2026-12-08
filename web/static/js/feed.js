@@ -2,7 +2,8 @@
 "use strict";
 
 (() => {
-  const { api, alerta, limpiar, el, restante, refrescarRestantes, TIPOS, t, icono, etiquetaTipo, autor, barraReacciones } = Banca;
+  const { api, alerta, limpiar, el, restante, refrescarRestantes, TIPOS, t, icono, etiquetaTipo, autor, barraReacciones,
+          hace, vencimiento, plural } = Banca;
   const pagina = document.body.dataset.pagina;
   const mensajes = document.getElementById("mensajes");
 
@@ -69,6 +70,12 @@
       const r = document.getElementById("restante");
       r.dataset.expira = p.fecha_expiracion;
       r.textContent = restante(p.fecha_expiracion);
+      const publicado = document.getElementById("publicado");  // S22: datos canónicos → Intl, en America/Lima
+      publicado.dateTime = p.fecha_creacion;
+      publicado.textContent = hace(p.fecha_creacion);
+      const vence = document.getElementById("vence");
+      vence.dateTime = p.fecha_expiracion;
+      vence.textContent = vencimiento(p.fecha_expiracion);
       document.getElementById("propia").classList.toggle("d-none", !p.es_propia);
       const acciones = document.getElementById("acciones");
       acciones.replaceChildren();
@@ -124,7 +131,7 @@
           el("p", { class: "small text-body-secondary d-flex align-items-center flex-wrap gap-2" },
             autor(p.nickname_autor, p.apariencia_autor, { enlace: false }),
             p.num_imagenes ? el("span", {}, icono("bi-images"),
-              ` ${p.num_imagenes === 1 ? t("galeria.una_imagen") : t("galeria.num_imagenes", { n: p.num_imagenes })}`) : null,
+              ` ${plural("galeria.imagenes", p.num_imagenes)}`) : null,
             p.video ? el("span", {}, icono("bi-camera-video"), ` ${t("galeria.con_video")}`) : null)),
         el("div", { class: "card-footer" }, barraReacciones(p.id, p.reacciones)));
       if (p.id === seleccionada) nodo.setAttribute("aria-current", "true");
@@ -184,7 +191,9 @@
         lista.replaceChildren(...items.map(tarjeta));
         pintarResumen();
         if (conPanel() && items.length && !items.some((p) => p.id === seleccionada)) seleccionar(items[0].id);
-        document.getElementById("vacio-texto").textContent = ultima.mensaje_vacio || "";
+        // RF-FED-06/15: el texto sale del catálogo del idioma; el servidor solo indica si la bandeja está vacía
+        document.getElementById("vacio-texto").textContent = ultima.mensaje_vacio
+          ? t(filtro.value ? "feed.vacio_tipo" : "feed.vacio") : "";
         vacio.classList.toggle("d-none", !ultima.mensaje_vacio);
         centinela.textContent = siguiente ? t("feed.cargando_mas") : "";
         limpiar(mensajes);

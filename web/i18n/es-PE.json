@@ -3,7 +3,7 @@
     "idioma": "es-PE",
     "nombre": "Español (Perú)",
     "zona_horaria": "America/Lima",
-    "nota": "Único idioma activo (RNF-USA-05). Las claves bajo «js» se envían al navegador. Interpolación: {nombre}."
+    "nota": "Idioma por omisión (RNF-USA-05). Debe tener las mismas claves que en-US.json. Las claves bajo «js» se envían al navegador. Interpolación: {nombre}. Plurales: subclaves one/other (Intl.PluralRules)."
   },
   "app": {
     "nombre": "La Banca",
@@ -27,6 +27,10 @@
     "terminos": "Términos de uso y política de privacidad",
     "ayuda": "Ayuda",
     "version": "Versión {version}"
+  },
+  "idioma": {
+    "etiqueta": "Idioma",
+    "aplicar": "Aplicar"
   },
   "campos": {
     "correo_institucional": "Correo institucional",
@@ -124,9 +128,12 @@
   "publicar": {
     "titulo_pagina": "Crear publicación",
     "titulo": "Publicar un aviso",
+    "obligatorios": "Los campos con * son obligatorios.",
     "tipo": "Tipo",
     "campo_titulo": "Título",
+    "ayuda_titulo": "Obligatorio. De 1 a 80 caracteres.",
     "campo_descripcion": "Descripción",
+    "ayuda_descripcion": "Obligatorio. De 1 a 500 caracteres. Evita incluir datos personales sensibles.",
     "duracion": "Tu publicación estará activa durante 24 horas.",
     "boton": "Publicar aviso",
     "imagenes": "Imágenes (opcional)",
@@ -141,6 +148,7 @@
     "aviso_publicado": "Aviso publicado",
     "ya_aparece": "Ya aparece en Ahora y en Mis publicaciones. Tiempo restante inicial: 24 h.",
     "codigo": "Código de publicación",
+    "ver_publicacion": "Ver publicación",
     "ver_mias": "Ver mis publicaciones",
     "ir_ahora": "Ir a Ahora",
     "descartar_titulo": "¿Descartar el borrador?",
@@ -174,7 +182,10 @@
     "volver": "← Volver al feed",
     "por": "Por",
     "tiempo_restante": "Tiempo restante:",
-    "galeria": "Imágenes de la publicación"
+    "galeria": "Imágenes de la publicación",
+    "vence": "Vence",
+    "vigencia": "Vigencia",
+    "vigencia_valor": "24 h desde su creación"
   },
   "chats": {
     "titulo": "Mis chats",
@@ -250,10 +261,7 @@
     },
     "tiempo": {
       "expirada": "Expirada",
-      "menos_de_un_minuto": "menos de 1 min",
-      "minutos": "{m} min",
-      "horas": "{h} h",
-      "horas_minutos": "{h} h {m} min"
+      "menos_de_un_minuto": "menos de 1 min"
     },
     "contador": "{usados}/{maximo}",
     "separador": " · ",
@@ -265,8 +273,8 @@
       "ninguna": "Ningún archivo seleccionado"
     },
     "no_leidos": {
-      "uno": "{n} nuevo",
-      "varios": "{n} nuevos"
+      "one": "{n} nuevo",
+      "other": "{n} nuevos"
     },
     "acceso": {
       "nickname_actualizado": "Nickname actualizado",
@@ -281,7 +289,9 @@
       "abrir_chat": "Abrir chat",
       "reportar": "Reportar",
       "expira_en": "Expira en",
-      "cupo_valor": "{activas} de {maximo}"
+      "cupo_valor": "{activas} de {maximo}",
+      "vacio": "No hay publicaciones activas en este momento",
+      "vacio_tipo": "No hay publicaciones de este tipo en este momento"
     },
     "chat": {
       "texto_o_imagen": "Un mensaje lleva texto o una imagen, no ambos",
@@ -315,12 +325,13 @@
       "imagenes_elegidas": "{n} de 3 imágenes elegidas",
       "ninguna_imagen": "Ninguna imagen elegida",
       "quitar_imagen": "Quitar {nombre}",
-      "titulo_invalido": "Escribe un título de 1 a 80 caracteres.",
-      "descripcion_invalida": "Escribe una descripción de 1 a 500 caracteres.",
+      "titulo_invalido": "El campo «Título» debe tener entre 1 y 80 caracteres.",
+      "descripcion_invalida": "El campo «Descripción» debe tener entre 1 y 500 caracteres.",
       "publicando": "Publicando tu aviso…",
       "fallo": "No se pudo publicar. Tus datos se conservaron. Selecciona Reintentar publicación.",
       "reintentar": "Reintentar publicación",
-      "cerrada_ir_mias": "Se cerró «{titulo}». Volviendo a Mis publicaciones…"
+      "cerrada_ir_mias": "Se cerró «{titulo}». Volviendo a Mis publicaciones…",
+      "vence": "Vence {fecha}"
     },
     "reportes": {
       "volver": "Volver",
@@ -349,11 +360,13 @@
     "galeria": {
       "alt": "Imagen {n} de {total} de la publicación «{titulo}»",
       "miniatura": "Ver imagen {n} de {total}",
-      "num_imagenes": "{n} imágenes",
-      "una_imagen": "1 imagen",
       "miniatura_alt": "Primera imagen de «{titulo}»",
       "video_de": "Video de «{titulo}»",
-      "con_video": "Video"
+      "con_video": "Video",
+      "imagenes": {
+        "one": "{n} imagen",
+        "other": "{n} imágenes"
+      }
     },
     "tamano": {
       "kb": "{n} KB",
@@ -446,7 +459,10 @@
       "sin_permiso": "Necesitamos permiso para usar tu cámara y tu micrófono. Revísalo en la configuración del navegador."
     },
     "admin": {
-      "pendientes": "{n} reportes pendientes",
+      "pendientes": {
+        "one": "{n} reporte pendiente",
+        "other": "{n} reportes pendientes"
+      },
       "motivos": {
         "INAPPROPRIATE": "Contenido obsceno o inapropiado",
         "HARASSMENT": "Insultos o acoso",

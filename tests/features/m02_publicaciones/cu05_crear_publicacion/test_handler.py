@@ -65,9 +65,9 @@ def test_cupo():
 @pytest.mark.parametrize("campos,mensaje", [
     # Mensajes exactos de docs/unidad3/sesion_18/03_mensajes_y_prevencion.csv
     ({"tipo": None}, "Selecciona un tipo de publicación."), ({"tipo": "OTRO"}, "Selecciona un tipo de publicación."),
-    ({"titulo": "   "}, "Escribe un título de 1 a 80 caracteres."), ({"titulo": "x" * 81}, "Escribe un título de 1 a 80"),
-    ({"descripcion": ""}, "Escribe una descripción de 1 a 500 caracteres."),
-    ({"descripcion": "x" * 501}, "Escribe una descripción de 1 a 500"),
+    ({"titulo": "   "}, "El campo «Título» debe tener entre 1 y 80 caracteres."), ({"titulo": "x" * 81}, "El campo «Título» debe tener entre 1 y 80"),
+    ({"descripcion": ""}, "El campo «Descripción» debe tener entre 1 y 500 caracteres."),
+    ({"descripcion": "x" * 501}, "El campo «Descripción» debe tener entre 1 y 500"),
 ])
 def test_validaciones(campos, mensaje):
     with pytest.raises(ValidationError, match=mensaje):

@@ -48,7 +48,7 @@ axe no cubre la mayoría de los criterios nuevos (solo `target-size` para 2.5.8)
 | Navegador | `web/static/js/app.js` | `Banca.t(clave, parámetros)` lee el catálogo que la página incrusta en `<script id="i18n" type="application/json">`. |
 | Fechas y horas | `Banca.formatoHora` y `Banca.formatoFecha` | `Intl.DateTimeFormat("es-PE", { timeZone: "America/Lima" })`. La hora de los mensajes (HH:MM, 24 h) y la fecha de los términos («1 de noviembre de 2026») se muestran en Lima aunque el dispositivo esté en otra zona (RN-34). |
 
-**Un solo idioma, como pide el SRS:** RNF-USA-05 exige la interfaz en español, así que es-PE es el único idioma activo.
+**Un solo idioma, como pide el SRS:** RNF-USA-05 exige la interfaz en español, así que es-PE era el único idioma activo. *Actualización v2.3.0 (S22):* se agregó en-US con selector en la cabecera; es-PE sigue siendo el idioma por omisión (ver `docs/unidad3/sesion_22/ADR-023.md`).
 
 **Agregar otro idioma** solo requiere copiar `es-PE.json` con las mismas claves traducidas y añadirlo a `IDIOMAS_DISPONIBLES`. `test_listo_para_otro_idioma` lo demuestra con un catálogo de prueba. Lo que faltaría para ofrecerlo: elegir el idioma por usuario (preferencia o `Accept-Language`) y traducir los textos que siguen fuera del catálogo (2.3).
 

@@ -167,7 +167,7 @@ def test_flujo_principal_solo_con_teclado(navegador, servidor, usuarios):
         q.locator(f"a[href='/publicaciones/{publicacion}']").wait_for()
         _tab_hasta(q, f"a[href='/publicaciones/{publicacion}']", maximo=80)
         q.keyboard.press("Enter")
-        # ≥ 1024 px: detalle en el panel de Ahora; por debajo, en /publicaciones/{id} (ADR-020, ADR-023)
+        # ≥ 1024 px: detalle en el panel de Ahora; por debajo, en /publicaciones/{id} (ADR-020, ADR-022)
         q.locator(f"#detalle:not(.d-none) #acciones a[href='/publicaciones/{publicacion}/responder']").wait_for()
         _tab_hasta(q, "#acciones a:has-text('Responder')")
         q.keyboard.press("Enter")

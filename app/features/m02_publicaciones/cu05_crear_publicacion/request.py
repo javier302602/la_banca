@@ -10,10 +10,12 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 from app.shared.domain.entities import LONGITUD_DESCRIPCION, LONGITUD_TITULO, TipoPublicacion
 from app.shared.domain.reglas import normalizar_texto
 
-# Mensajes exactos de docs/unidad3/sesion_18/03_mensajes_y_prevencion.csv (ADR-018)
+# Mensaje del tipo: docs/unidad3/sesion_18/03_mensajes_y_prevencion.csv (ADR-018). Largos: RN-08 con el formato
+# de mensaje de la S22 («El campo «Título» debe tener…», ADR-023), que nombra el campo.
 MSG_TIPO = "Selecciona un tipo de publicación."
-MSG_TITULO = f"Escribe un título de {LONGITUD_TITULO[0]} a {LONGITUD_TITULO[1]} caracteres."
-MSG_DESCRIPCION = f"Escribe una descripción de {LONGITUD_DESCRIPCION[0]} a {LONGITUD_DESCRIPCION[1]} caracteres."
+MSG_TITULO = f"El campo «Título» debe tener entre {LONGITUD_TITULO[0]} y {LONGITUD_TITULO[1]} caracteres."
+MSG_DESCRIPCION = (f"El campo «Descripción» debe tener entre {LONGITUD_DESCRIPCION[0]} y {LONGITUD_DESCRIPCION[1]} "
+                   "caracteres.")
 
 
 def _texto_entre(valor: str, limites: tuple[int, int], mensaje: str) -> str:

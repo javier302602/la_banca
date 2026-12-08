@@ -28,10 +28,24 @@
   {# ADR-020 (S20): primer elemento enfocable; lleva al contenido sin recorrer el menú #}
   <a class="salto-contenido" href="#contenido">{{ t("nav.saltar_contenido") }}</a>
   <nav class="navbar navbar-expand-md barra">
-    <div class="container">
+    <div class="container{% if sesion %} barra-con-sesion{% endif %}">
       <a class="navbar-brand" href="{{ '/feed' if sesion else '/' }}"><i class="bi bi-cup-hot-fill" aria-hidden="true"></i>
         {{ t("app.nombre") }}</a>
       <div class="d-flex align-items-center gap-2 order-md-last ms-auto ms-md-2">
+        {# S22 (ADR-023): selector de idioma; la elección se guarda en la cookie banca_idioma (POST /idioma).
+           Sin JavaScript se usa el botón «Aplicar»; con JavaScript se envía al elegir (app.js). #}
+        <form class="selector-idioma" method="post" action="/idioma">
+          <input type="hidden" name="volver" value="{{ request.url.path }}{% if request.url.query %}?{{ request.url.query }}{% endif %}">
+          {# Etiqueta visible: el ícono de globo (RNF-USA-07); el nombre accesible es «Idioma» / «Language» #}
+          <label class="etiqueta-idioma" for="idioma" title="{{ t('idioma.etiqueta') }}"><i class="bi bi-globe2" aria-hidden="true"></i></label>
+          <select class="form-select form-select-sm" id="idioma" name="idioma" aria-label="{{ t('idioma.etiqueta') }}"
+                  data-cambiar-idioma>
+            {% for codigo, nombre in idiomas %}
+            <option value="{{ codigo }}" lang="{{ codigo }}"{% if codigo == idioma %} selected{% endif %}>{{ nombre }}</option>
+            {% endfor %}
+          </select>
+          <noscript><button class="btn btn-outline-secondary btn-sm" type="submit">{{ t("idioma.aplicar") }}</button></noscript>
+        </form>
         <button class="btn btn-outline-secondary btn-sm boton-tema" type="button" id="boton-tema" role="switch"
                 aria-checked="false" aria-label="{{ t('tema.oscuro') }}" title="{{ t('tema.oscuro') }}">
           <i class="bi bi-moon-stars" aria-hidden="true"></i>

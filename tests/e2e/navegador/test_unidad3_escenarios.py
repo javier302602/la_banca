@@ -181,6 +181,7 @@ def test_s21_tp10_tema_mantiene_el_contraste(navegador, servidor, usuarios, modo
     try:
         publicar(ana, "Chip de prueba", "NECESITO")
         p = ana.new_page()
+        p.emulate_media(reduced_motion="reduce")  # sin transición de colores: se mide el color final
         p.goto("/feed")
         p.locator(".tarjeta-publicacion").first.wait_for()
         if modo == "oscuro" and p.evaluate("document.documentElement.dataset.bsTheme") != "dark":

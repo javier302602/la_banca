@@ -529,3 +529,21 @@ textarea.form-control { min-height: calc(3 * var(--lb-punto-control)); }
 .form-control.is-invalid, .form-select.is-invalid { border-width: 2px; }
 .contador-limite { color: var(--lb-color-peligro); font-weight: var(--lb-fuente-peso-semibold); }
 .barra .nav-link[aria-current="page"] { font-weight: var(--lb-fuente-peso-semibold); }
+
+/* --- Usabilidad e idioma (S22, ADR-023) ------------------------------------------------------------------------
+ * Selector de idioma en la cabecera: alto de 44 px como los demás controles de la barra (ADR-020).
+ * Marca * de campo obligatorio (H-06) y vencimiento / vigencia del detalle (H-04). */
+.selector-idioma { display: flex; align-items: center; gap: var(--lb-espacio-1); }
+.selector-idioma .form-select { width: auto; min-height: var(--lb-punto-control); }
+.marca-obligatorio { color: var(--lb-color-texto-secundario); font-weight: var(--lb-fuente-peso-semibold); }
+.datos-vigencia { display: flex; flex-wrap: wrap; gap: var(--lb-espacio-1) var(--lb-espacio-4); margin: 0; }
+.datos-vigencia div { display: flex; gap: var(--lb-espacio-1); }
+.datos-vigencia dt { font-weight: var(--lb-fuente-peso-semibold); }
+.datos-vigencia dd { margin: 0; }
+/* Con sesión, el menú expandido más el selector de idioma no caben en una fila entre 768 y 1399 px: la marca y los
+ * controles (idioma, tema) quedan arriba y el menú pasa a una segunda fila, sin desplazamiento horizontal. */
+@media (min-width: 768px) and (max-width: 1399.98px) {
+  .barra .barra-con-sesion { flex-wrap: wrap; row-gap: var(--lb-espacio-1); }
+  .barra .barra-con-sesion > .order-md-last { order: 1 !important; }  /* Bootstrap fija order: 6 !important */
+  .barra .barra-con-sesion > .navbar-collapse { order: 2; flex-basis: 100%; }
+}
