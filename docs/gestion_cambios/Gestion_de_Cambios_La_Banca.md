@@ -1,0 +1,147 @@
+# Gestión de cambios de requisitos · La Banca
+
+Universidad Nacional Agraria de la Selva · Facultad de Ingeniería en Informática y Sistemas
+
+Línea base: SRS v1.9 (28/10/2026) · Sistema actual: v2.3.0 · Diciembre de 2026
+
+## 1. Control de versiones del documento
+
+**Tabla 1.** *Versiones de este documento*
+
+| Versión | Fecha | Descripción | Autor |
+| --- | --- | --- | --- |
+| 1.0 | 08/12/2026 | Primera versión: línea base SRS v1.9 y cambios hasta el software v2.3.0. | Equipo La Banca |
+
+## 2. Línea base
+
+La línea base es la Especificación de requisitos v1.9 (docs/La_Banca_Especificacion_de_Requisitos_2026_v1_9.docx), registrada el 28/10/2026 en su control de versiones. El software v1.0.0 (tag v1.0.0, 09/11/2026) implementa esa especificación sin cambios de alcance.
+
+La v1.9 define un MVP web para estudiantes de la UNAS: publicaciones de 24 horas (Necesito, Ofrezco, Actividad), un feed «Ahora», chat 1 a 1 con texto o una imagen, y reportes que se borran solos a los 7 días. La cuenta se activa con un enlace al correo institucional y la interfaz está solo en español.
+
+**Tabla 2.** *Cifras de la especificación v1.9*
+
+| Elemento | Cantidad | Detalle |
+| --- | --- | --- |
+| Requisitos funcionales (RF) | 136 | AUT 49, PUB 16, FED 18, CHT 26, REP 17, CFG 10 (122 esenciales y 14 deseables) |
+| Reglas de negocio (RN) | 50 | RN-01 a RN-50 |
+| Requisitos no funcionales (RNF) | 38 | ISO/IEC 25010 y Ley N.° 29733 |
+| Casos de uso / comportamientos automáticos | 18 / 7 | CU-01 a CU-18; EA-01 a EA-07 |
+| Limitaciones (LIM) / puntos de decisión (PA) | 15 / 37 | LIM-01 a LIM-15; PA-01 a PA-37 |
+| Criterios de aceptación | 177 | 139 de RF y 38 de RNF |
+
+*Nota. Tomado de la tabla «Contenido y cifras» de la v1.9.*
+
+La misma v1.9 dejó fuera del MVP, entre otros: el emparejamiento aleatorio o random cam (V2, PA-34), el panel de moderación y las sanciones (D6), el audio, el vídeo y los archivos generales en el chat (N5), la pantalla de administración (N12) y la ubicación dentro del campus (Futuro). Varios de esos puntos entraron después, como se ve en la sección 3.
+
+## 3. Registro de solicitudes de cambio
+
+Cada cambio se registró así: solicitud, análisis de los requisitos v1.9 que toca, decisión, implementación en un commit con sus pruebas y anotación en el CHANGELOG. Las fechas son las de los commits. El origen «Equipo» indica que la propuesta salió del grupo; «Sesión de clase» indica que el cambio aplica lo trabajado en esa sesión de la Unidad III. Los cambios de la v2.0.0 están detallados en docs/cambios_v2.md; su aprobación formal figura como pendiente en ese archivo (§5).
+
+**Tabla 3.** *Registro de solicitudes de cambio*
+
+| ID | Fecha | Origen | Cambio | Requisitos v1.9 afectados | Impacto (código, pruebas, documentos) | Decisión | Versión · commit |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| SC-01 | 10/11/2026 | Equipo | Rediseño visual: portada pública, modo claro y oscuro, íconos y estados vacíos. | RNF-USA-02, RNF-USA-04 | Plantillas y CSS; axe en claro y oscuro; cambios_v2.md §1. | Implementado (aprobación formal pendiente) | v2.0.0 · 629db23 |
+| SC-02 | 10/11/2026 | Equipo | Perfiles con foto, avatar elegido o iniciales y biografía (CU-19, CU-20). | RN-04, RN-31, RNF-PRI-01, RNF-PRI-04 | m07_perfiles y migración 001; pruebas de perfiles; nueva versión de términos. | Implementado (aprobación formal pendiente) | v2.0.0 · 940411a |
+| SC-03 | 10/11/2026 | Equipo | Hasta 3 imágenes por publicación, con galería en el detalle. | RF-PUB-01, RF-FED-05, RF-REP-06, RN-24 | CU-05, CU-13 y EA-03; test_imagenes_publicacion; cambios_v2.md §3. | Implementado (aprobación formal pendiente) | v2.0.0 · d473d4d |
+| SC-04 | 10/11/2026 | Equipo | Chat con emojis, stickers, documentos (PDF, DOCX, XLSX, PPTX, TXT) y estado «visto». | RN-19, RF-CHT-10, RF-CHT-21, RF-REP-17, LIM-05 | documentos.py y CU-11; test_chat_v2; cambios_v2.md §4. | Implementado (aprobación formal pendiente) | v2.0.0 · 54b5666 |
+| SC-05 | 10/11/2026 | Equipo | Despliegue propio con Docker Compose, respaldos y migraciones versionadas. | RNF-DIS-01, RNF-SEG-03, RNF-MAN-01, RNF-PRI-02, PA-37 | Dockerfile, compose y scripts; tests/despliegue; DESPLIEGUE.md. | Implementado (aprobación formal pendiente) | v2.0.0 · cbe01fd, e875e9b |
+| SC-06 | 23/11/2026 | Equipo | Activación con código de 6 dígitos (vence en 10 min, 5 intentos) en lugar del enlace. | RN-02, RN-40, RN-41, RN-42, RN-49, RF-AUT-28, 29, 31, 32, 33, 46, CU-17, PA-30, LIM-02 | CU-01 y CU-17; pruebas de activación; plantilla /activar. | Implementado | v2.1.0 · 8673ab9 |
+| SC-07 | 24/11/2026 | Equipo | Publicaciones con video opcional y reacciones (CU-21); las vencidas se ocultan y la base las borra a los 30 días. | RF-PUB-01, RF-FED-05 | CU-05, CU-08 y CU-21; test_fase2_publicaciones. | Implementado | v2.1.0 · f86c335 |
+| SC-08 | 24/11/2026 | Equipo | Audio y multimedia en el chat: foto con la cámara, audios y música, notas de voz. | N5, RN-19, RF-CHT-10, LIM-05 | medios.py y audios.py; test_fase3_multimedia. | Implementado | v2.1.0 · 1c1bb23, 142a7ec |
+| SC-09 | 24/11/2026 | Equipo | Ubicación GPS en tiempo real dentro del chat, con permiso y opción de dejar de compartir (CU-22). | Sección 2.2 (ubicación: Futuro), RN-31 | CU-22 y WebSocket; test_fase3_multimedia_gps. | Implementado | v2.1.0 · 1c1bb23 |
+| SC-10 | 25/11/2026 | Equipo | Videollamada aleatoria (random cam) con nombre y carrera visibles y reporte (CU-23, CU-24). | PA-34, sección 2.2 (V2), RN-04, RNF-PRI-01, RN-31 | m08_videollamada y carreras.json; test_fase4_videollamada; ADR-022. | Implementado | v2.1.0 · 142a7ec |
+| SC-11 | 25/11/2026 | Equipo | Panel de administradores: reportes, advertir, suspender, banear, historial y filtro de palabras (CU-25 a CU-28). EA-05 ya no borra reportes pendientes. | LIM-03, LIM-04, RF-REP-11, RF-CFG-08, RN-26, RN-37, EA-05 | m09_admin y ADMIN_EMAILS; test_fase5_admin; OPERACION.md. | Implementado | v2.1.0 · 0af7145 |
+| SC-12 | 25/11/2026 | Equipo | Estilo oscuro (fondo #0b0b0f), títulos grandes y Bootstrap servido desde static. | RNF-USA-04 | CSS y plantillas; axe y pruebas de tema. | Implementado | v2.1.0 · 142a7ec, 1a9fd68 |
+| SC-13 | 30/11/2026 | Sesión de clase S17 | Portada: titular, una acción principal y otra secundaria, ejemplos y las dos reglas de 24 h. | Ninguno (pantalla nueva de SC-01) | portada.html; test_unidad3_portada; ADR-017. | Implementado según ADR-017 | v2.2.0 · a374233 |
+| SC-14 | 30/11/2026 | Sesión de clase S18 | Publicar: mensajes exactos, código LB-001, estados de envío y fallo, cierre con el título. | RF-PUB-08, RF-PUB-13, RNF-USA-03 | CU-05 a CU-07; test_unidad3_publicar; ADR-018. | Implementado según ADR-018 | v2.2.0 · 7ada556 |
+| SC-15 | 30/11/2026 | Sesión de clase S19 | Navegación: Mi perfil, retornos, filtro en la URL y mapa del sitio v2.1. | RF-FED-16, RF-FED-17 | base.html y feed.js; test_unidad3_navegacion; ADR-019 y ADR-022. | Implementado según ADR-019 | v2.2.0 · b0d4ac5 |
+| SC-16 | 30/11/2026 | Sesión de clase S20 | Responsividad 520/768/1024 px, maestro–detalle y controles de 44 px. | RNF-USA-02, RNF-USA-08 | app.css; test_unidad3_responsivo; ADR-020. | Implementado según ADR-020 | v2.2.0 · 635a480 |
+| SC-17 | 30/11/2026 | Sesión de clase S21 | Sistema visual: tokens, botón morado sólido y contraste AA en ambos temas. | RNF-USA-04 | tokens.css; test_tokens; ADR-021. | Implementado según ADR-021 | v2.2.0 · 7e2d0dd |
+| SC-18 | 08/12/2026 | Sesión de clase S22 | Idioma es-PE / en-US, fechas y plurales con Intl, vencimiento visible y hallazgos H-01 a H-12. | RNF-USA-05, RNF-USA-01, RNF-USA-03 (RN-08 y RN-34 se mantienen) | i18n.py, en-US.json y app.js; test_s22_idioma y test_unidad3_s22; ADR-023. | Implementado según ADR-023 | v2.3.0 · b0c15bb, 5836ddf |
+
+*Nota. Fechas y commits tomados de git log. El detalle de SC-01 a SC-05 está en docs/cambios_v2.md; el de SC-13 a SC-18, en los ADR de docs/unidad3.*
+
+## 4. Cuantificación
+
+### 4.1 Requisitos de la v1.9 afectados
+
+Se cuenta cada identificador una sola vez, aunque lo toquen varias solicitudes. «Agregados» son los requisitos nuevos con texto propuesto en docs/cambios_v2.md; los cambios de la v2.1.0 en adelante agregan casos de uso (CU-21 a CU-28) pero todavía no tienen RF redactados, por eso se cuentan aparte.
+
+**Tabla 4.** *Requisitos agregados, modificados y retirados respecto de la v1.9*
+
+| Tipo | Agregados | Modificados | Retirados |
+| --- | --- | --- | --- |
+| RF | 10 (RF-PER-01 a 06, RF-PUB-17, RF-FED-20, RF-CHT-27, RF-CHT-28) | 11 (RF-PUB-01, RF-PUB-08, RF-REP-06, RF-CHT-10, RF-CHT-21, RF-AUT-28, 29, 31, 32, 33, 46) | 1 (RF-REP-11) |
+| RN | 1 (RN-11b) | 10 (RN-02, RN-04, RN-19, RN-26, RN-31, RN-37, RN-40, RN-41, RN-42, RN-49) | 0 |
+| RNF | 3 (RNF-DIS-02, RNF-MAN-03, RNF-FIA-05) | 4 (RNF-PRI-01, RNF-USA-01, RNF-USA-05; RNF-SEG-03 ampliado) | 0 |
+| LIM y PA | — | 5 (LIM-02, LIM-04, LIM-05, PA-30, PA-34) | 1 (LIM-03) |
+| CU y EA | 10 (CU-19 a CU-28) | 2 (CU-17, EA-05) | 0 |
+| Total | 24 | 32 | 2 |
+
+*Nota. RF-CFG-08 sigue vigente en su texto (los parámetros aún se cambian por configuración técnica), pero debe precisarse porque ya existe un panel de administración (sección 6).*
+
+### 4.2 Commits y archivos por versión
+
+**Tabla 5.** *Commits y archivos cambiados entre tags*
+
+| Tramo | Fecha del tag | Commits | Archivos | Líneas (+ / −) |
+| --- | --- | --- | --- | --- |
+| Inicio → v1.0.0 | 09/11/2026 | 41 | 326 | +14552 / −0 |
+| v1.0.0 → v2.0.0 | 10/11/2026 | 10 | 319 | +7097 / −571 |
+| v2.0.0 → v2.1.0 | 29/11/2026 | 10 | 164 | +5522 / −459 |
+| v2.1.0 → v2.2.0 | 30/11/2026 | 9 | 132 | +4890 / −366 |
+| v2.2.0 → v2.3.0 | 08/12/2026 | 3 | 81 | +2728 / −188 |
+| v1.0.0 → v2.3.0 (total de cambios) | — | 32 | 544 | +19762 / −1109 |
+
+*Nota. Calculado con git rev-list --count y git diff --shortstat entre tags.*
+
+### 4.3 Pruebas antes y después
+
+**Tabla 6.** *Casos de prueba recolectados por pytest*
+
+| Versión | Unitarias | De punta a punta (e2e) |
+| --- | --- | --- |
+| v1.0.0 | 345 | 110 |
+| v2.0.0 | 461 | 142 |
+| v2.1.0 | 528 | 161 |
+| v2.2.0 | 545 | 278 |
+| v2.3.0 | 572 | 302 |
+
+*Nota. pytest --collect-only en cada tag. Los e2e de navegador se cuentan por motor (Chromium, Firefox y WebKit).*
+
+Entre la línea base y la v2.3.0 las pruebas unitarias crecen de 345 a 572 (+66 %) y las e2e de 110 a 302. Cada solicitud de la sección 3 tiene al menos un archivo de prueba propio.
+
+## 5. Matriz resumen
+
+**Tabla 7.** *Cambio, requisito de la v1.9, versión y evidencia*
+
+| Cambio | Requisito v1.9 | Versión | Evidencia |
+| --- | --- | --- | --- |
+| SC-01 Rediseño visual | RNF-USA-04 | v2.0.0 | test_tema.py, test_accesibilidad.py |
+| SC-02 Perfiles | RN-04 | v2.0.0 | tests/e2e/test_perfiles.py |
+| SC-03 Imágenes en publicaciones | RF-PUB-01 | v2.0.0 | test_imagenes_publicacion.py |
+| SC-04 Chat estilo Messenger | RN-19, RF-CHT-10 | v2.0.0 | test_chat_v2.py |
+| SC-05 Despliegue propio | RNF-DIS-01 | v2.0.0 | tests/despliegue, DESPLIEGUE.md |
+| SC-06 Activación por código | RN-02, PA-30 | v2.1.0 | tests de cu17_activar_cuenta |
+| SC-07 Video y reacciones | RF-PUB-01 | v2.1.0 | test_fase2_publicaciones.py |
+| SC-08 Audio y multimedia | N5, RN-19 | v2.1.0 | test_fase3_multimedia.py |
+| SC-09 GPS en el chat | Sección 2.2 | v2.1.0 | test_fase3_multimedia_gps.py |
+| SC-10 Videollamada | PA-34 | v2.1.0 | test_fase4_videollamada.py |
+| SC-11 Panel de admins y sanciones | LIM-03, LIM-04, RF-REP-11, RF-CFG-08 | v2.1.0 | test_fase5_admin.py |
+| SC-12 Estilo oscuro | RNF-USA-04 | v2.1.0 | test_tema.py |
+| SC-13 a SC-17 Unidad III (S17–S21) | RF-PUB-08, RNF-USA-02, RNF-USA-04 | v2.2.0 | ADR-017 a 022, trazabilidad_implementacion.csv |
+| SC-18 S22 e i18n | RNF-USA-05 | v2.3.0 | ADR-023, test_s22_idioma.py, test_unidad3_s22.py |
+
+## 6. Requisitos de la v1.9 que deben actualizarse en la v2.0 de la especificación
+
+Estos puntos ya no describen el sistema actual. Se proponen para la revisión de la especificación v2.0:
+
+- Alcance (2.2): sacar de «V2», «Futuro» y «Excluido» la random cam, el panel de moderación con sanciones, el audio y los archivos en el chat (N5), la pantalla de administración (N12) y la ubicación.
+- Activación: reescribir RN-02 (hoy prohíbe el código numérico), RN-40 a RN-42, RN-49, RF-AUT-28, 29, 31, 32, 33 y 46, CU-17, PA-30 y LIM-02 para el código de 6 dígitos con vencimiento de 10 minutos y 5 intentos.
+- Moderación: retirar RF-REP-11 y LIM-03; reescribir RN-26, RN-37, LIM-04 y EA-05 con el rol de administrador, las sanciones y el historial; precisar RF-CFG-08.
+- Chat: actualizar RN-19, RF-CHT-10 y LIM-05 con stickers, documentos, audios, notas de voz y ubicación; RF-CHT-21 con el estado «visto».
+- Privacidad: RN-04 y RNF-PRI-01 deben decir qué ve cada persona (perfil, y nombre y carrera solo en la videollamada); RN-31 debe listar foto, biografía, documentos, ubicación, nombre y carrera como datos tratados.
+- Publicaciones: RF-PUB-01 con imágenes y video; RF-PUB-08 con el texto de confirmación que nombra el título.
+- Idioma: RNF-USA-05 debe pasar de «toda la interfaz en español» a «es-PE por omisión y en-US a elección»; RNF-USA-01 debe aceptar el formato de duración de cada idioma.
+- Agregar los RF de CU-21 a CU-28 (reacciones, ubicación, videollamada y administración) y recalcular cifras, matrices de trazabilidad y criterios de aceptación.
