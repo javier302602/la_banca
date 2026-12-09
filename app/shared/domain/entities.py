@@ -12,7 +12,7 @@ from app.shared.domain.perfiles import FotoPerfil
 
 # --- Constantes fijas (SRS §3.3) ----------------------------------------------
 DURACION_PUBLICACION = timedelta(hours=24)            # RN-09
-VENTANA_EDICION = timedelta(minutes=15)  # v2.4 (RF-PUB-11): edición breve de la publicación propia
+VENTANA_EDICION = timedelta(minutes=15)  # v2.4 (ADR-024): edición breve de la publicación propia
 UMBRAL_CUARENTENA = 3  # v2.4: reportes de usuarios distintos que ponen una publicación EN_REVISION
 # Una publicación vencida no se borra: solo se oculta (filtro por expiresAt). Mongo la elimina con un índice
 # TTL 30 días después de vencer; sus archivos se retiran un día antes (job EA-03) para no dejar huérfanos.
@@ -288,7 +288,7 @@ class Publicacion:
     imagenes: list[ImagenAdjunta] = field(default_factory=list)  # 0..3 (SRS v2.0, cambio 3.1)
     video: ImagenAdjunta | None = None  # 0..1 (mismos metadatos que una imagen: clave, MIME, tamaño)
     referencia: int | None = None       # número correlativo del aviso; se muestra como «LB-018» (Unidad III, S18)
-    fecha_edicion: datetime | None = None  # v2.4 (RF-PUB-11): se muestra «Editado»
+    fecha_edicion: datetime | None = None  # v2.4 (ADR-024): se muestra «Editado»
 
     def activa(self, ahora: datetime) -> bool:
         """EA-02 evaluado al consultar."""

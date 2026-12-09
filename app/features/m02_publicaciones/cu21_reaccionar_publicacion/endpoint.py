@@ -2,7 +2,7 @@
 from fastapi import APIRouter, Depends
 from pymongo.asynchronous.database import AsyncDatabase
 
-from app.features.m03_feed.cu09_ver_detalle_publicacion.repository import MongoVerDetallePublicacionRepository
+from app.features.m02_publicaciones.cu07_cerrar_publicacion.repository import MongoCerrarPublicacionRepository
 from app.shared.clock import get_clock
 from app.shared.db.mongo import get_database
 from app.shared.security.session import SesionActual, get_sesion_actual
@@ -16,7 +16,7 @@ router = APIRouter(tags=["M02 Publicaciones"])
 
 def get_handler(db: AsyncDatabase = Depends(get_database)) -> ReaccionarPublicacionHandler:
     return ReaccionarPublicacionHandler(
-        publicaciones=MongoVerDetallePublicacionRepository(db),
+        publicaciones=MongoCerrarPublicacionRepository(db),  # buscar_por_id del propio módulo (sin ciclo m02↔m03)
         reacciones=MongoReaccionesRepository(db),
         clock=get_clock(),
     )

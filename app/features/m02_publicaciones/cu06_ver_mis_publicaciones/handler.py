@@ -12,7 +12,7 @@ from .request import MiPublicacionResponse, MisPublicacionesResponse
 
 
 def editable(p: Publicacion, ahora) -> bool:
-    """RF-PUB-11 (v2.4): edición breve, solo activa y dentro de VENTANA_EDICION desde su creación."""
+    """v2.4 (edición, V2 en la sección 2.2 del SRS v1.9): edición breve, solo activa y dentro de VENTANA_EDICION desde su creación."""
     return p.estado is EstadoPublicacion.ACTIVE and ahora < p.fecha_creacion + VENTANA_EDICION
 
 

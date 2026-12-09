@@ -197,3 +197,39 @@ acciones de despliegue señaladas en §3 (nueva versión de los términos y revi
 |---|---|---|---|
 | Responsable del producto | | | |
 | Responsable técnico | | | |
+
+## 6. Adenda: v2.4.0 (moderación y reglas de red social)
+
+| Campo | Valor |
+|---|---|
+| Versión base | software v2.3.0 (tag `v2.3.0`) |
+| Versión propuesta | software v2.4.0 |
+| Fecha | 8 de diciembre de 2026 |
+| Decisión técnica | [ADR-024](unidad3/ADR-024.md) |
+| Registro del cambio | `docs/gestion_cambios/` (SC-19 a SC-22) |
+
+**Motivo.** El plan de correcciones pidió una moderación que frene lo grave antes de publicarlo, reglas contra el
+spam y el acoso, y completar dos requisitos que el SRS v1.9 dejó como V2: la búsqueda de texto (PA-34) y la
+edición de publicaciones y el bloqueo de usuarios (sección 2.2).
+
+**Cambios.**
+
+- Moderación en 3 capas: bloqueo preventivo, cuarentena `EN_REVISION` (término ambiguo o 3 reportes de personas
+  distintas) y bloqueo entre usuarios (CU-30).
+- Normas de la Comunidad N-01 a N-08 en `/normas` y en la sección 7 de los términos. Cada sanción cita la norma y cómo apelar.
+- Edición de 15 minutos (CU-29), anti-duplicados, mensajes repetidos y límite de solicitudes guardado en MongoDB.
+- Búsqueda `?q=` en el feed, migas de pan, vista previa del video en Publicar y `/ayuda` con 12 temas.
+- CSP sin `unsafe-inline`, `X-Request-ID`, validadores `$jsonSchema` en 8 colecciones e índices TTL.
+- Mensajes de moderación traducidos a en-US.
+
+**Impacto.**
+
+- **Datos:** colecciones nuevas `user_blocks`, `blocked_media_hashes` y `rate_limits`. Estado nuevo
+  `EN_REVISION` en `publications` y campos `editedAt`, `sha256` y `sanction.rule`. No hace falta migración, porque
+  los campos nuevos son opcionales.
+- **Configuración:** `CANAL_APELACION` y `LIMITE_SOLICITUDES` en `.env`.
+- **Privacidad:** los términos agregan la sección 7 (Moderación y sanciones). Al desplegar hay que subir
+  `TERMINOS_VERSION` para que las cuentas acepten la versión nueva.
+
+**Estado.** Implementado en la versión **2.4.0**, con las pruebas citadas en
+`docs/unidad3/trazabilidad_implementacion.csv` (filas V24-01 a V24-16).

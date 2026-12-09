@@ -38,7 +38,7 @@ class FeedItemResponse(BaseModel):
     extracto: str = ""             # inicio de la descripción para la tarjeta
     video: str | None = None       # URL del video, si tiene
     reacciones: ReaccionesResponse = ReaccionesResponse()
-    editado: bool = False          # v2.4 (RF-PUB-11): «Editado»
+    editado: bool = False          # v2.4 (edición breve, ADR-024): «Editado»
 
 
 class FeedResponse(BaseModel):

@@ -7,6 +7,48 @@ El formato sigue [Keep a Changelog 1.1.0](https://keepachangelog.com/es-ES/1.1.0
 
 ## [Unreleased]
 
+## [2.4.0] - 2026-12-08
+
+Moderación en 3 capas, reglas de red social y aspectos transversales (ADR-024), según el plan de correcciones.
+
+### Added
+- **Capa 1, bloqueo preventivo:** insultos graves, odio, amenazas y enlaces maliciosos no se publican.
+  Responde 422 `contenido_bloqueado` con la norma. Se aplica a publicaciones, respuestas, chat, chat de la
+  videollamada, registro, nickname y perfil.
+- **Capa 2, cuarentena:** con un término ambiguo, o con 3 reportes de personas distintas, la publicación queda
+  `EN_REVISION`: no sale en el feed y se abre un reporte automático. Al descartar el reporte, la publicación
+  vuelve a estar activa.
+- **Capa 3, bloqueo entre usuarios (CU-30):** `GET/PUT/DELETE /api/bloqueos`. Sin feed, detalle, chat ni
+  videollamada entre las dos personas. La lista está en «Mi perfil».
+- **Normas de la Comunidad** N-01 a N-08 en `/normas` y en la sección 7 de los términos. Cada sanción cita la
+  norma y cómo apelar en 7 días (`CANAL_APELACION`). Los archivos retirados se bloquean por SHA-256.
+- **Edición breve (CU-29):** `PATCH /api/publicaciones/{id}` durante 15 minutos, con el filtro y la marca
+  «Editado».
+- Anti-duplicados de avisos vigentes, rechazo del 3.er mensaje idéntico en 1 minuto y **límite de
+  solicitudes** por IP o sesión, guardado en MongoDB (429 con `Retry-After`, `LIMITE_SOLICITUDES`).
+- **Búsqueda** `?q=` en el feed (título y descripción, sin mayúsculas ni tildes), combinable con el tipo y
+  guardada en la URL.
+- Migas de pan, vista previa del video y recordatorio de normas en Publicar. `/ayuda` pasa a 12 temas.
+- Middlewares de `app/shared/web/aspectos.py`: registro JSON con `X-Request-ID`, cabeceras de seguridad
+  (CSP sin `unsafe-inline` ni `unsafe-eval`) y límite de solicitudes.
+- Validadores `$jsonSchema` en 8 colecciones, colecciones `user_blocks`, `blocked_media_hashes` y `rate_limits`.
+- Mensajes de moderación traducidos a en-US con plantillas en `_api`.
+- Pruebas: `tests/features/test_v24_unitarias.py`, `tests/shared/test_arquitectura.py` (0 ciclos entre m01 y
+  m09), `tests/web/test_i18n_moderacion.py`, `tests/e2e/test_v24_moderacion.py` (incluye TTL) y
+  `tests/e2e/navegador/test_v24_bloque2.py`. Filas V24-01 a V24-16 en la trazabilidad. ADR-024.
+
+### Changed
+- `config/palabras_ofensivas.json` se separa en `bloquear`, `amenazas`, `revisar` y `enlaces_bloqueados`.
+- El script del tema pasa a `web/static/js/tema.js` (la CSP no permite scripts en línea).
+- WCAG 2.2 AA se prueba de 320 a 1280 px en claro y oscuro. Las capturas de `docs/investigacion/capturas`
+  suman /normas, /ayuda y la búsqueda (19 páginas).
+- La reacción (m02) usa su propio repositorio y deja de depender de m03.
+
+### Fixed
+- «Mi perfil»: si la carga de los datos llegaba después de que la persona empezara a escribir, borraba lo escrito
+  y guardar fallaba con 422. Ahora la carga no pisa los campos editados (prueba
+  `test_perfil_no_pisa_lo_escrito_si_la_carga_llega_tarde`; se vio en Firefox en la suite completa).
+
 ## [2.3.0] - 2026-12-08
 
 Unidad III, sesión 22: usabilidad e idioma (`docs/unidad3/sesion_22/`, ADR-023). Hallazgos H-01 a H-12 revisados
@@ -182,7 +224,9 @@ MVP según el SRS v1.9 (136 RF, 50 RN y 38 RNF; ver `docs/auditoria_cumplimiento
 - **Operación:** respaldo con `mongodump` y workflow diario cifrado, prueba de carga con Locust, pruebas e2e en
   Chromium, Firefox y WebKit.
 
-[Unreleased]: https://example.invalid/la-banca/compare/v2.2.0...HEAD
+[Unreleased]: https://example.invalid/la-banca/compare/v2.4.0...HEAD
+[2.4.0]: https://example.invalid/la-banca/compare/v2.3.0...v2.4.0
+[2.3.0]: https://example.invalid/la-banca/compare/v2.2.0...v2.3.0
 [2.2.0]: https://example.invalid/la-banca/compare/v2.1.0...v2.2.0
 [2.1.0]: https://example.invalid/la-banca/compare/v2.0.0...v2.1.0
 [2.0.0]: https://example.invalid/la-banca/compare/v1.0.0...v2.0.0

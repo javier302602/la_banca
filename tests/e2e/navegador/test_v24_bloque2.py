@@ -71,3 +71,27 @@ def test_mensaje_de_moderacion_en_ingles(navegador, servidor, usuarios):
                                       "Please check the Community Guidelines.")
     finally:
         ana.close()
+
+
+def test_perfil_no_pisa_lo_escrito_si_la_carga_llega_tarde(navegador, servidor, usuarios):
+    """Antes, si la persona escribía antes de que llegara GET /api/cuentas/me/perfil, la respuesta borraba lo
+    escrito y guardar daba 422 (falló así en Firefox en la suite completa)."""
+    caro = navegador.new_context(base_url=servidor, locale="es-PE")
+    try:
+        iniciar_sesion(caro, "caro@unas.edu.pe")
+        p = caro.new_page()
+        retenidas = []
+        p.route("**/api/cuentas/me/perfil", lambda ruta: retenidas.append(ruta))  # la respuesta queda en espera
+        p.goto("/perfil")
+        while not retenidas:
+            p.wait_for_timeout(50)
+        p.fill("#nombre", "Caro Luna")
+        p.select_option("#carrera", "Zootecnia")
+        with p.expect_response("**/api/cuentas/me/perfil"):
+            retenidas[0].continue_()  # ahora llega la carga, después de lo escrito
+        p.wait_for_timeout(200)
+        assert p.input_value("#nombre") == "Caro Luna" and p.input_value("#carrera") == "Zootecnia"
+        p.click("#form-identidad button[type=submit]")
+        p.locator("#mensajes-perfil .alert-success").wait_for()
+    finally:
+        caro.close()

@@ -181,3 +181,31 @@ def test_jsonschema_en_las_colecciones_nuevas(db, personas):
         db.admin_actions.insert_one({"action": "BORRAR_TODO", "adminId": "x", "at": datetime.now(timezone.utc)})
     with pytest.raises(WriteError):
         db.blocked_media_hashes.insert_one({"_id": "no-es-un-hash", "createdAt": datetime.now(timezone.utc)})
+
+
+def test_indices_ttl_de_todas_las_colecciones_que_caducan(db, personas):
+    """v2.4: cada colección con datos temporales tiene su índice TTL (Mongo los borra solo)."""
+    treinta_dias = 30 * 24 * 3600
+    esperados = {
+        "login_attempts": {"ttl_login_attempts_locked": 0, "ttl_login_attempts_cleanup": 900},
+        "publications": {"ttl_publications_retencion": treinta_dias},
+        "reactions": {"ttl_reactions_retencion": treinta_dias},
+        "live_locations": {"ttl_live_locations": 0},
+        "videocall_queue": {"ttl_videocall_queue": 0},
+        "videocall_signals": {"ttl_videocall_signals": 0},
+        "videocall_rooms": {"ttl_videocall_rooms": 0},
+        "rate_limits": {"ttl_rate_limits": 0},
+    }
+    for coleccion, indices in esperados.items():
+        reales = {i["name"]: i.get("expireAfterSeconds") for i in db[coleccion].list_indexes()}
+        for nombre, segundos in indices.items():
+            assert reales.get(nombre) == segundos, (coleccion, nombre, reales)
+
+
+def test_jsonschema_rechaza_bloqueos_y_contadores_mal_formados(db, personas):
+    with pytest.raises(WriteError):
+        db.user_blocks.insert_one({"blockerId": "no-es-un-id", "createdAt": datetime.now(timezone.utc)})
+    with pytest.raises(WriteError):
+        db.rate_limits.insert_one({"_id": "x", "count": "muchas"})
+    with pytest.raises(WriteError):
+        db.reports.insert_one({"status": "INVENTADO"})

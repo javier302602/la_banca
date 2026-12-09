@@ -15,7 +15,7 @@ class MiPublicacionResponse(BaseModel):
     fecha_expiracion: datetime
     segundos_restantes: int
     estado: str = "ACTIVE"      # v2.4: EN_REVISION mientras un administrador la revisa
-    editado: bool = False       # v2.4 (RF-PUB-11)
+    editado: bool = False       # v2.4 (edición breve, ADR-024)
     editable: bool = False      # aún dentro de la ventana de edición
 
 

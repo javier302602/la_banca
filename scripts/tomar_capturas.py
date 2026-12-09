@@ -1,4 +1,4 @@
-"""Capturas de las 16 páginas de La Banca en los anchos de diseño (360, 768 y 1024 px) con Playwright.
+"""Capturas de las 19 páginas de La Banca en los anchos de diseño (360, 768 y 1024 px) con Playwright.
 
     python scripts/tomar_capturas.py --mongo-uri "mongodb://localhost:27017/?replicaSet=rs0&directConnection=true"
 
@@ -50,6 +50,9 @@ def paginas(d: dict) -> list[tuple[str, str, str | None, str]]:
         ("reportar", f"/publicaciones/{d['ajena']}/reportar", "ana", "#form-reporte"),
         ("perfil", "/perfil", "ana", "#vista-avatar img"),
         ("perfil-publico", "/perfiles/beto_9", "ana", "#perfil:not([hidden])"),
+        ("normas", "/normas", None, "article"),                                   # v2.4
+        ("ayuda", "/ayuda", "ana", "article"),                                    # v2.4
+        ("feed-busqueda", "/feed?q=fisica", "ana", ".tarjeta-publicacion, #vacio:not(.d-none)"),            # v2.4 (PA-34)
     ]
 
 
@@ -65,7 +68,8 @@ def arrancar(uri: str, base: str, registro: Path) -> tuple[subprocess.Popen, str
     entorno = {**os.environ, "MONGO_URI": uri, "MONGO_DB": base, "DOMINIO_INSTITUCIONAL": "unas.edu.pe",
                "COOKIE_SECURE": "false", "EMAIL_SENDER": "consola", "IMAGE_STORAGE": "memoria",
                "ENTORNO": "desarrollo", "APP_BASE_URL": url, "TERMINOS_VERSION": "1.0",
-               "TERMINOS_FECHA": "2026-11-01", "CANAL_ARCO": "datospersonales@unas.edu.pe"}
+               "TERMINOS_FECHA": "2026-11-01", "CANAL_ARCO": "datospersonales@unas.edu.pe",
+               "LIMITE_SOLICITUDES": "off"}
     with open(registro, "wb") as salida:
         proceso = subprocess.Popen([sys.executable, "-m", "uvicorn", "app.main:app", "--host", "127.0.0.1",
                                     "--port", str(puerto), "--log-level", "warning"],

@@ -1,4 +1,4 @@
-"""CU-29 — Editar publicación (RF-PUB-11, V2 en el SRS v1.9; v2.4, ADR-024). Caso de uso (handler).
+"""CU-29 — Editar publicación (V2 en la sección 2.2 del SRS v1.9; v2.4, ADR-024; respeta RF-PUB-11: no extiende ni reactiva). Caso de uso (handler).
 
 Edición breve: solo el autor, solo una publicación ACTIVA y solo dentro de VENTANA_EDICION (15 min) desde que
 se creó; así nadie cambia el aviso después de que otras personas ya respondieron. Se cambian título y

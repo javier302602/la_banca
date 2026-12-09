@@ -25,12 +25,21 @@
     const entradaFoto = document.getElementById("foto");
     contador(biografia, document.getElementById("contador-biografia"), 160);
 
+    // v2.4: lo que la persona ya escribió no se pisa si la carga llega después (p. ej. con la red lenta)
+    const editados = new Set();
+    let rellenando = false;  // los eventos que dispara la propia carga no cuentan como edición
+    [biografia, document.getElementById("nombre"), document.getElementById("carrera")].forEach((campo) => {
+      ["input", "change"].forEach((tipo) => campo.addEventListener(tipo, () => { if (!rellenando) editados.add(campo); }));
+    });
+    const poner = (campo, valor) => { if (!editados.has(campo)) campo.value = valor; };
     const cargar = async () => {
       const r = await api("/api/cuentas/me/perfil");
-      biografia.value = r.biografia;
-      document.getElementById("nombre").value = r.nombre;
-      document.getElementById("carrera").value = r.carrera;
+      poner(biografia, r.biografia);
+      poner(document.getElementById("nombre"), r.nombre);
+      poner(document.getElementById("carrera"), r.carrera);
+      rellenando = true;
       biografia.dispatchEvent(new Event("input"));
+      rellenando = false;
       const elegido = document.getElementById(r.avatar ? `avatar-${r.avatar}` : "avatar-ninguno");
       if (elegido) elegido.checked = true;
       mostrarPerfil(r);
