@@ -2,7 +2,7 @@
 
 Universidad Nacional Agraria de la Selva · Facultad de Ingeniería en Informática y Sistemas
 
-Línea base: SRS v1.9 (28/10/2026) · Sistema actual: v2.3.0 · Diciembre de 2026
+Línea base: SRS v1.9 (28/10/2026) · Sistema actual: v2.4.0 · Diciembre de 2026
 
 ## 1. Control de versiones del documento
 
@@ -11,6 +11,7 @@ Línea base: SRS v1.9 (28/10/2026) · Sistema actual: v2.3.0 · Diciembre de 202
 | Versión | Fecha | Descripción | Autor |
 | --- | --- | --- | --- |
 | 1.0 | 08/12/2026 | Primera versión: línea base SRS v1.9 y cambios hasta el software v2.3.0. | Equipo La Banca |
+| 1.1 | 09/12/2026 | SC-19 a SC-22 (software v2.4.0): moderación en 3 capas, bloqueo entre usuarios, edición breve, límites y búsqueda. | Equipo La Banca |
 
 ## 2. Línea base
 
@@ -35,7 +36,7 @@ La misma v1.9 dejó fuera del MVP, entre otros: el emparejamiento aleatorio o ra
 
 ## 3. Registro de solicitudes de cambio
 
-Cada cambio se registró así: solicitud, análisis de los requisitos v1.9 que toca, decisión, implementación en un commit con sus pruebas y anotación en el CHANGELOG. Las fechas son las de los commits. El origen «Equipo» indica que la propuesta salió del grupo; «Sesión de clase» indica que el cambio aplica lo trabajado en esa sesión de la Unidad III. Los cambios de la v2.0.0 están detallados en docs/cambios_v2.md; su aprobación formal figura como pendiente en ese archivo (§5). Por eso los cambios de origen «Equipo» (SC-01 a SC-12) dicen «Equipo Grupo 6, pendiente» en la columna «Aprobado por»; los de origen «Sesión de clase» (SC-13 a SC-18) los aprobó el docente con la guía de la sesión.
+Cada cambio se registró así: solicitud, análisis de los requisitos v1.9 que toca, decisión, implementación en un commit con sus pruebas y anotación en el CHANGELOG. Las fechas son las de los commits. El origen «Equipo» indica que la propuesta salió del grupo; «Sesión de clase» indica que el cambio aplica lo trabajado en esa sesión de la Unidad III. Los cambios de la v2.0.0 están detallados en docs/cambios_v2.md; su aprobación formal figura como pendiente en ese archivo (§5). Por eso los cambios de origen «Equipo» (SC-01 a SC-12 y SC-19 a SC-22) dicen «Equipo Grupo 6, pendiente» en la columna «Aprobado por»; los de origen «Sesión de clase» (SC-13 a SC-18) los aprobó el docente con la guía de la sesión.
 
 **Tabla 3.** *Registro de solicitudes de cambio*
 
@@ -59,14 +60,18 @@ Cada cambio se registró así: solicitud, análisis de los requisitos v1.9 que t
 | SC-16 | 30/11/2026 | Sesión de clase S20 | Responsividad 520/768/1024 px, maestro–detalle y controles de 44 px. | RNF-USA-02, RNF-USA-08 | app.css; test_unidad3_responsivo; ADR-020. | Implementado según ADR-020 | Docente (guía de la sesión S20), 28/11/2026 | v2.2.0 · 635a480 |
 | SC-17 | 30/11/2026 | Sesión de clase S21 | Sistema visual: tokens, botón morado sólido y contraste AA en ambos temas. | RNF-USA-04 | tokens.css; test_tokens; ADR-021. | Implementado según ADR-021 | Docente (guía de la sesión S21), 29/11/2026 | v2.2.0 · 7e2d0dd |
 | SC-18 | 08/12/2026 | Sesión de clase S22 | Idioma es-PE / en-US, fechas y plurales con Intl, vencimiento visible y hallazgos H-01 a H-12. | RNF-USA-05, RNF-USA-01, RNF-USA-03 (RN-08 y RN-34 se mantienen) | i18n.py, en-US.json y app.js; test_s22_idioma y test_unidad3_s22; ADR-023. | Implementado según ADR-023 | Docente (guía de la sesión S22), 01/12/2026 | v2.3.0 · b0c15bb, 5836ddf |
+| SC-19 | 08/12/2026 | Equipo (plan de correcciones) | Moderación en 3 capas: bloqueo preventivo, cuarentena EN_REVISION y Normas de la Comunidad N-01 a N-08; cada sanción cita la norma y cómo apelar. | RN-26 y RN-37 (cuarentena revisada por un administrador; el autor ve su publicación en revisión) | moderacion.py, cu26, cu28 y normas.html; $jsonSchema y TTL; test_v24_moderacion y test_v24_unitarias; ADR-024. | Implementado según ADR-024 | Equipo Grupo 6, pendiente | v2.4.0 · e79d704, b1e011b |
+| SC-20 | 08/12/2026 | Equipo (plan de correcciones) | Bloqueo entre usuarios (CU-30): sin feed, detalle, chat ni videollamada entre las dos personas. | Sección 2.2 (V2: bloquear usuarios) | m07 cu30 y social.py; test_bloqueo_entre_usuarios; ADR-024. | Implementado según ADR-024 | Equipo Grupo 6, pendiente | v2.4.0 · e79d704 |
+| SC-21 | 08/12/2026 | Equipo (plan de correcciones) | Edición de la publicación durante 15 min (CU-29), anti-duplicados, mensajes repetidos y límite de solicitudes. | Sección 2.2 (V2: editar publicación); RF-PUB-11 se mantiene (no extiende ni reactiva) | cu29 y aspectos.py; test_v24_unitarias y test_v24_moderacion; ADR-024. | Implementado según ADR-024 | Equipo Grupo 6, pendiente | v2.4.0 · e79d704 |
+| SC-22 | 08/12/2026 | Equipo (plan de correcciones) | Búsqueda de texto en el feed, migas de pan, vista previa del video, ayuda ampliada y mensajes de moderación en en-US. | PA-34 y sección 2.2 (V2: búsqueda por texto), RF-FED-16, RF-FED-17, RNF-USA-05 | cu08, feed.js e i18n.py; test_v24_bloque2 y test_i18n_moderacion; ADR-024. | Implementado según ADR-024 | Equipo Grupo 6, pendiente | v2.4.0 · 0d66728 |
 
-*Nota. Fechas y commits tomados de git log. El detalle de SC-01 a SC-05 está en docs/cambios_v2.md; el de SC-13 a SC-18, en los ADR de docs/unidad3. «Aprobado por»: sin acta de aprobación del equipo, la fecha queda «pendiente»; para las sesiones se usa la fecha del entregable de la sesión (revisión por pares de S17 a S20, ADR-021 y ADR-023).*
+*Nota. Fechas y commits tomados de git log. El detalle de SC-01 a SC-05 está en docs/cambios_v2.md; el de SC-13 a SC-18, en los ADR de docs/unidad3; el de SC-19 a SC-22, en ADR-024 y en docs/cambios_v2.md §6. «Aprobado por»: sin acta de aprobación del equipo, la fecha queda «pendiente»; para las sesiones se usa la fecha del entregable de la sesión (revisión por pares de S17 a S20, ADR-021 y ADR-023).*
 
 ## 4. Cuantificación
 
 ### 4.1 Requisitos de la v1.9 afectados
 
-Se cuenta cada identificador una sola vez, aunque lo toquen varias solicitudes. «Agregados» son los requisitos nuevos con texto propuesto en docs/cambios_v2.md; los cambios de la v2.1.0 en adelante agregan casos de uso (CU-21 a CU-28) pero todavía no tienen RF redactados, por eso se cuentan aparte.
+Se cuenta cada identificador una sola vez, aunque lo toquen varias solicitudes. «Agregados» son los requisitos nuevos con texto propuesto en docs/cambios_v2.md; los cambios de la v2.1.0 en adelante agregan casos de uso (CU-21 a CU-30) pero todavía no tienen RF redactados, por eso se cuentan aparte.
 
 **Tabla 4.** *Requisitos agregados, modificados y retirados respecto de la v1.9*
 
@@ -76,8 +81,8 @@ Se cuenta cada identificador una sola vez, aunque lo toquen varias solicitudes. 
 | RN | 1 (RN-11b) | 10 (RN-02, RN-04, RN-19, RN-26, RN-31, RN-37, RN-40, RN-41, RN-42, RN-49) | 0 |
 | RNF | 3 (RNF-DIS-02, RNF-MAN-03, RNF-FIA-05) | 4 (RNF-PRI-01, RNF-USA-01, RNF-USA-05; RNF-SEG-03 ampliado) | 0 |
 | LIM y PA | — | 5 (LIM-02, LIM-04, LIM-05, PA-30, PA-34) | 1 (LIM-03) |
-| CU y EA | 10 (CU-19 a CU-28) | 2 (CU-17, EA-05) | 0 |
-| Total | 24 | 32 | 2 |
+| CU y EA | 12 (CU-19 a CU-30) | 2 (CU-17, EA-05) | 0 |
+| Total | 26 | 32 | 2 |
 
 *Nota. RF-CFG-08 sigue vigente en su texto (los parámetros aún se cambian por configuración técnica), pero debe precisarse porque ya existe un panel de administración (sección 6).*
 
@@ -92,7 +97,8 @@ Se cuenta cada identificador una sola vez, aunque lo toquen varias solicitudes. 
 | v2.0.0 → v2.1.0 | 29/11/2026 | 10 | 164 | +5522 / −459 |
 | v2.1.0 → v2.2.0 | 30/11/2026 | 9 | 132 | +4890 / −366 |
 | v2.2.0 → v2.3.0 | 08/12/2026 | 3 | 81 | +2728 / −188 |
-| v1.0.0 → v2.3.0 (total de cambios) | — | 32 | 544 | +19762 / −1109 |
+| v2.3.0 → v2.4.0 | 09/12/2026 | 6 | 229 | +2853 / −311 |
+| v1.0.0 → v2.4.0 (total de cambios) | — | 38 | 595 | +22363 / −1168 |
 
 *Nota. Calculado con git rev-list --count y git diff --shortstat entre tags.*
 
@@ -107,10 +113,11 @@ Se cuenta cada identificador una sola vez, aunque lo toquen varias solicitudes. 
 | v2.1.0 | 528 | 161 |
 | v2.2.0 | 545 | 278 |
 | v2.3.0 | 572 | 302 |
+| v2.4.0 | 616 | 336 |
 
 *Nota. pytest --collect-only en cada tag. Los e2e de navegador se cuentan por motor (Chromium, Firefox y WebKit).*
 
-Entre la línea base y la v2.3.0 las pruebas unitarias crecen de 345 a 572 (+66 %) y las e2e de 110 a 302. Cada solicitud de la sección 3 tiene al menos un archivo de prueba propio.
+Entre la línea base y la v2.4.0 las pruebas unitarias crecen de 345 a 616 (+79 %) y las e2e de 110 a 336. Cada solicitud de la sección 3 tiene al menos un archivo de prueba propio.
 
 ## 5. Matriz resumen
 
@@ -132,6 +139,10 @@ Entre la línea base y la v2.3.0 las pruebas unitarias crecen de 345 a 572 (+66 
 | SC-12 Estilo oscuro | RNF-USA-04 | v2.1.0 | test_tema.py |
 | SC-13 a SC-17 Unidad III (S17–S21) | RF-PUB-08, RNF-USA-02, RNF-USA-04 | v2.2.0 | ADR-017 a 022, trazabilidad_implementacion.csv |
 | SC-18 S22 e i18n | RNF-USA-05 | v2.3.0 | ADR-023, test_s22_idioma.py, test_unidad3_s22.py |
+| SC-19 Moderación en 3 capas | RN-26, RN-37 | v2.4.0 | ADR-024, test_v24_moderacion.py, test_v24_unitarias.py |
+| SC-20 Bloqueo entre usuarios | Sección 2.2 | v2.4.0 | test_v24_moderacion.py, test_v24_unitarias.py |
+| SC-21 Edición breve y límites | Sección 2.2, RF-PUB-11 | v2.4.0 | test_v24_unitarias.py, test_v24_moderacion.py |
+| SC-22 Búsqueda y ayuda | PA-34, RF-FED-17 | v2.4.0 | test_v24_bloque2.py, test_i18n_moderacion.py |
 
 ## 6. Requisitos de la v1.9 que deben actualizarse en la v2.0 de la especificación
 
@@ -144,4 +155,6 @@ Estos puntos ya no describen el sistema actual. Se proponen para la revisión de
 - Privacidad: RN-04 y RNF-PRI-01 deben decir qué ve cada persona (perfil, y nombre y carrera solo en la videollamada); RN-31 debe listar foto, biografía, documentos, ubicación, nombre y carrera como datos tratados.
 - Publicaciones: RF-PUB-01 con imágenes y video; RF-PUB-08 con el texto de confirmación que nombra el título.
 - Idioma: RNF-USA-05 debe pasar de «toda la interfaz en español» a «es-PE por omisión y en-US a elección»; RNF-USA-01 debe aceptar el formato de duración de cada idioma.
-- Agregar los RF de CU-21 a CU-28 (reacciones, ubicación, videollamada y administración) y recalcular cifras, matrices de trazabilidad y criterios de aceptación.
+- Alcance (2.2) y PA-34: sacar de «V2» editar publicación, búsqueda de publicaciones por texto y bloquear usuarios, que ya están implementados (v2.4.0). RF-PUB-11 no cambia: la edición no extiende ni reactiva.
+- Moderación (v2.4.0): agregar RF para el bloqueo preventivo, la cuarentena EN_REVISION, las Normas de la Comunidad, la apelación y el límite de solicitudes.
+- Agregar los RF de CU-21 a CU-30 (reacciones, ubicación, videollamada, administración, edición y bloqueo) y recalcular cifras, matrices de trazabilidad y criterios de aceptación.
