@@ -4,9 +4,10 @@
 {% block title %}{{ t("detalle.titulo_pagina") }}{% endblock %}
 {% block pagina %}detalle{% endblock %}
 
+{% from "parciales/migas.html" import migas with context %}
 {% block content %}
 <div class="contenedor-medio">
-  <p><a class="enlace-retorno" href="/feed">{{ t("detalle.volver") }}</a></p>
+  {{ migas([(t("detalle.volver"), "/feed", "enlace-retorno")], t("detalle.titulo_pagina")) }}
   {% include "parciales/detalle_publicacion.html" %}
 </div>
 <span id="publicacion" data-id="{{ publicacion_id }}" hidden></span>

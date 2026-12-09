@@ -5,7 +5,9 @@
 {% block title %}{{ t("publicar.titulo_pagina") }}{% endblock %}
 {% block pagina %}crear-publicacion{% endblock %}
 
+{% from "parciales/migas.html" import migas with context %}
 {% block content %}
+<div class="contenedor-medio">{{ migas([(t("nav.ahora"), "/feed", "")], t("publicar.titulo")) }}</div>
 <div class="contenedor-medio card tarjeta-formulario">
   <div class="card-body">
     <h1 class="h4 mb-1"><i class="bi bi-plus-circle icono-titulo" aria-hidden="true"></i>{{ t("publicar.titulo") }}</h1>
@@ -81,7 +83,12 @@
           <span class="small text-body-secondary nombre-archivo" id="nombre-video">{{ t("publicar.ningun_video") }}</span>
         </div>
         <div class="form-text" id="ayuda-video">{{ t("publicar.ayuda_video", mb=video_max_mb) }}</div>
+        {# v2.4: vista previa del video elegido, con opción de quitarlo #}
+        <div class="vista-video mt-2" id="vista-video" hidden></div>
       </div>
+      {# v2.4: recordatorio de las normas y de los datos personales antes de publicar #}
+      <p class="recordatorio-normas small" id="recordatorio-normas"><i class="bi bi-shield-check" aria-hidden="true"></i>
+        <span>{{ t("publicar.recordatorio_normas") }} <a href="/normas" target="_blank" rel="noopener">{{ t("publicar.ver_normas") }}</a></span></p>
       {# Duración fija de 24 h: se informa, no se elige (RF-PUB-05/14/15) #}
       <p class="small text-body-secondary" id="aviso-vigencia">{{ t("publicar.duracion") }}</p>
       {# Fallo técnico o cupo lleno al enviar: antes del botón, conservando lo escrito #}

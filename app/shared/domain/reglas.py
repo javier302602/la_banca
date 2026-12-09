@@ -5,6 +5,7 @@ de modo que pueden usarse tanto en los DTO Pydantic como en los handlers.
 """
 import math
 import re
+import unicodedata
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 
@@ -229,3 +230,22 @@ def huella(contenido: bytes) -> str:
     import hashlib
 
     return hashlib.sha256(contenido).hexdigest()
+
+
+# v2.4 (PA-34): búsqueda de texto en el feed, sin distinguir mayúsculas ni tildes
+_VARIANTES = {"a": "aáàä", "e": "eéèë", "i": "iíìï", "o": "oóòö", "u": "uúùü", "n": "nñ", "c": "cç"}
+
+
+def sin_tildes(texto: str) -> str:
+    descompuesto = unicodedata.normalize("NFD", texto.lower())
+    return "".join(c for c in descompuesto if unicodedata.category(c) != "Mn")
+
+
+def patron_busqueda(q: str) -> str:
+    """Expresión regular segura para Mongo: escapa lo escrito y acepta cada vocal con o sin tilde."""
+    q = " ".join(sin_tildes(q).split())
+    return "".join(f"[{_VARIANTES[c]}]" if c in _VARIANTES else re.escape(c) for c in q)
+
+
+def coincide_busqueda(q: str, *textos: str) -> bool:
+    return " ".join(sin_tildes(q).split()) in " ".join(sin_tildes(" ".join(textos)).split())

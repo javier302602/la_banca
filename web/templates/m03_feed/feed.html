@@ -23,7 +23,15 @@
   <div class="dato-resumen"><span>{{ t("feed.plazos") }}</span><strong>{{ t("feed.plazos_valor") }}</strong></div>
 </section>
 
-<div class="filtros-ahora">
+<form class="filtros-ahora" id="form-busqueda" role="search" aria-label="{{ t('feed.buscar_region') }}">
+  <div class="grupo-busqueda">
+    <label class="form-label mb-0 text-nowrap" for="busqueda">{{ t("feed.buscar_etiqueta") }}</label>
+    <div class="input-group">
+      <input class="form-control" type="search" id="busqueda" name="q" maxlength="60" autocomplete="off"
+             placeholder="{{ t('feed.buscar_placeholder') }}">
+      <button class="btn btn-outline-primary text-nowrap" type="submit"><i class="bi bi-search" aria-hidden="true"></i> {{ t("feed.buscar") }}</button>
+    </div>
+  </div>
   <label class="form-label mb-0 text-nowrap" for="filtro-tipo">{{ t("feed.tipo") }}</label>
   <select class="form-select" id="filtro-tipo">
     <option value="" selected>{{ t("tipos.TODOS") }}</option>
@@ -31,7 +39,7 @@
   </select>
   <button class="btn btn-outline-secondary d-none text-nowrap" type="button" id="quitar-filtro">{{ t("feed.ver_todos") }}</button>
   <button class="btn btn-outline-secondary text-nowrap" type="button" id="actualizar"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i> {{ t("feed.actualizar") }}</button>
-</div>
+</form>
 <div id="mensajes" aria-live="polite"></div>
 
 <div class="ahora-con-detalle">

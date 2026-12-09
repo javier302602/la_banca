@@ -4,8 +4,10 @@
 {% block title %}{{ t("perfil.titulo") }}{% endblock %}
 {% block pagina %}perfil{% endblock %}
 
+{% from "parciales/migas.html" import migas with context %}
 {% block content %}
 <div class="contenedor-estrecho">
+  {{ migas([(t("nav.ahora"), "/feed", "")], t("perfil.titulo")) }}
   <div class="card tarjeta-formulario mb-3">
     <div class="card-body">
       <h1 class="h4 mb-3"><i class="bi bi-person-circle icono-titulo" aria-hidden="true"></i>{{ t("perfil.titulo") }}</h1>

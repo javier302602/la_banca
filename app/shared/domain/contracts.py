@@ -198,9 +198,11 @@ class IPublicationRepository(ABC):
         """Cierra solo si sigue activa y pertenece al autor. True si se cerró."""
         raise NotImplementedError
     async def listar_feed(
-        self, ahora: datetime, tipo: TipoPublicacion | None, cursor: str | None, limite: int
+        self, ahora: datetime, tipo: TipoPublicacion | None, cursor: str | None, limite: int,
+        excluir=(), q: str | None = None,
     ) -> tuple[list[Publicacion], str | None]:
-        """Activas al consultar (EA-02), más recientes primero; devuelve (bloque, siguiente_cursor)."""
+        """Activas al consultar (EA-02), más recientes primero; devuelve (bloque, siguiente_cursor).
+        v2.4: sin autores de `excluir` (bloqueos) y, con `q`, solo las que lo contienen en título o descripción."""
         raise NotImplementedError
 
 

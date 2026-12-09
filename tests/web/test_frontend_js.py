@@ -70,7 +70,7 @@ const nodo = (id) => {
   return n;
 };
 const nodos = {};
-["lista", "vacio", "centinela", "filtro-tipo", "quitar-filtro", "actualizar", "mensajes", "panel-detalle", "panel-vacio", "titulo", "dato-visibles", "dato-cupo"].forEach((id) => { nodos[id] = nodo(id); });
+["lista", "vacio", "centinela", "filtro-tipo", "quitar-filtro", "actualizar", "mensajes", "panel-detalle", "panel-vacio", "titulo", "dato-visibles", "dato-cupo", "busqueda", "form-busqueda"].forEach((id) => { nodos[id] = nodo(id); });
 const llamadas = [], intervalos = [];
 const Banca = {
   TIPOS: { NECESITO: "Necesito", OFREZCO: "Ofrezco", ACTIVIDAD: "Actividad" },

@@ -486,6 +486,11 @@ textarea.form-control { min-height: calc(3 * var(--lb-punto-control)); }
 .dato-resumen span { color: var(--lb-color-texto-secundario); }
 .filtros-ahora { display: flex; flex-wrap: wrap; align-items: center; gap: var(--lb-espacio-2); margin-bottom: var(--lb-espacio-4); }
 .filtros-ahora .form-select { flex: 1 1 10rem; width: auto; }
+/* v2.4: la búsqueda ocupa su propia fila en móvil; desde 768 px comparte fila con el tipo */
+.grupo-busqueda { display: flex; flex-direction: column; gap: var(--lb-espacio-1); flex: 1 1 100%; }
+@media (min-width: 768px) {
+  .grupo-busqueda { flex-direction: row; align-items: center; gap: var(--lb-espacio-2); flex: 2 1 22rem; }
+}
 .ahora-con-detalle { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--lb-espacio-5); }
 /* Por debajo de 1024 px la tarjeta abre la página del detalle (Opción B): el panel no tiene contenido que mostrar.
  * Se oculta el panel vacío, nunca un detalle cargado. */
@@ -547,3 +552,14 @@ textarea.form-control { min-height: calc(3 * var(--lb-punto-control)); }
   .barra .barra-con-sesion > .order-md-last { order: 1 !important; }  /* Bootstrap fija order: 6 !important */
   .barra .barra-con-sesion > .navbar-collapse { order: 2; flex-basis: 100%; }
 }
+
+/* v2.4: migas de pan. Separador «›»; enlaces con área táctil de 24 px (WCAG 2.5.8) y texto que se parte en 320 px. */
+.migas .breadcrumb { --bs-breadcrumb-divider: "›"; margin-bottom: var(--lb-espacio-3); flex-wrap: wrap; font-size: .9375rem; }
+.migas .breadcrumb-item a { display: inline-block; min-height: 24px; padding-block: 2px; }
+.migas .breadcrumb-item.active { color: var(--lb-color-texto-secundario); overflow-wrap: anywhere; }
+
+/* v2.4: vista previa del video y recordatorio de normas en Publicar */
+.vista-video { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--lb-espacio-2); }
+.vista-video video { width: 100%; max-width: 20rem; max-height: 12rem; border-radius: var(--lb-radio-md); background: var(--lb-color-fondo); }
+.recordatorio-normas { display: flex; gap: var(--lb-espacio-2); align-items: flex-start; padding: var(--lb-espacio-2) var(--lb-espacio-3);
+                       border: 1px solid var(--lb-color-borde); border-radius: var(--lb-radio-md); color: var(--lb-color-texto); }

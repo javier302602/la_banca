@@ -17,6 +17,7 @@ from app.shared.clock import get_clock
 from app.shared.config.provider import variable
 from app.shared.db.mongo import base_de_datos
 from app.shared.db.social import MongoBloqueos
+from app.shared.web.i18n import COOKIE_IDIOMA, fijar_idioma, traducir_api
 from app.shared.security.session import SesionActual, get_sesion_opcional, sesion_de_websocket
 from app.shared.web.plantillas import redirigir_a_login, render
 
@@ -62,6 +63,7 @@ async def videollamada(websocket: WebSocket) -> None:
         await websocket.close(code=CIERRE_SIN_PERFIL)  # falta nombre o carrera en el perfil
         return
     await websocket.accept()
+    fijar_idioma(websocket.cookies.get(COOKIE_IDIOMA))  # v2.4: errores en el idioma elegido (las tareas lo heredan)
     # Un candado por conexión: las dos tareas no cambian el estado a la vez (p. ej. «colgar» mientras se empareja)
     candado = asyncio.Lock()
     tareas = [asyncio.create_task(_recibir(websocket, handler, conexion, candado)),
@@ -77,6 +79,8 @@ async def videollamada(websocket: WebSocket) -> None:
 
 async def _enviar(websocket: WebSocket, mensajes: list[dict]) -> None:
     for mensaje in mensajes:
+        if mensaje.get("tipo") == "error" and "mensaje" in mensaje:
+            mensaje = {**mensaje, "mensaje": traducir_api(mensaje["mensaje"])}
         await websocket.send_json(mensaje)
 
 

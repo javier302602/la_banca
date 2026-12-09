@@ -17,6 +17,7 @@ from .request import ConsultarFeedRequest, FeedItemResponse, FeedResponse
 
 MSG_VACIO = "No hay publicaciones activas en este momento"               # RF-FED-06
 MSG_VACIO_TIPO = "No hay publicaciones de este tipo en este momento"     # RF-FED-15
+MSG_VACIO_BUSQUEDA = "No hay publicaciones que coincidan con tu búsqueda"  # v2.4 (PA-34)
 LARGO_EXTRACTO = 140
 
 
@@ -39,7 +40,7 @@ class ConsultarFeedHandler:
         ahora = self._clock.ahora()
         excluir = sorted(await self._bloqueos.relacionados(estudiante_id)) if self._bloqueos else []
         bloque, siguiente = await self._publicaciones.listar_feed(ahora, body.tipo, body.cursor, TAMANO_BLOQUE_FEED,
-                                                                  excluir=excluir)
+                                                                  excluir=excluir, q=body.q)
         bloque = [p for p in bloque if p.activa(ahora)]
         caras = await apariencias(self._cuentas, {p.autor_id: p.nickname_autor for p in bloque})
         reacciones = await self._reacciones.resumen([p.id for p in bloque], estudiante_id) if self._reacciones else {}
@@ -58,5 +59,5 @@ class ConsultarFeedHandler:
         ]
         vacio = None
         if not items and body.cursor is None:
-            vacio = MSG_VACIO_TIPO if body.tipo else MSG_VACIO
+            vacio = MSG_VACIO_BUSQUEDA if body.q else MSG_VACIO_TIPO if body.tipo else MSG_VACIO
         return FeedResponse(ahora=ahora, items=items, siguiente_cursor=siguiente, mensaje_vacio=vacio)

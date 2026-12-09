@@ -10,13 +10,13 @@ from fastapi.templating import Jinja2Templates
 
 from app.shared.security.session import SesionActual
 from app.shared.version import VERSION
-from app.shared.web.i18n import ZONA_HORARIA, contexto_plantillas, t
+from app.shared.web.i18n import ZONA_HORARIA, contexto_plantillas, t, traducir_api
 
 DIRECTORIO = Path(__file__).resolve().parents[3] / "web" / "templates"
 # i18n: todas las plantillas toman sus textos del catálogo (web/i18n/<idioma>.json); `idioma`, `catalogo_js` e
 # `idiomas` salen del idioma de la solicitud (S22, ADR-023)
 plantillas = Jinja2Templates(directory=DIRECTORIO, context_processors=[contexto_plantillas])
-plantillas.env.globals.update(t=t, zona_horaria=ZONA_HORARIA, version=VERSION)
+plantillas.env.globals.update(t=t, traducir_api=traducir_api, zona_horaria=ZONA_HORARIA, version=VERSION)
 
 
 def render(request: Request, nombre: str, sesion: SesionActual | None = None, **contexto):

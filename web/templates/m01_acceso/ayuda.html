@@ -4,12 +4,17 @@
 {% block title %}{{ t("ayuda.titulo") }}{% endblock %}
 {% block pagina %}ayuda{% endblock %}
 
+{% from "parciales/migas.html" import migas with context %}
 {% block content %}
 <article class="contenedor-ancho">
+  {{ migas([(t("migas.inicio"), "/", "")], t("ayuda.titulo")) }}
   <h1 class="h4"><i class="bi bi-question-circle icono-titulo" aria-hidden="true"></i>{{ t("ayuda.titulo") }}</h1>
   <p>{{ t("ayuda.intro") }}</p>
-  {% for tema, icono in [("activar", "bi-envelope-check"), ("publicacion", "bi-clock-history"), ("chat", "bi-chat-dots"),
-                          ("reporte", "bi-flag"), ("contrasena", "bi-key"), ("datos", "bi-shield-lock")] %}
+  <p><a href="/normas" id="ayuda-enlace-normas"><i class="bi bi-shield-check" aria-hidden="true"></i> {{ t("ayuda.ver_normas") }}</a></p>
+  {% for tema, icono in [("activar", "bi-envelope-check"), ("publicacion", "bi-clock-history"), ("buscar", "bi-search"),
+                          ("editar", "bi-pencil"), ("chat", "bi-chat-dots"), ("videollamada", "bi-camera-video"),
+                          ("bloquear", "bi-person-slash"), ("normas", "bi-shield-check"), ("reporte", "bi-flag"),
+                          ("idioma", "bi-globe2"), ("contrasena", "bi-key"), ("datos", "bi-shield-lock")] %}
   <section class="card mb-3" aria-labelledby="ayuda-{{ tema }}">
     <div class="card-body">
       <h2 class="h6" id="ayuda-{{ tema }}"><i class="bi {{ icono }} icono-titulo" aria-hidden="true"></i>{{ t("ayuda.p_" ~ tema) }}</h2>

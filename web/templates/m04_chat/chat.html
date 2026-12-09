@@ -4,9 +4,10 @@
 {% block title %}{{ t("chat.titulo_pagina") }}{% endblock %}
 {% block pagina %}chat{% endblock %}
 
+{% from "parciales/migas.html" import migas with context %}
 {% block content %}
 <div class="contenedor-ancho">
-  <p><a class="enlace-retorno" href="/chats">{{ t("chat.volver") }}</a></p>
+  {{ migas([(t("chat.volver"), "/chats", "enlace-retorno")], t("chat.titulo_pagina")) }}
   <div id="mensajes" aria-live="polite"></div>
   <section class="card d-none" id="chat">
     <header class="card-header d-flex justify-content-between align-items-start gap-2">

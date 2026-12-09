@@ -6,6 +6,32 @@
     "nota": "S22 (ADR-023). Same keys as es-PE.json. Dates and times stay in America/Lima. User content is not translated."
   },
   "_api": {
+    "{texto}. Para apelar escribe a {canal}": "{texto}. To appeal, write to {canal}",
+    "{texto} Norma infringida: {norma}. {apelacion}": "{texto} Rule broken: {norma}. {apelacion}",
+    "{texto}. Norma infringida: {norma}": "{texto}. Rule broken: {norma}",
+    "No se publicó: el texto no cumple la norma {norma}. Revisa las Normas de la Comunidad.": "Not published: the text breaks rule {norma}. Please check the Community Guidelines.",
+    "No se envió: el texto no cumple la norma {norma}. Revisa las Normas de la Comunidad.": "Not sent: the text breaks rule {norma}. Please check the Community Guidelines.",
+    "El campo «{campo}» no cumple la norma {norma}": "The field «{campo}» breaks rule {norma}",
+    "Si crees que es un error, apela dentro de {dias} días escribiendo a {canal}.": "If you think this is a mistake, appeal within {dias} days by writing to {canal}.",
+    "Si crees que es un error, apela dentro de {dias} días respondiendo al correo de este aviso.": "If you think this is a mistake, appeal within {dias} days by replying to the email of this notice.",
+    "Tu cuenta está suspendida hasta el {fecha} por un reporte revisado por el equipo de administradores.": "Your account is suspended until {fecha} (dd/mm/yyyy, Lima time) after a report reviewed by the administrators.",
+    "Tu cuenta está suspendida hasta el {fecha}": "Your account is suspended until {fecha} (dd/mm/yyyy, Lima time)",
+    "Tu cuenta fue bloqueada por incumplir las Normas de la Comunidad.": "Your account was blocked for breaking the Community Guidelines.",
+    "Tu cuenta fue bloqueada por incumplir las Normas de la Comunidad": "Your account was blocked for breaking the Community Guidelines",
+    "Un administrador revisó un reporte sobre tu contenido. Respeta las Normas de la Comunidad.": "An administrator reviewed a report about your content. Please follow the Community Guidelines.",
+    "Se retiró una publicación tuya.": "One of your posts was removed.",
+    "Se eliminó un chat en el que participabas por un mensaje tuyo.": "A chat you were in was deleted because of a message you sent.",
+    "Nickname": "Nickname",
+    "Biografía": "Bio",
+    "Nombre": "Name",
+    "N-01 Respeto: sin insultos, acoso ni discriminación": "N-01 Respect: no insults, harassment or discrimination",
+    "N-02 Sin amenazas ni violencia": "N-02 No threats or violence",
+    "N-03 Contenido apropiado: sin material sexual u obsceno": "N-03 Appropriate content: no sexual or obscene material",
+    "N-04 Sin spam, estafas ni enlaces maliciosos": "N-04 No spam, scams or malicious links",
+    "N-05 Honestidad: sin fraude ni suplantación": "N-05 Honesty: no fraud or impersonation",
+    "N-06 Privacidad: no publiques datos personales tuyos ni de otros": "N-06 Privacy: do not post your own or others' personal data (phone, ID number, address)",
+    "N-07 Avisos reales, temporales y de la vida universitaria": "N-07 Real, temporary posts about university life",
+    "N-08 Videollamada con respeto: no grabes ni difundas a nadie": "N-08 Respectful video calls: do not record or share anyone",
     "El correo institucional es obligatorio": "The institutional email is required",
     "Debes aceptar los términos de uso y la política de privacidad": "You must accept the terms of use and the privacy policy",
     "El código tiene 6 dígitos": "The code has 6 digits",
@@ -59,7 +85,8 @@
     "No puedes bloquearte a ti mismo": "You cannot block yourself",
     "La publicación no existe": "The post does not exist",
     "Solo puedes editar una publicación activa durante los primeros 15 minutos": "You can only edit an active post during the first 15 minutes",
-    "Elige una norma de la lista (N-01 a N-08)": "Choose a rule from the list (N-01 to N-08)"
+    "Elige una norma de la lista (N-01 a N-08)": "Choose a rule from the list (N-01 to N-08)",
+    "No hay publicaciones que coincidan con tu búsqueda": "No posts match your search"
   },
   "app": {
     "nombre": "La Banca",
@@ -214,7 +241,9 @@
     "descartar_texto": "What you wrote will not be posted and will be lost.",
     "seguir_editando": "Keep editing",
     "descartar": "Discard and leave",
-    "en_revision": "Your post is under review: it has words an administrator must check before it shows in the feed."
+    "en_revision": "Your post is under review: it has words an administrator must check before it shows in the feed.",
+    "recordatorio_normas": "Before posting: follow the Community Guidelines and do not share your ID number, phone, address or other personal data.",
+    "ver_normas": "See guidelines (opens in a new tab)"
   },
   "mias": {
     "titulo_pagina": "My posts",
@@ -235,7 +264,11 @@
     "plazos": "Time limits",
     "plazos_valor": "24 h post · 24 h chat",
     "panel_detalle": "Details of the selected post",
-    "elige_publicacion": "Choose a post from the list to see its details here."
+    "elige_publicacion": "Choose a post from the list to see its details here.",
+    "buscar": "Search",
+    "buscar_placeholder": "Search by title or description",
+    "buscar_region": "Search and filter posts",
+    "buscar_etiqueta": "Search posts"
   },
   "detalle": {
     "titulo_pagina": "Post",
@@ -294,11 +327,24 @@
     "p_chat": "Why did a chat disappear?",
     "r_chat": "A chat expires after 24 hours without messages and its content is deleted. When 10 minutes are left you will see a notice inside the chat; sending a message keeps it active.",
     "p_reporte": "What happens when I report something?",
-    "r_reporte": "Reports are confidential: nobody knows you made one. A copy of the content is kept for 7 days and then deleted.",
+    "r_reporte": "Reports are confidential: nobody knows you made one. A copy of the content is kept for 7 days and then deleted. If 3 different people report the same post, it is hidden from the feed until an administrator reviews it.",
     "p_contrasena": "I forgot my password",
     "r_contrasena": "Use “Forgot your password?” on the log in screen. The link expires after 30 minutes and, when you use it, all your sessions are closed.",
     "p_datos": "How do I exercise my rights over my personal data?",
-    "r_datos": "See the “ARCO rights” section of the terms of use and privacy policy."
+    "r_datos": "See the “ARCO rights” section of the terms of use and privacy policy.",
+    "p_buscar": "How do I find a post?",
+    "r_buscar": "In «Now», type a word in the search box: it looks in the title and description, ignoring case and accents. You can combine it with the type filter; «Show all» clears both.",
+    "p_editar": "Can I fix a post?",
+    "r_editar": "Yes, during the first 15 minutes after posting, with «Edit» on the details page. It is marked «Edited» and the text goes through the content filter again.",
+    "p_videollamada": "How does the video call work?",
+    "r_videollamada": "First fill in your name and program in «My profile». In «Video call», press «Start» and we pair you with another student who is online. You can mute, turn off your camera, move to the next person or report. Do not share personal data.",
+    "p_bloquear": "How do I block someone?",
+    "r_bloquear": "Open their profile and press «Block». You will stop seeing each other's posts, you cannot message each other and you will not be paired in video calls. You can unblock from their profile or from the list in «My profile».",
+    "p_normas": "What content is not allowed, and what happens if someone breaks the rules?",
+    "r_normas": "Serious insults, threats, hate and dangerous links are blocked when posting. If there are questionable terms, or if 3 different people report a post, it stays «Under review» until an administrator checks it. Every sanction states the rule broken and you can appeal within 7 days.",
+    "p_idioma": "How do I change the language?",
+    "r_idioma": "Use the globe selector in the top bar: Español (Perú) or English (US). Your choice is remembered in this browser.",
+    "ver_normas": "Read the Community Guidelines"
   },
   "error": {
     "ir_al_inicio": "Go to home",
@@ -353,7 +399,8 @@
       "vacio": "There are no active posts right now",
       "vacio_tipo": "There are no posts of this type right now",
       "editado": "Edited",
-      "en_revision": "Under review"
+      "en_revision": "Under review",
+      "vacio_busqueda": "No posts match your search"
     },
     "chat": {
       "texto_o_imagen": "A message carries text or an image, not both",
@@ -401,7 +448,9 @@
       "editada": "Changes to “{titulo}” were saved.",
       "editada_revision": "Changes to “{titulo}” were saved, but it is now under review.",
       "campo_titulo": "Title",
-      "campo_descripcion": "Description"
+      "campo_descripcion": "Description",
+      "vista_video": "Preview of the video {nombre}",
+      "quitar_video": "Remove video"
     },
     "reportes": {
       "volver": "Back",
@@ -724,5 +773,9 @@
     "apelacion_titulo": "Appeals",
     "apelacion": "If you think a sanction is a mistake, write within 7 days to {canal} with your nickname and the rule cited.",
     "apelacion_correo": "If you think a sanction is a mistake, reply within 7 days to the notice email with your nickname and the rule cited."
+  },
+  "migas": {
+    "aria": "Breadcrumb",
+    "inicio": "Home"
   }
 }

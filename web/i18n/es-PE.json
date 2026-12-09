@@ -158,7 +158,9 @@
     "descartar_texto": "Lo que escribiste no se publicará y se perderá.",
     "seguir_editando": "Seguir editando",
     "descartar": "Descartar y salir",
-    "en_revision": "Tu aviso quedó en revisión: tiene palabras que un administrador debe revisar antes de mostrarlo en el feed."
+    "en_revision": "Tu aviso quedó en revisión: tiene palabras que un administrador debe revisar antes de mostrarlo en el feed.",
+    "recordatorio_normas": "Antes de publicar: respeta las Normas de la Comunidad y no compartas DNI, teléfono, dirección ni otros datos personales.",
+    "ver_normas": "Ver normas (se abre en otra pestaña)"
   },
   "mias": {
     "titulo_pagina": "Mis publicaciones",
@@ -179,7 +181,11 @@
     "plazos": "Plazos vigentes",
     "plazos_valor": "24 h aviso · 24 h chat",
     "panel_detalle": "Detalle de la publicación elegida",
-    "elige_publicacion": "Elige una publicación de la bandeja para ver su detalle aquí."
+    "elige_publicacion": "Elige una publicación de la bandeja para ver su detalle aquí.",
+    "buscar": "Buscar",
+    "buscar_placeholder": "Busca por título o descripción",
+    "buscar_region": "Buscar y filtrar avisos",
+    "buscar_etiqueta": "Buscar avisos"
   },
   "detalle": {
     "titulo_pagina": "Publicación",
@@ -238,11 +244,24 @@
     "p_chat": "¿Por qué desapareció un chat?",
     "r_chat": "Un chat expira tras 24 horas sin mensajes y su contenido se elimina. Cuando falten 10 minutos verás un aviso dentro del chat; enviar un mensaje lo mantiene activo.",
     "p_reporte": "¿Qué pasa cuando reporto algo?",
-    "r_reporte": "El reporte es confidencial: nadie sabe que lo hiciste. Se conserva una copia del contenido durante 7 días y luego se elimina.",
+    "r_reporte": "El reporte es confidencial: nadie sabe que lo hiciste. Se conserva una copia del contenido durante 7 días y luego se elimina. Si 3 personas distintas reportan el mismo aviso, se oculta del feed hasta que un administrador lo revise.",
     "p_contrasena": "Olvidé mi contraseña",
     "r_contrasena": "Usa «¿Olvidaste tu contraseña?» en la pantalla de inicio de sesión. El enlace vence a los 30 minutos y, al usarlo, se cierran todas tus sesiones.",
     "p_datos": "¿Cómo ejerzo mis derechos sobre mis datos personales?",
-    "r_datos": "Consulta la sección «Derechos ARCO» de los términos de uso y la política de privacidad."
+    "r_datos": "Consulta la sección «Derechos ARCO» de los términos de uso y la política de privacidad.",
+    "p_buscar": "¿Cómo encuentro un aviso?",
+    "r_buscar": "En «Ahora» escribe una palabra en el buscador: busca en el título y la descripción, sin importar mayúsculas ni tildes. Puedes combinarlo con el filtro de tipo; «Ver todos» quita los dos.",
+    "p_editar": "¿Puedo corregir una publicación?",
+    "r_editar": "Sí, durante los primeros 15 minutos desde que la publicas, con «Editar» en el detalle. Se marca como «Editado» y el texto vuelve a pasar por el filtro de contenido.",
+    "p_videollamada": "¿Cómo funciona la videollamada?",
+    "r_videollamada": "Primero completa tu nombre y carrera en «Mi perfil». En «Videollamada» pulsa «Empezar» y te emparejamos con otro estudiante conectado. Puedes silenciarte, apagar la cámara, pasar a la siguiente persona o reportar. No compartas datos personales.",
+    "p_bloquear": "¿Cómo bloqueo a alguien?",
+    "r_bloquear": "Abre su perfil y pulsa «Bloquear». Dejarán de ver sus publicaciones el uno del otro, no podrán escribirse y no los emparejaremos en videollamada. Puedes desbloquear desde su perfil o desde la lista en «Mi perfil».",
+    "p_normas": "¿Qué contenido no se permite y qué pasa si alguien rompe las normas?",
+    "r_normas": "Los insultos graves, las amenazas, el odio y los enlaces peligrosos se bloquean al publicar. Si hay términos dudosos, o si 3 personas distintas reportan un aviso, queda «En revisión» hasta que un administrador lo vea. Cada sanción indica la norma incumplida y puedes apelar dentro de 7 días.",
+    "p_idioma": "¿Cómo cambio el idioma?",
+    "r_idioma": "Usa el selector con el globo en la barra superior: Español (Perú) o English (US). La elección se recuerda en este navegador.",
+    "ver_normas": "Leer las Normas de la Comunidad"
   },
   "error": {
     "ir_al_inicio": "Ir al inicio",
@@ -297,7 +316,8 @@
       "vacio": "No hay publicaciones activas en este momento",
       "vacio_tipo": "No hay publicaciones de este tipo en este momento",
       "editado": "Editado",
-      "en_revision": "En revisión"
+      "en_revision": "En revisión",
+      "vacio_busqueda": "No hay publicaciones que coincidan con tu búsqueda"
     },
     "chat": {
       "texto_o_imagen": "Un mensaje lleva texto o una imagen, no ambos",
@@ -345,7 +365,9 @@
       "editada": "Se guardaron los cambios de «{titulo}».",
       "editada_revision": "Se guardaron los cambios de «{titulo}», pero quedó en revisión.",
       "campo_titulo": "Título",
-      "campo_descripcion": "Descripción"
+      "campo_descripcion": "Descripción",
+      "vista_video": "Vista previa del video {nombre}",
+      "quitar_video": "Quitar video"
     },
     "reportes": {
       "volver": "Volver",
@@ -668,5 +690,9 @@
     "apelacion_titulo": "Apelación",
     "apelacion": "Si crees que una sanción es un error, escribe dentro de los 7 días a {canal} con tu nickname y la norma citada.",
     "apelacion_correo": "Si crees que una sanción es un error, responde dentro de los 7 días al correo del aviso con tu nickname y la norma citada."
+  },
+  "migas": {
+    "aria": "Ruta de navegación",
+    "inicio": "Inicio"
   }
 }

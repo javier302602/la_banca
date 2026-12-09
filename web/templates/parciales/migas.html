@@ -1,0 +1,10 @@
+{# v2.4: migas de pan (dónde estoy). pasos = [(texto, href, clase)]; el último nivel es la página actual.
+   Si el primer paso es «← Volver…», conserva la clase enlace-retorno (protección de borradores, ADR-019). #}
+{% macro migas(pasos, actual) %}
+<nav class="migas" aria-label="{{ t('migas.aria') }}">
+  <ol class="breadcrumb">
+    {% for texto, href, clase in pasos %}<li class="breadcrumb-item"><a href="{{ href }}"{% if clase %} class="{{ clase }}"{% endif %}>{{ texto }}</a></li>{% endfor %}
+    <li class="breadcrumb-item active" aria-current="page">{{ actual }}</li>
+  </ol>
+</nav>
+{% endmacro %}

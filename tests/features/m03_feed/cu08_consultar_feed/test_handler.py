@@ -100,3 +100,26 @@ def test_filtro_no_altera_las_publicaciones_ni_su_vencimiento():
     publicar(repo, reloj, tipo=TipoPublicacion.OFREZCO)  # nueva publicación: entra en la siguiente actualización filtrada
     assert len(consultar(repo, reloj, tipo="OFREZCO").items) == 3
     assert len(consultar(repo, reloj).items) == 4
+
+
+def test_busqueda_en_titulo_sin_mayusculas_ni_tildes_y_con_tipo():  # v2.4 (PA-34)
+    from app.features.m03_feed.cu08_consultar_feed.handler import MSG_VACIO_BUSQUEDA
+    repo, reloj = FakePublicationRepository(), FakeClock()
+    publicar(repo, reloj, titulo="Clases de Física")
+    publicar(repo, reloj, titulo="Física II", tipo=TipoPublicacion.OFREZCO)
+    publicar(repo, reloj, titulo="Química")
+    assert {i.titulo for i in consultar(repo, reloj, q="  FISICA ").items} == {"Clases de Física", "Física II"}
+    assert [i.titulo for i in consultar(repo, reloj, q="fisica", tipo="OFREZCO").items] == ["Física II"]
+    vacio = consultar(repo, reloj, q="biología")
+    assert vacio.items == [] and vacio.mensaje_vacio == MSG_VACIO_BUSQUEDA
+    assert len(consultar(repo, reloj, q="f").items) == 3  # una sola letra: sin búsqueda
+
+
+def test_patron_busqueda_escapa_y_acepta_tildes():
+    import re
+
+    from app.shared.domain.reglas import patron_busqueda
+    patron = re.compile(patron_busqueda("cálculo (I)"), re.I)
+    assert patron.search("Apuntes de CALCULO (I)") and patron.search("cálculo (I)")
+    assert not patron.search("calculo I")  # los paréntesis son literales, no un grupo
+    assert re.compile(patron_busqueda("año"), re.I).search("Fin de ano") is not None

@@ -98,6 +98,7 @@
     const centinela = document.getElementById("centinela");
     const filtro = document.getElementById("filtro-tipo");
     const quitarFiltro = document.getElementById("quitar-filtro");
+    const busqueda = document.getElementById("busqueda");  // v2.4 (PA-34): ?q= en título y descripción
     const panel = document.getElementById("panel-detalle");
     const conPanel = () => window.matchMedia("(min-width: 1024px)").matches;  // ADR-020: maestro–detalle desde 1024 px
     let siguiente = null, bloquesCargados = 0, cargando = false, seleccionada = null;
@@ -144,6 +145,7 @@
     const url = (cursor) => {
       const q = new URLSearchParams();
       if (filtro.value) q.set("tipo", filtro.value);  // RF-FED-17: el filtro se mantiene al actualizar
+      if (busqueda.value.trim()) q.set("q", busqueda.value.trim());
       if (cursor) q.set("cursor", cursor);
       return `/api/feed?${q}`;
     };
@@ -196,7 +198,7 @@
         if (conPanel() && items.length && !items.some((p) => p.id === seleccionada)) seleccionar(items[0].id);
         // RF-FED-06/15: el texto sale del catálogo del idioma; el servidor solo indica si la bandeja está vacía
         document.getElementById("vacio-texto").textContent = ultima.mensaje_vacio
-          ? t(filtro.value ? "feed.vacio_tipo" : "feed.vacio") : "";
+          ? t(busqueda.value.trim() ? "feed.vacio_busqueda" : filtro.value ? "feed.vacio_tipo" : "feed.vacio") : "";
         vacio.classList.toggle("d-none", !ultima.mensaje_vacio);
         centinela.textContent = siguiente ? t("feed.cargando_mas") : "";
         limpiar(mensajes);
@@ -218,21 +220,31 @@
       finally { cargando = false; }
     }
 
-    // El filtro vive también en la URL (?tipo=ACTIVIDAD): se mantiene al recargar la página (S19, P-02)
-    const enUrl = new URLSearchParams(location.search).get("tipo");
-    if (enUrl && [...filtro.options].some((o) => o.value === enUrl)) {
-      filtro.value = enUrl;
-      quitarFiltro.classList.remove("d-none");
-    }
-    filtro.addEventListener("change", () => {
-      quitarFiltro.classList.toggle("d-none", !filtro.value);
-      history.replaceState(null, "", filtro.value ? `?tipo=${encodeURIComponent(filtro.value)}` : location.pathname);
+    // Tipo y búsqueda viven también en la URL (?tipo=ACTIVIDAD&q=calculo): se mantienen al recargar (S19, P-02)
+    const enUrl = new URLSearchParams(location.search);
+    const tipoUrl = enUrl.get("tipo");
+    if (tipoUrl && [...filtro.options].some((o) => o.value === tipoUrl)) filtro.value = tipoUrl;
+    busqueda.value = (enUrl.get("q") || "").slice(0, 60);
+    function aplicarFiltros() {
+      const q = new URLSearchParams();
+      if (filtro.value) q.set("tipo", filtro.value);
+      if (busqueda.value.trim()) q.set("q", busqueda.value.trim());
+      quitarFiltro.classList.toggle("d-none", !q.toString());
+      history.replaceState(null, "", q.toString() ? `?${q}` : location.pathname);
       bloquesCargados = 0;
       cargarDesdeCero();
+    }
+    quitarFiltro.classList.toggle("d-none", !filtro.value && !busqueda.value);
+    filtro.addEventListener("change", aplicarFiltros);
+    document.getElementById("form-busqueda").addEventListener("submit", (evento) => {
+      evento.preventDefault();
+      aplicarFiltros();
     });
+    busqueda.addEventListener("search", aplicarFiltros);  // la «x» del campo de búsqueda limpia y recarga
     quitarFiltro.addEventListener("click", () => {  // RF-FED-16
       filtro.value = "";
-      filtro.dispatchEvent(new Event("change"));
+      busqueda.value = "";
+      aplicarFiltros();
     });
     document.getElementById("actualizar").addEventListener("click", () => cargarDesdeCero());
 

@@ -60,17 +60,19 @@ def _abrir(navegador, servidor, ruta, correo, listo, **opciones):
     return contexto, pagina
 
 
-def test_360_px_sin_desplazamiento_horizontal(navegador, servidor, escenario):
-    """RNF-USA-02: en 360 px ninguna pantalla se desborda en horizontal y el menú sigue disponible."""
+@pytest.mark.timeout(400)
+@pytest.mark.parametrize("ancho", [320, 360, 768, 1024, 1280])  # v2.4: todo el rango 320–1280 px
+def test_sin_desplazamiento_horizontal_de_320_a_1280(navegador, servidor, escenario, ancho):
+    """RNF-USA-02: ninguna pantalla se desborda en horizontal y, con el menú colapsado, sigue disponible."""
     desbordes = []
-    for ruta, correo, listo in paginas(escenario):
-        contexto, pagina = _abrir(navegador, servidor, ruta, correo, listo, viewport={"width": 360, "height": 740})
+    for ruta, correo, listo in paginas(escenario) + [("/normas", None, "article"), ("/ayuda", None, "article")]:
+        contexto, pagina = _abrir(navegador, servidor, ruta, correo, listo, viewport={"width": ancho, "height": 740})
         try:
             anchos = pagina.evaluate("""() => ({doc: document.documentElement.scrollWidth,
                                                cuerpo: document.body.scrollWidth, vista: window.innerWidth})""")
             if max(anchos["doc"], anchos["cuerpo"]) > anchos["vista"]:
                 desbordes.append((ruta, anchos))
-            if correo:  # el menú colapsado se puede abrir y ofrece todas las secciones
+            if correo and ancho < 768:  # el menú colapsado se puede abrir y ofrece todas las secciones
                 pagina.click(".navbar-toggler")
                 for enlace in ("Ahora", "Publicar", "Mis publicaciones", "Mis chats", "Cerrar sesión"):
                     pagina.get_by_role("link", name=enlace).or_(pagina.get_by_role("button", name=enlace)) \

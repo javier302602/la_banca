@@ -6,7 +6,9 @@
 
 {% block content %}
 <div class="contenedor-estrecho">
-  <p class="mb-3"><a href="/feed" id="volver">{{ t("ver_perfil.volver") }}</a></p>
+  <nav class="migas" aria-label="{{ t('migas.aria') }}"><ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="/feed" id="volver">{{ t("ver_perfil.volver") }}</a></li>
+    <li class="breadcrumb-item active" aria-current="page">@{{ nickname }}</li></ol></nav>
   <div id="mensajes" aria-live="polite"></div>
   <article class="card" id="perfil" data-nickname="{{ nickname }}" hidden>
     <div class="card-body cabecera-perfil">

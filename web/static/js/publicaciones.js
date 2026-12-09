@@ -71,6 +71,23 @@
     const tipoElegido = () => formulario.querySelector("input[name=tipo]:checked");
     let enviando = false, terminado = false;
 
+    /* v2.4: vista previa del video antes de publicar (sin subirlo) y botón para quitarlo. */
+    const vistaVideo = document.getElementById("vista-video");
+    let urlVideo = null;
+    entradaVideo.addEventListener("change", () => {
+      if (urlVideo) URL.revokeObjectURL(urlVideo);
+      const archivo = entradaVideo.files[0];
+      urlVideo = archivo ? URL.createObjectURL(archivo) : null;
+      vistaVideo.hidden = !archivo;
+      vistaVideo.replaceChildren(...(archivo ? [
+        el("video", { src: urlVideo, controls: "", muted: "", playsinline: "", preload: "metadata",
+                      "aria-label": t("publicaciones.vista_video", { nombre: archivo.name }) }),
+        el("button", { type: "button", class: "btn btn-outline-danger btn-sm", id: "quitar-video",
+                       onclick: () => { entradaVideo.value = ""; entradaVideo.dispatchEvent(new Event("change", { bubbles: true })); entradaVideo.focus(); } },
+           icono("bi-x"), " ", t("publicaciones.quitar_video")),
+      ] : []));
+    });
+
     function validar() {  // mensajes exactos de 03_mensajes_y_prevencion.csv
       const errores = [];
       if (!tipoElegido()) errores.push(["tipo", t("publicaciones.selecciona_tipo")]);

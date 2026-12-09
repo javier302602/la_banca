@@ -45,7 +45,7 @@ from app.shared.domain.entities import (
     TipoPublicacion,
 )
 from app.shared.domain.errors import Conflicto
-from app.shared.domain.reglas import CATALOGO_PARAMETROS
+from app.shared.domain.reglas import CATALOGO_PARAMETROS, coincide_busqueda
 from app.shared.email.sender import ConsoleEmailSender
 from app.shared.security.hashing import SecureTokenService  # noqa: F401
 from app.shared.storage.image_storage import MemoryImageStorage
@@ -285,8 +285,9 @@ class FakePublicationRepository(IPublicationRepository):
         p.estado, p.fecha_cierre = EstadoPublicacion.CLOSED, ahora
         return True
 
-    async def listar_feed(self, ahora, tipo, cursor, limite, excluir=()):
-        lista = sorted((p for p in self._activas(ahora) if (tipo is None or p.tipo is tipo) and p.autor_id not in excluir),
+    async def listar_feed(self, ahora, tipo, cursor, limite, excluir=(), q=None):
+        lista = sorted((p for p in self._activas(ahora) if (tipo is None or p.tipo is tipo) and p.autor_id not in excluir
+                        and (not q or coincide_busqueda(q, p.titulo, p.descripcion))),
                        key=self._clave, reverse=True)
         inicio = int(cursor) if cursor else 0
         bloque = lista[inicio:inicio + limite]

@@ -16,6 +16,7 @@ from app.shared.db.mongo import oid
 from app.shared.domain.contracts import IPublicationRepository
 from app.shared.domain.entities import EstadoPublicacion
 from app.shared.domain.errors import ErrorValidacion
+from app.shared.domain.reglas import patron_busqueda
 
 
 def codificar_cursor(fecha: datetime, id_: ObjectId) -> str:
@@ -38,12 +39,15 @@ class MongoConsultarFeedRepository(IPublicationRepository):
     def __init__(self, db: AsyncDatabase) -> None:
         self._db = db
 
-    async def listar_feed(self, ahora, tipo, cursor, limite, excluir=()):
+    async def listar_feed(self, ahora, tipo, cursor, limite, excluir=(), q=None):
         filtro: dict = {"status": EstadoPublicacion.ACTIVE.value, "expiresAt": {"$gt": ahora}}  # EA-02
         if tipo is not None:
             filtro["type"] = tipo.value
         if excluir:  # v2.4 (CU-30): autores bloqueados en cualquier sentido
             filtro["authorId"] = {"$nin": [oid(e) for e in excluir]}
+        if q:  # v2.4 (PA-34): título o descripción, sin distinguir mayúsculas ni tildes
+            patron = {"$regex": patron_busqueda(q), "$options": "i"}
+            filtro["$and"] = [{"$or": [{"title": patron}, {"description": patron}]}]
         if cursor:
             fecha, id_ = decodificar_cursor(cursor)
             filtro["$or"] = [{"createdAt": {"$lt": fecha}}, {"createdAt": fecha, "_id": {"$lt": id_}}]

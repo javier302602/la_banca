@@ -222,7 +222,7 @@ def test_chat_comprime_antes_de_subir(cliente):
     assert "await Banca.comprimirImagen(adjunto.archivo)" in js
 
 
-@pytest.mark.parametrize("ruta,campos", [("/chats/c1", ["texto", "imagen"]), ("/feed", ["filtro-tipo"]),
+@pytest.mark.parametrize("ruta,campos", [("/chats/c1", ["texto", "imagen"]), ("/feed", ["busqueda", "filtro-tipo"]),
                                          ("/publicaciones/abc123/responder", ["texto", "imagen"])])
 def test_campos_con_etiqueta_visible(cliente, ruta, campos):
     """RNF-USA-07: cada campo tiene un <label for> visible (sin la clase visually-hidden)."""

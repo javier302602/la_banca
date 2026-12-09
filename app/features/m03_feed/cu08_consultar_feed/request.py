@@ -4,7 +4,7 @@ Los DTOs de respuesta nunca exponen el correo institucional, solo el nickname (R
 """
 from datetime import datetime
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from app.shared.domain.entities import TAMANO_BLOQUE_FEED, TipoPublicacion
 from app.features.m02_publicaciones.cu21_reaccionar_publicacion.request import ReaccionesResponse
@@ -14,6 +14,13 @@ from app.shared.domain.perfiles import Apariencia
 class ConsultarFeedRequest(BaseModel):
     tipo: TipoPublicacion | None = None  # None = «Todos» (RF-FED-18)
     cursor: str | None = Field(default=None, max_length=256)
+    q: str | None = Field(default=None, max_length=60)  # v2.4 (PA-34): busca en título y descripción
+
+    @field_validator("q")
+    @classmethod
+    def _q(cls, valor: str | None) -> str | None:
+        valor = " ".join((valor or "").split())
+        return valor if len(valor) >= 2 else None  # 0–1 letra: sin búsqueda
 
 
 class FeedItemResponse(BaseModel):

@@ -4,7 +4,9 @@
 {% block title %}{{ t("terminos.titulo") }}{% endblock %}
 {% block pagina %}terminos{% endblock %}
 
+{% from "parciales/migas.html" import migas with context %}
 {% block content %}
+<div class="contenedor-ancho">{{ migas([(t("migas.inicio"), "/", ""), (t("ayuda.titulo"), "/ayuda", "")], t("terminos.titulo")) }}</div>
 <article class="contenedor-ancho card"><div class="card-body">
   <h1 class="h4">{{ t("terminos.titulo") }}</h1>
   <p class="text-body-secondary small">{{ t("terminos.version", version=terminos.version) }} ·

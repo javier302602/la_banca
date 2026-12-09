@@ -25,7 +25,8 @@ def escenario(navegador, servidor, usuarios):
 
 def todas(e):
     return paginas(e) + [("/ayuda", None, "article"), ("/ayuda", "ana@unas.edu.pe", "article"),
-                         ("/", None, ".portada")]
+                         ("/", None, ".portada"), ("/normas", None, "article"),                    # v2.4
+                         ("/feed?q=fisica", "ana@unas.edu.pe", ".tarjeta-publicacion")]          # v2.4: búsqueda
 
 
 def _abrir(navegador, servidor, ruta, correo, listo, **opciones):
@@ -38,7 +39,7 @@ def _abrir(navegador, servidor, ruta, correo, listo, **opciones):
     return contexto, pagina
 
 
-@pytest.mark.timeout(300)  # axe recorre muchas páginas; en Firefox supera el límite global de 120 s
+@pytest.mark.timeout(600)  # axe recorre muchas páginas; en Firefox supera el límite global de 120 s
 def test_axe_wcag22aa_sin_violaciones(navegador, servidor, escenario):
     """Todas las reglas de axe-core etiquetadas WCAG 2.0, 2.1 y 2.2 niveles A y AA (incluye target-size)."""
     from axe_playwright_python.sync_playwright import Axe
@@ -46,7 +47,7 @@ def test_axe_wcag22aa_sin_violaciones(navegador, servidor, escenario):
     axe, hallazgos = Axe(), []
     for modo, tema in (("light", "light"), ("dark", "dark")):  # modo claro y oscuro (prefers-color-scheme)
         for ruta, correo, listo in todas(escenario):
-            for ancho in (360, 1366):
+            for ancho in (320, 1280):  # v2.4: extremos del rango 320–1280 px
                 contexto, pagina = _abrir(navegador, servidor, ruta, correo, listo,
                                           viewport={"width": ancho, "height": 900}, color_scheme=modo)
                 try:
@@ -138,7 +139,7 @@ def test_3_2_6_ayuda_en_el_mismo_lugar(navegador, servidor, escenario):
             contexto.close()
     contexto, pagina = _abrir(navegador, servidor, "/ayuda", None, "article")
     try:
-        assert pagina.locator("article section h2").count() == 6
+        assert pagina.locator("article section h2").count() == 12  # v2.4: + buscar, editar, videollamada, bloquear, normas e idioma
     finally:
         contexto.close()
 

@@ -10,9 +10,12 @@ Agregar un idioma es agregar web/i18n/<idioma>.json con las mismas claves y suma
 - Las claves bajo `js.` se envían al navegador (`catalogo_js`), donde las usa `Banca.t`.
 - `_api` (solo en los idiomas distintos de es-PE) traduce los mensajes de error de la API, que se escriben en
   español porque son el texto literal del SRS. Un mensaje sin traducción se devuelve tal cual.
+  v2.4: una clave de `_api` con {marcas} es una plantilla para mensajes con partes variables (la norma, el
+  campo, la fecha); cada parte se traduce a su vez si está en `_api` (p. ej. «N-01 Respeto: …»).
 - El contenido escrito por los usuarios nunca pasa por aquí: no se traduce.
 """
 import json
+import re
 from contextvars import ContextVar
 from functools import lru_cache
 from pathlib import Path
@@ -85,7 +88,27 @@ def traducir_api(mensaje: str, idioma: str | None = None) -> str:
     idioma = idioma or idioma_actual()
     if idioma == IDIOMA_ACTIVO:
         return mensaje
-    return _archivo(idioma).get("_api", {}).get(mensaje, mensaje)
+    api = _archivo(idioma).get("_api", {})
+    if mensaje in api:
+        return api[mensaje]
+    for patron, destino in _plantillas(idioma):
+        encontrado = patron.fullmatch(mensaje)
+        if encontrado:
+            partes = {k: traducir_api(v, idioma) for k, v in encontrado.groupdict().items()}
+            return destino.format(**partes)
+    return mensaje
+
+
+@lru_cache(maxsize=8)
+def _plantillas(idioma: str) -> list[tuple[re.Pattern, str]]:
+    """Claves de `_api` con {marcas}: «… la norma {norma}.» → expresión con un grupo por marca."""
+    salida = []
+    for origen, destino in _archivo(idioma).get("_api", {}).items():
+        if "{" not in origen:
+            continue
+        expresion = re.sub(r"\\\{(\w+)\\\}", r"(?P<\1>.+?)", re.escape(origen))
+        salida.append((re.compile(expresion, re.S), destino))
+    return salida
 
 
 def contexto_plantillas(_request) -> dict:

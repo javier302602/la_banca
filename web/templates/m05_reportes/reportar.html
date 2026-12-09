@@ -4,9 +4,10 @@
 {% block title %}{{ t("reportar.titulo_" ~ objeto) }}{% endblock %}
 {% block pagina %}reportar{% endblock %}
 
+{% from "parciales/migas.html" import migas with context %}
 {% block content %}
 <div class="contenedor-estrecho">
-  <p><a class="enlace-retorno" href="{{ volver }}">{{ t("reportar.volver") }}</a></p>
+  {{ migas([(t("reportar.volver"), volver, "enlace-retorno")], t("reportar.titulo_" ~ objeto)) }}
   <h1 class="h4 mb-3"><i class="bi bi-flag icono-titulo" aria-hidden="true"></i>{{ t("reportar.titulo_" ~ objeto) }}</h1>
   <div id="mensajes" role="status" aria-live="polite"></div>
   {# Contexto de lo que se reporta: reconocer sin recordar (ADR-019 hallazgo #19) #}
