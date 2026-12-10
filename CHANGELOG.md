@@ -7,6 +7,36 @@ El formato sigue [Keep a Changelog 1.1.0](https://keepachangelog.com/es-ES/1.1.0
 
 ## [Unreleased]
 
+## [2.6.0] - 2026-12-10
+
+Cambio de contraseña en el perfil, /perfil en dos columnas en escritorio y RN-47 sin excepciones.
+
+### Added
+
+- CU-31 «Cambiar la contraseña» (`PUT /api/cuentas/me/contrasena`), en la sección «Seguridad» de /perfil:
+  contraseña actual, nueva y confirmación (RN-30). Rechaza la actual incorrecta y una nueva igual a la actual.
+  Al cambiarla cierra las demás sesiones (la actual sigue abierta) y avisa por correo; si el aviso no sale, el cambio
+  queda hecho y el error va al log. En la v1.9 era V2 (LIM-10).
+- Límite de intentos: 5 contraseñas actuales incorrectas en 15 min bloquean el cambio hasta que pase la ventana
+  (`rate_limits`), más una regla general de 10 solicitudes cada 15 min por sesión.
+- `tests/e2e/navegador/test_perfil_v26.py`: diseño a 360, 768, 1024 y 1280 px, cambio de contraseña con dos
+  sesiones y bloqueo por intentos. axe y la prueba de legibilidad recorren cada sección del perfil.
+- `scripts/tomar_capturas.py --paginas`: capturas nuevas 15-perfil (también a 1280 px), 20-perfil-foto y
+  21-perfil-seguridad, en claro y oscuro.
+- Gestión de cambios 1.3: SC-26 a SC-28.
+
+### Changed
+
+- /perfil desde 1024 px: dos columnas, con una tarjeta fija (avatar, @nickname, «Ver mi perfil público» y menú de
+  secciones: Cuenta, Foto y biografía, Videollamada, Seguridad y Bloqueados) y la sección elegida a la derecha;
+  ancho máximo de 1100 px y campos en dos columnas desde 768 px. En celular sigue en una columna.
+- Los enlaces a «Completa tu perfil» (videollamada) y «Editar perfil» abren directamente su sección.
+
+### Fixed
+
+- RN-47: «Olvidé mi contraseña» responde siempre el mismo mensaje, aunque el correo no salga; el error queda solo
+  en el log (en la v2.5.0 respondía 503 y podía revelar que la cuenta existe).
+
 ## [2.5.0] - 2026-12-10
 
 Correo real con Gmail, guía para publicar en un servidor propio y especificación de requisitos v2.0.
@@ -270,7 +300,8 @@ MVP según el SRS v1.9 (136 RF, 50 RN y 38 RNF; ver `docs/auditoria_cumplimiento
 - **Operación:** respaldo con `mongodump` y workflow diario cifrado, prueba de carga con Locust, pruebas e2e en
   Chromium, Firefox y WebKit.
 
-[Unreleased]: https://example.invalid/la-banca/compare/v2.5.0...HEAD
+[Unreleased]: https://example.invalid/la-banca/compare/v2.6.0...HEAD
+[2.6.0]: https://example.invalid/la-banca/compare/v2.5.0...v2.6.0
 [2.5.0]: https://example.invalid/la-banca/compare/v2.4.1...v2.5.0
 [2.4.1]: https://example.invalid/la-banca/compare/v2.4.0...v2.4.1
 [2.4.0]: https://example.invalid/la-banca/compare/v2.3.0...v2.4.0

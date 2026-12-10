@@ -2,7 +2,7 @@
 
 Universidad Nacional Agraria de la Selva · Facultad de Ingeniería en Informática y Sistemas
 
-Línea base: SRS v1.9 (28/10/2026) · Sistema actual: v2.5.0 · Diciembre de 2026
+Línea base: SRS v1.9 (28/10/2026) · Sistema actual: v2.6.0 · Diciembre de 2026
 
 ## 1. Control de versiones del documento
 
@@ -13,6 +13,7 @@ Línea base: SRS v1.9 (28/10/2026) · Sistema actual: v2.5.0 · Diciembre de 202
 | 1.0 | 08/12/2026 | Primera versión: línea base SRS v1.9 y cambios hasta el software v2.3.0. | Equipo La Banca |
 | 1.1 | 09/12/2026 | SC-19 a SC-22 (software v2.4.0): moderación en 3 capas, bloqueo entre usuarios, edición breve, límites y búsqueda. | Equipo La Banca |
 | 1.2 | 10/12/2026 | SC-23 a SC-25 (software v2.4.1 y v2.5.0) y especificación de requisitos v2.0 con su Anexo E (sección 6). | Equipo La Banca |
+| 1.3 | 10/12/2026 | SC-26 a SC-28 (software v2.6.0): cambio de contraseña en el perfil, perfil en dos columnas y RN-47 sin excepciones. | Equipo La Banca |
 
 ## 2. Línea base
 
@@ -37,7 +38,7 @@ La misma v1.9 dejó fuera del MVP, entre otros: el emparejamiento aleatorio o ra
 
 ## 3. Registro de solicitudes de cambio
 
-Cada cambio se registró así: solicitud, análisis de los requisitos v1.9 que toca, decisión, implementación en un commit con sus pruebas y anotación en el CHANGELOG. Las fechas son las de los commits. El origen «Equipo» indica que la propuesta salió del grupo; «Sesión de clase» indica que el cambio aplica lo trabajado en esa sesión de la Unidad III. Los cambios de la v2.0.0 están detallados en docs/cambios_v2.md; su aprobación formal figura como pendiente en ese archivo (§5). Por eso los cambios de origen «Equipo» (SC-01 a SC-12 y SC-19 a SC-25) dicen «Equipo Grupo 6, pendiente» en la columna «Aprobado por»; los de origen «Sesión de clase» (SC-13 a SC-18) los aprobó el docente con la guía de la sesión.
+Cada cambio se registró así: solicitud, análisis de los requisitos v1.9 que toca, decisión, implementación en un commit con sus pruebas y anotación en el CHANGELOG. Las fechas son las de los commits. El origen «Equipo» indica que la propuesta salió del grupo; «Sesión de clase» indica que el cambio aplica lo trabajado en esa sesión de la Unidad III. Los cambios de la v2.0.0 están detallados en docs/cambios_v2.md; su aprobación formal figura como pendiente en ese archivo (§5). Por eso los cambios de origen «Equipo» (SC-01 a SC-12 y SC-19 a SC-28) dicen «Equipo Grupo 6, pendiente» en la columna «Aprobado por»; los de origen «Sesión de clase» (SC-13 a SC-18) los aprobó el docente con la guía de la sesión.
 
 **Tabla 3.** *Registro de solicitudes de cambio*
 
@@ -68,6 +69,9 @@ Cada cambio se registró así: solicitud, análisis de los requisitos v1.9 que t
 | SC-23 | 10/12/2026 | Equipo (plan de correcciones) | Texto mínimo de 13 px y prueba de legibilidad en modo claro y oscuro. | RNF-USA-04 | tokens.css y app.css; test_legibilidad.py. | Implementado | Equipo Grupo 6, pendiente | v2.4.1 · 659976f |
 | SC-24 | 10/12/2026 | Equipo | Correo real con Gmail: asunto claro, código grande, texto en español y aviso «No se pudo enviar el correo, intenta de nuevo» si el envío falla. | RF-AUT-28, RN-02 (nuevo RF-AUT-51) | sender.py, CU-01, CU-17 y CU-18; scripts/probar_correo.py; test_correo y test_correo_no_enviado. | Implementado | Equipo Grupo 6, pendiente | v2.5.0 · f7e53f5 |
 | SC-25 | 10/12/2026 | Equipo | Guía de producción con dos formas de publicar (dominio con Caddy o túnel de Cloudflare sin dominio), TURN opcional y verificador del .env. | RNF-SEG-03, RNF-DIS-02 | PRODUCCION.md, docker-compose.yml y verificar_produccion.py; test_verificar_produccion. | Implementado | Equipo Grupo 6, pendiente | v2.5.0 · c41dcac |
+| SC-26 | 10/12/2026 | Equipo | Cambiar la contraseña desde el perfil (CU-31): contraseña actual, nueva y confirmación (RN-30); cierra las demás sesiones, avisa por correo y bloquea 15 min tras 5 contraseñas actuales incorrectas. | LIM-10 y sección 2.2 (V2: cambiar contraseña desde la sesión); RN-30 se mantiene | m01 cu31 y regla «contrasena» en aspectos.py; test_handler de cu31 y test_perfil_v26. | Implementado | Equipo Grupo 6, pendiente | v2.6.0 |
+| SC-27 | 10/12/2026 | Equipo | /perfil en dos columnas desde 1024 px: tarjeta fija con avatar, @nickname y menú de secciones; ancho máximo de 1100 px y campos en dos columnas. | RNF-USA-02, RNF-USA-04 | editar_nickname.html, perfiles.js y app.css; test_perfil_v26, axe y legibilidad por sección; capturas 15, 20 y 21. | Implementado | Equipo Grupo 6, pendiente | v2.6.0 |
+| SC-28 | 10/12/2026 | Equipo | «Olvidé mi contraseña» responde siempre el mismo mensaje, aunque el correo no salga; el error va solo al log. | RN-47 (se cumple sin excepciones; RF-AUT-51 queda solo para el registro) | cu18 handler; test_recuperacion_responde_igual_si_el_correo_no_sale. | Implementado | Equipo Grupo 6, pendiente | v2.6.0 |
 
 *Nota. Fechas y commits tomados de git log. El detalle de SC-01 a SC-05 está en docs/cambios_v2.md; el de SC-13 a SC-18, en los ADR de docs/unidad3; el de SC-19 a SC-22, en ADR-024 y en docs/cambios_v2.md §6; el de SC-24 y SC-25, en despliegue/PRODUCCION.md. «Aprobado por»: sin acta de aprobación del equipo, la fecha queda «pendiente»; para las sesiones se usa la fecha del entregable de la sesión (revisión por pares de S17 a S20, ADR-021 y ADR-023).*
 
@@ -101,8 +105,9 @@ Cifras tomadas del Anexo E de la especificación v2.0 (docs/La_Banca_Especificac
 | v2.2.0 → v2.3.0 | 08/12/2026 | 3 | 81 | +2728 / −188 |
 | v2.3.0 → v2.4.0 | 09/12/2026 | 6 | 229 | +2853 / −311 |
 | v2.4.0 → v2.4.1 | 10/12/2026 | 4 | 127 | +157 / −14 |
-| v2.4.1 → v2.5.0 | 10/12/2026 | 2 | 19 | +353 / −61 |
-| v1.0.0 → v2.5.0 (total de cambios) | — | 44 | 607 | +22810 / −1180 |
+| v2.4.1 → v2.5.0 | 10/12/2026 | 3 | 24 | +415 / −88 |
+| v2.5.0 → v2.6.0 | 10/12/2026 | 1 | 51 | +682 / −145 |
+| v1.0.0 → v2.6.0 (total de cambios) | — | 46 | 634 | +23390 / −1188 |
 
 *Nota. Calculado con git rev-list --count y git diff --shortstat entre tags.*
 
@@ -120,10 +125,11 @@ Cifras tomadas del Anexo E de la especificación v2.0 (docs/La_Banca_Especificac
 | v2.4.0 | 616 | 336 |
 | v2.4.1 | 616 | 345 |
 | v2.5.0 | 623 | 351 |
+| v2.6.0 | 633 | 366 |
 
 *Nota. pytest --collect-only en cada tag. Los e2e de navegador se cuentan por motor (Chromium, Firefox y WebKit).*
 
-Entre la línea base y la v2.5.0 las pruebas unitarias crecen de 345 a 623 (+81 %) y las e2e de 110 a 351. Cada solicitud de la sección 3 tiene al menos un archivo de prueba propio.
+Entre la línea base y la v2.6.0 las pruebas unitarias crecen de 345 a 633 (+83 %) y las e2e de 110 a 366. Cada solicitud de la sección 3 tiene al menos un archivo de prueba propio.
 
 ## 5. Matriz resumen
 
@@ -152,6 +158,9 @@ Entre la línea base y la v2.5.0 las pruebas unitarias crecen de 345 a 623 (+81 
 | SC-23 Texto mínimo y legibilidad | RNF-USA-04 | v2.4.1 | test_legibilidad.py |
 | SC-24 Correo real | RF-AUT-28, RN-02 | v2.5.0 | test_correo.py, test_correo_no_enviado.py, probar_correo.py |
 | SC-25 Guía de producción | RNF-SEG-03 | v2.5.0 | test_verificar_produccion.py, PRODUCCION.md |
+| SC-26 Cambiar contraseña | LIM-10, sección 2.2 | v2.6.0 | cu31 test_handler.py, test_perfil_v26.py |
+| SC-27 Perfil en dos columnas | RNF-USA-02, RNF-USA-04 | v2.6.0 | test_perfil_v26.py, test_wcag22.py, test_legibilidad.py |
+| SC-28 RN-47 sin excepciones | RN-47 | v2.6.0 | cu18 test_handler.py |
 
 ## 6. Especificación de requisitos v2.0
 
@@ -160,5 +169,5 @@ Los puntos que la versión 1.1 de este documento proponía revisar se aplicaron 
 Quedan pendientes para una revisión posterior:
 
 - Criterios de aceptación (sección 7) y matrices de trazabilidad (sección 8) de los requisitos nuevos: hoy se verifican con las pruebas automatizadas de cada SC.
-- RN-47 (la recuperación no revela si existe la cuenta) frente a RF-AUT-51: si el correo no sale, el aviso de error puede indicar que la cuenta existe. Debe decidirse cuál prevalece.
+- Para la v2.1 de la especificación: agregar CU-31 y sus RF (RF-AUT-52 a 55), retirar LIM-10 y sacar «cambiar contraseña desde la sesión» de la sección 2.2 (SC-26); precisar que RF-AUT-51 aplica solo al registro y al reenvío del código, porque la recuperación sigue RN-47 (SC-28).
 - Aprobación formal del equipo para los cambios de origen «Equipo» (columna «Aprobado por»).
