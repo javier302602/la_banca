@@ -143,7 +143,7 @@ Si el servidor está detrás de un router o en una red que no permite abrir los 
 1. En Cloudflare Zero Trust → **Networks → Tunnels → Create a tunnel** (tipo *Cloudflared*). Copia el **token**.
 2. En el túnel, agrega un **Public hostname**: `banca.tu-dominio` → servicio `http://app:8000`.
    (Cloudflare termina el HTTPS y envía `X-Forwarded-Proto: https`, así que Caddy no es necesario.)
-3. En `.env`: `CLOUDFLARE_TUNNEL_TOKEN=<token>`, `COMPOSE_PROFILES=prod,tunel`,
+3. En `.env`: `CLOUDFLARE_TUNNEL_TOKEN=<token>`, `CLOUDFLARED_COMANDO=tunnel --no-autoupdate run`, `COMPOSE_PROFILES=prod,tunel`,
    `APP_BASE_URL=https://banca.tu-dominio`. Deja `PUERTO_HTTP`/`PUERTO_HTTPS` en puertos libres (p. ej. 8080/8443):
    Caddy seguirá sirviendo en local.
 4. `docker compose up -d`. El servicio `cloudflared` mantiene el túnel abierto.

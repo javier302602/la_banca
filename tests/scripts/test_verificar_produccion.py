@@ -59,3 +59,24 @@ def test_lee_comillas_y_comentarios(tmp_path):
     archivo = tmp_path / "x.env"
     archivo.write_text('# comentario\nSMTP_FROM="La Banca <a@b.pe>"\n\nVACIA=\n', encoding="utf-8")
     assert v.leer_env(archivo) == {"SMTP_FROM": "La Banca <a@b.pe>", "VACIA": ""}
+
+
+def test_forma_b_quick_tunnel_sin_dominio_ni_puertos():
+    """Forma B: perfil tunel sin token; no exige dominio, 80/443 ni ACME; avisa de la dirección trycloudflare."""
+    env = {**BUENO, "COMPOSE_PROFILES": "prod,tunel", "SITIO": "localhost", "PUERTO_HTTP": "8080",
+           "PUERTO_HTTPS": "8443", "ACME_EMAIL": "", "APP_BASE_URL": "https://tres-palabras-x.trycloudflare.com"}
+    del env["WEBRTC_TURN_URL"]
+    errores, avisos = v.revisar(env)
+    assert errores == [] and any("Quick Tunnel" in a for a in avisos)
+
+
+def test_forma_b_con_token_exige_token_y_dominio():
+    env = {**BUENO, "COMPOSE_PROFILES": "prod,tunel", "CLOUDFLARED_COMANDO": "tunnel --no-autoupdate run",
+           "PUERTO_HTTP": "8080", "PUERTO_HTTPS": "8443"}
+    errores, _ = v.revisar(env)
+    assert [e.split(":")[0] for e in errores] == ["CLOUDFLARE_TUNNEL_TOKEN"]
+
+
+def test_gmail_avisa_del_limite_diario():
+    _, avisos = v.revisar({**BUENO, "SMTP_HOST": "smtp.gmail.com"})
+    assert any("500 correos" in a for a in avisos)

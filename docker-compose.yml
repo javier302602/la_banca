@@ -133,12 +133,15 @@ services:
     ports:
       - "127.0.0.1:${PUERTO_MAILPIT:-8025}:8025"
 
-  # Opcional: publicar sin abrir puertos (ver docs/DESPLIEGUE.md, «Acceso sin abrir puertos»)
+  # Opcional: publicar sin dominio y sin abrir puertos (despliegue/PRODUCCION.md, forma B).
+  # Por omisión es un «Quick Tunnel»: dirección https://<palabras>.trycloudflare.com que sale en los logs y cambia
+  # si este contenedor se reinicia. Con dominio en Cloudflare: CLOUDFLARED_COMANDO="tunnel --no-autoupdate run" y
+  # CLOUDFLARE_TUNNEL_TOKEN (docs/DESPLIEGUE.md §8).
   cloudflared:
     <<: *reinicio
     profiles: ["tunel"]
     image: cloudflare/cloudflared:2026.10.7
-    command: ["tunnel", "--no-autoupdate", "run"]
+    command: ${CLOUDFLARED_COMANDO:-tunnel --no-autoupdate --url http://app:8000}
     environment:
       TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:-}
     depends_on:

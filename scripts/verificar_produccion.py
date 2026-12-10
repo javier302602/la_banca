@@ -47,15 +47,25 @@ def revisar(env: dict[str, str]) -> tuple[list[str], list[str]]:
     perfiles = {p.strip() for p in v("COMPOSE_PROFILES").split(",") if p.strip()}
     exigir("COMPOSE_PROFILES", "prod" in perfiles and "dev" not in perfiles, "debe incluir «prod» y no «dev»")
 
-    # Dominio, HTTPS y cookies
+    # Forma de publicar (despliegue/PRODUCCION.md): A = dominio propio con Caddy; B = túnel de Cloudflare
     sitio = v("SITIO")
-    exigir("SITIO", bool(re.fullmatch(r"[a-z0-9-]+(\.[a-z0-9-]+)+", sitio)) and not re.fullmatch(r"[\d.]+", sitio),
-           "debe ser el dominio real (p. ej. banca.unas.edu.pe), no localhost ni una IP")
-    exigir("APP_BASE_URL", v("APP_BASE_URL") == f"https://{sitio}", f"debe ser exactamente https://{sitio or '<SITIO>'}")
+    tunel = "tunel" in perfiles
+    tunel_con_token = tunel and "run" in v("CLOUDFLARED_COMANDO").split()
     exigir("COOKIE_SECURE", v("COOKIE_SECURE").lower() == "true", "debe ser true")
-    exigir("PUERTO_HTTP", v("PUERTO_HTTP") == "80", "debe ser 80 (Let's Encrypt lo necesita)")
-    exigir("PUERTO_HTTPS", v("PUERTO_HTTPS") == "443", "debe ser 443")
-    exigir("ACME_EMAIL", bool(CORREO.match(v("ACME_EMAIL"))), "pon un correo para los avisos de Let's Encrypt")
+    if tunel and not tunel_con_token:      # B: Quick Tunnel, sin dominio ni puertos abiertos
+        url = v("APP_BASE_URL")
+        if not re.fullmatch(r"https://[a-z0-9-]+\.trycloudflare\.com", url):
+            avisos.append("APP_BASE_URL: con el Quick Tunnel pon la dirección https://….trycloudflare.com que sale en "
+                          "«dc logs cloudflared» y reinicia la app (los enlaces de los correos la usan)")
+        avisos.append("Quick Tunnel: la dirección cambia si se reinicia cloudflared; para algo estable usa la forma A")
+    else:                                  # A (o túnel con token y dominio en Cloudflare)
+        exigir("SITIO", bool(re.fullmatch(r"[a-z0-9-]+(\.[a-z0-9-]+)+", sitio)) and not re.fullmatch(r"[\d.]+", sitio),
+               "debe ser el dominio real (p. ej. banca.unas.edu.pe), no localhost ni una IP")
+        exigir("APP_BASE_URL", v("APP_BASE_URL") == f"https://{sitio}", f"debe ser exactamente https://{sitio or '<SITIO>'}")
+        if not tunel:
+            exigir("PUERTO_HTTP", v("PUERTO_HTTP") == "80", "debe ser 80 (Let's Encrypt lo necesita)")
+            exigir("PUERTO_HTTPS", v("PUERTO_HTTPS") == "443", "debe ser 443")
+            exigir("ACME_EMAIL", bool(CORREO.match(v("ACME_EMAIL"))), "pon un correo para los avisos de Let's Encrypt")
 
     # Correo real
     exigir("EMAIL_SENDER", v("EMAIL_SENDER") == "smtp", "debe ser smtp")
@@ -66,6 +76,8 @@ def revisar(env: dict[str, str]) -> tuple[list[str], list[str]]:
     exigir("SMTP_USER", bool(v("SMTP_USER")), "falta el usuario del buzón")
     exigir("SMTP_PASSWORD", bool(v("SMTP_PASSWORD")), "falta la contraseña del buzón")
     exigir("SMTP_FROM", "@" in v("SMTP_FROM") and "localhost" not in v("SMTP_FROM"), "pon el remitente real")
+    if v("SMTP_HOST") == "smtp.gmail.com":
+        avisos.append("Gmail: usa una contraseña de aplicación y recuerda el límite de unos 500 correos al día")
 
     # Claves (sin mostrarlas)
     for nombre in ("STORAGE_ACCESS_KEY", "STORAGE_SECRET_KEY", "CRON_SECRET"):
@@ -92,7 +104,9 @@ def revisar(env: dict[str, str]) -> tuple[list[str], list[str]]:
 
     # Videollamada: TURN propio (perfil turn) o externo
     if "turn" in perfiles:
-        exigir("WEBRTC_TURN_URL", v("WEBRTC_TURN_URL").startswith(f"turn:{sitio}"), f"con el perfil turn: turn:{sitio or '<SITIO>'}:3478")
+        destino_turn = v("WEBRTC_TURN_IP_EXTERNA") if tunel and not tunel_con_token else sitio
+        exigir("WEBRTC_TURN_URL", bool(destino_turn) and v("WEBRTC_TURN_URL").startswith(f"turn:{destino_turn}"),
+               f"con el perfil turn: turn:{destino_turn or '<SITIO o IP pública>'}:3478")
         exigir("WEBRTC_TURN_USUARIO", bool(re.fullmatch(r"[A-Za-z0-9_.-]{3,}", v("WEBRTC_TURN_USUARIO"))),
                "falta (letras, dígitos, punto, guion)")
         exigir("WEBRTC_TURN_CLAVE", bool(re.fullmatch(r"[A-Za-z0-9]{16,}", v("WEBRTC_TURN_CLAVE"))),
@@ -102,8 +116,8 @@ def revisar(env: dict[str, str]) -> tuple[list[str], list[str]]:
     elif not v("WEBRTC_TURN_URL"):
         avisos.append("Sin TURN: la videollamada puede fallar entre redes móviles o institucionales (perfil «turn»)")
 
-    if "tunel" in perfiles:
-        exigir("CLOUDFLARE_TUNNEL_TOKEN", bool(v("CLOUDFLARE_TUNNEL_TOKEN")), "falta con el perfil tunel")
+    if tunel_con_token:
+        exigir("CLOUDFLARE_TUNNEL_TOKEN", bool(v("CLOUDFLARE_TUNNEL_TOKEN")), "falta con CLOUDFLARED_COMANDO=… run")
     if v("WEB_WORKERS") and not v("WEB_WORKERS").isdigit():
         errores.append("WEB_WORKERS: debe ser un número")
     return errores, avisos
