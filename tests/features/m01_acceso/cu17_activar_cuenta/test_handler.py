@@ -103,3 +103,16 @@ def test_reenvio_misma_respuesta_si_no_hay_cuenta_pendiente():
     for direccion in (CORREO, "nadie@unas.edu.pe"):
         assert asyncio.run(h.reenviar(ReenviarActivacionRequest(correo=direccion))).mensaje == MSG_REENVIO
     assert correo.enviados == []
+
+
+def test_reenvio_avisa_si_el_correo_no_sale():
+    """v2.5: «No se pudo enviar el correo, intenta de nuevo» (503) en vez de un mensaje de éxito falso."""
+    from app.shared.domain.errors import CorreoNoEnviado
+    h, *_, correo, _codigo, _cid = _escenario()
+
+    async def falla(*_):
+        raise ConnectionError("smtp caído")
+
+    correo.enviar_activacion = falla
+    with pytest.raises(CorreoNoEnviado):
+        asyncio.run(h.reenviar(ReenviarActivacionRequest(correo=CORREO)))

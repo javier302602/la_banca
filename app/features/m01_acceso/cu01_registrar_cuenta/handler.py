@@ -23,7 +23,7 @@ from app.shared.domain.entities import (
     EstadoCuenta,
     Estudiante,
 )
-from app.shared.domain.errors import Conflicto, ErrorValidacion
+from app.shared.domain.errors import Conflicto, CorreoNoEnviado, ErrorValidacion
 from app.shared.domain.reglas import correo_del_dominio
 
 from .request import MensajeResponse, RegistrarCuentaRequest
@@ -78,7 +78,7 @@ class RegistrarCuentaHandler:
             activacion=EnlaceUnUso(codigo_hash, ahora + VIGENCIA_CODIGO_ACTIVACION, [ahora]),
         )
         try:
-            await self._cuentas.crear(estudiante)
+            estudiante_id = await self._cuentas.crear(estudiante)
         except Conflicto as error:  # carrera con otro registro simultáneo
             if error.codigo == "nickname_duplicado":
                 raise Conflicto(MSG_NICKNAME_OCUPADO, codigo="nickname_ocupado", campo="nickname") from None
@@ -86,6 +86,8 @@ class RegistrarCuentaHandler:
 
         try:
             await self._correo.enviar_activacion(body.correo, body.nickname, codigo)
-        except Exception:  # E3: la cuenta queda pendiente; se puede pedir un nuevo código (CU-17 A1)
+        except Exception:  # v2.5: sin correo no hay cómo activar; se borra la cuenta para poder registrarse de nuevo
             log.exception("No se pudo enviar el correo de activación")
+            await self._cuentas.eliminar(estudiante_id)
+            raise CorreoNoEnviado() from None
         return MensajeResponse(mensaje=MSG_EXITO)

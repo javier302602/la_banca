@@ -12,3 +12,5 @@ forwarded_allow_ips = os.environ.get("FORWARDED_ALLOW_IPS", "*")
 accesslog = "-"
 errorlog = "-"
 loglevel = os.environ.get("NIVEL_LOG", "info")
+# gunicorn 26 abre un socket de control en ~/.gunicorn; el usuario «banca» no tiene home: se desactiva (no se usa)
+control_socket_disable = True

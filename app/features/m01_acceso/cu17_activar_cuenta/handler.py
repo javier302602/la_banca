@@ -20,7 +20,7 @@ from app.shared.domain.entities import (
     EstadoCuenta,
     PropositoEnlace,
 )
-from app.shared.domain.errors import ErrorValidacion, NoDisponible
+from app.shared.domain.errors import CorreoNoEnviado, ErrorValidacion, NoDisponible
 
 from .request import ActivarCuentaRequest, MensajeResponse, ReenviarActivacionRequest
 
@@ -79,4 +79,5 @@ class ActivarCuentaHandler:
             await self._correo.enviar_activacion(estudiante.correo_institucional, estudiante.nickname, codigo)
         except Exception:
             log.exception("No se pudo enviar el código de activación")
+            raise CorreoNoEnviado() from None
         return MensajeResponse(mensaje=MSG_REENVIO)

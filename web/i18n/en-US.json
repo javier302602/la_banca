@@ -86,7 +86,8 @@
     "La publicación no existe": "The post does not exist",
     "Solo puedes editar una publicación activa durante los primeros 15 minutos": "You can only edit an active post during the first 15 minutes",
     "Elige una norma de la lista (N-01 a N-08)": "Choose a rule from the list (N-01 to N-08)",
-    "No hay publicaciones que coincidan con tu búsqueda": "No posts match your search"
+    "No hay publicaciones que coincidan con tu búsqueda": "No posts match your search",
+    "No se pudo enviar el correo, intenta de nuevo": "We couldn't send the email. Please try again."
   },
   "app": {
     "nombre": "La Banca",

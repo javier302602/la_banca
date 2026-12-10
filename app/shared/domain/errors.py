@@ -51,3 +51,16 @@ class NoDisponible(ErrorDominio):
 class DemasiadosIntentos(ErrorDominio):
     status = 429
     codigo = "demasiados_intentos"
+
+
+MSG_CORREO_NO_ENVIADO = "No se pudo enviar el correo, intenta de nuevo"
+
+
+class CorreoNoEnviado(ErrorDominio):
+    """El servidor de correo no aceptó el envío (SMTP caído, clave inválida o límite diario de Gmail)."""
+
+    status = 503
+    codigo = "correo_no_enviado"
+
+    def __init__(self) -> None:
+        super().__init__(MSG_CORREO_NO_ENVIADO)

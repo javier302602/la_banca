@@ -8,7 +8,7 @@ from pydantic import ValidationError
 from app.features.m01_acceso.cu01_registrar_cuenta.handler import RegistrarCuentaHandler
 from app.features.m01_acceso.cu01_registrar_cuenta.request import RegistrarCuentaRequest
 from app.shared.domain.entities import EstadoCuenta
-from app.shared.domain.errors import Conflicto, ErrorValidacion
+from app.shared.domain.errors import Conflicto, CorreoNoEnviado, ErrorValidacion
 from tests.fakes import (FakeAccountRepository, FakeClock, FakeConfig, FakeEmailSender, FakePasswordHasher,
                          SecureTokenService, estudiante)
 
@@ -91,12 +91,16 @@ def test_validaciones_del_dto():
         _req(contrasena="soloLetras", confirmacion="soloLetras")
 
 
-def test_fallo_al_enviar_correo_deja_cuenta_pendiente():
+def test_fallo_al_enviar_correo_avisa_y_no_deja_la_cuenta():
+    """v2.5: si el correo no sale, se avisa «No se pudo enviar el correo…» y se borra la cuenta para reintentar."""
     h, repo, correo, _ = _handler()
 
     async def falla(*_):
         raise ConnectionError("smtp caído")
 
     correo.enviar_activacion = falla
+    with pytest.raises(CorreoNoEnviado, match="No se pudo enviar el correo, intenta de nuevo") as error:
+        asyncio.run(h.handle(_req()))
+    assert error.value.status == 503 and repo.cuentas == {}
+    del correo.enviar_activacion                      # el servidor de correo vuelve: el reintento funciona
     assert asyncio.run(h.handle(_req())).mensaje.startswith("Te enviamos un código")
-    assert len(repo.cuentas) == 1

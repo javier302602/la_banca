@@ -78,3 +78,16 @@ def test_valida_nueva_contrasena():
         RestablecerContrasenaRequest(token="t", contrasena="nueva1234", confirmacion="nueva12345")
     with pytest.raises(ValidationError, match="8 a 64"):
         RestablecerContrasenaRequest(token="t", contrasena="a1", confirmacion="a1")
+
+
+def test_recuperacion_avisa_si_el_correo_no_sale():
+    """v2.5: si el correo no sale se avisa (503) y el error queda en el log."""
+    from app.shared.domain.errors import CorreoNoEnviado
+    h, _repo, _reloj, correo, _cid = _escenario()
+
+    async def falla(*_):
+        raise ConnectionError("smtp caído")
+
+    correo.enviar_recuperacion = falla
+    with pytest.raises(CorreoNoEnviado):
+        _solicitar(h)

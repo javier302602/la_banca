@@ -16,7 +16,7 @@ from app.shared.domain.entities import (
     EstadoCuenta,
     PropositoEnlace,
 )
-from app.shared.domain.errors import NoDisponible
+from app.shared.domain.errors import CorreoNoEnviado, NoDisponible
 
 from .request import MensajeResponse, RestablecerContrasenaRequest, SolicitarRecuperacionRequest
 
@@ -54,6 +54,7 @@ class RecuperarContrasenaHandler:
                                                    f"{self._url_base}/restablecer?token={token}")
         except Exception:
             log.exception("No se pudo enviar el correo de recuperación")
+            raise CorreoNoEnviado() from None
         return MensajeResponse(mensaje=MSG_SOLICITUD)
 
     async def restablecer(self, body: RestablecerContrasenaRequest) -> MensajeResponse:
