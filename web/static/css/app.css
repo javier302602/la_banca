@@ -144,6 +144,7 @@ main h1, main h1.h4 { font-size: var(--lb-fuente-tamano-lg); line-height: var(--
                 --tipo-borde: var(--lb-color-ofrezco-borde); }
 .tipo-ACTIVIDAD { --tipo-fondo: var(--lb-color-actividad-fondo); --tipo-texto: var(--lb-color-actividad-texto);
                   --tipo-borde: var(--lb-color-actividad-borde); }
+.badge { --bs-badge-font-size: var(--lb-fuente-tamano-xs); }  /* Bootstrap usa 0,75em (12 px): mínimo 13 px (v2.4.1) */
 .badge.etiqueta-tipo { background: var(--tipo-fondo, var(--lb-color-borde)); color: var(--tipo-texto, var(--lb-color-texto));
                        border-radius: var(--lb-radio-pildora); padding: var(--lb-espacio-1) var(--lb-espacio-2); }
 .badge.etiqueta-propia { background: var(--lb-color-superficie); color: var(--lb-color-primario);

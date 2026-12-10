@@ -61,7 +61,7 @@
   /* Tipografía */
   /* font-family: Inter si está instalada (no se descarga); si no, la fuente del sistema */
   --lb-fuente-familia-base: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --lb-fuente-tamano-xs: 0.75rem;          /* 12 px: horas, insignias */
+  --lb-fuente-tamano-xs: 0.8125rem;        /* 13 px: horas, insignias (mínimo legible, v2.4.1) */
   --lb-fuente-tamano-sm: 0.875rem;         /* 14 px: texto secundario */
   --lb-fuente-tamano-base: 1rem;           /* 16 px: texto y campos */
   --lb-fuente-tamano-lg: 1.25rem;          /* 20 px: títulos de página (móvil) */

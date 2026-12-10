@@ -7,6 +7,22 @@ El formato sigue [Keep a Changelog 1.1.0](https://keepachangelog.com/es-ES/1.1.0
 
 ## [Unreleased]
 
+## [2.4.1] - 2026-12-10
+
+Legibilidad en modo claro y oscuro.
+
+### Fixed
+
+- Ningún texto baja de 13 px: `--lb-fuente-tamano-xs` pasa de 12 a 13 px (horas, estado de los mensajes) y las
+  insignias de Bootstrap (0,75 em = 12 px) usan ese token (etiquetas de tipo y «Tu publicación»).
+
+### Added
+
+- `tests/e2e/navegador/test_legibilidad.py`: en todas las páginas, en modo claro y oscuro y a 360 y 1280 px,
+  comprueba que campos, selects, textareas y botones tengan contraste ≥ 4,5:1 sobre su fondo real, que los
+  placeholders también lo tengan y que ningún texto visible mida menos de 13 px; incluye un caso de control del detector.
+- Entregable 3 y adenda de los Entregables 1 y 2 en `docs/entregables/`, con el enlace al prototipo interactivo (S22).
+
 ## [2.4.0] - 2026-12-08
 
 Moderación en 3 capas, reglas de red social y aspectos transversales (ADR-024), según el plan de correcciones.
@@ -224,7 +240,8 @@ MVP según el SRS v1.9 (136 RF, 50 RN y 38 RNF; ver `docs/auditoria_cumplimiento
 - **Operación:** respaldo con `mongodump` y workflow diario cifrado, prueba de carga con Locust, pruebas e2e en
   Chromium, Firefox y WebKit.
 
-[Unreleased]: https://example.invalid/la-banca/compare/v2.4.0...HEAD
+[Unreleased]: https://example.invalid/la-banca/compare/v2.4.1...HEAD
+[2.4.1]: https://example.invalid/la-banca/compare/v2.4.0...v2.4.1
 [2.4.0]: https://example.invalid/la-banca/compare/v2.3.0...v2.4.0
 [2.3.0]: https://example.invalid/la-banca/compare/v2.2.0...v2.3.0
 [2.2.0]: https://example.invalid/la-banca/compare/v2.1.0...v2.2.0
