@@ -2,7 +2,7 @@
 
 Universidad Nacional Agraria de la Selva · Facultad de Ingeniería en Informática y Sistemas
 
-Línea base: SRS v1.9 (28/10/2026) · Sistema actual: v2.4.0 · Diciembre de 2026
+Línea base: SRS v1.9 (28/10/2026) · Sistema actual: v2.5.0 · Diciembre de 2026
 
 ## 1. Control de versiones del documento
 
@@ -12,6 +12,7 @@ Línea base: SRS v1.9 (28/10/2026) · Sistema actual: v2.4.0 · Diciembre de 202
 | --- | --- | --- | --- |
 | 1.0 | 08/12/2026 | Primera versión: línea base SRS v1.9 y cambios hasta el software v2.3.0. | Equipo La Banca |
 | 1.1 | 09/12/2026 | SC-19 a SC-22 (software v2.4.0): moderación en 3 capas, bloqueo entre usuarios, edición breve, límites y búsqueda. | Equipo La Banca |
+| 1.2 | 10/12/2026 | SC-23 a SC-25 (software v2.4.1 y v2.5.0) y especificación de requisitos v2.0 con su Anexo E (sección 6). | Equipo La Banca |
 
 ## 2. Línea base
 
@@ -36,7 +37,7 @@ La misma v1.9 dejó fuera del MVP, entre otros: el emparejamiento aleatorio o ra
 
 ## 3. Registro de solicitudes de cambio
 
-Cada cambio se registró así: solicitud, análisis de los requisitos v1.9 que toca, decisión, implementación en un commit con sus pruebas y anotación en el CHANGELOG. Las fechas son las de los commits. El origen «Equipo» indica que la propuesta salió del grupo; «Sesión de clase» indica que el cambio aplica lo trabajado en esa sesión de la Unidad III. Los cambios de la v2.0.0 están detallados en docs/cambios_v2.md; su aprobación formal figura como pendiente en ese archivo (§5). Por eso los cambios de origen «Equipo» (SC-01 a SC-12 y SC-19 a SC-22) dicen «Equipo Grupo 6, pendiente» en la columna «Aprobado por»; los de origen «Sesión de clase» (SC-13 a SC-18) los aprobó el docente con la guía de la sesión.
+Cada cambio se registró así: solicitud, análisis de los requisitos v1.9 que toca, decisión, implementación en un commit con sus pruebas y anotación en el CHANGELOG. Las fechas son las de los commits. El origen «Equipo» indica que la propuesta salió del grupo; «Sesión de clase» indica que el cambio aplica lo trabajado en esa sesión de la Unidad III. Los cambios de la v2.0.0 están detallados en docs/cambios_v2.md; su aprobación formal figura como pendiente en ese archivo (§5). Por eso los cambios de origen «Equipo» (SC-01 a SC-12 y SC-19 a SC-25) dicen «Equipo Grupo 6, pendiente» en la columna «Aprobado por»; los de origen «Sesión de clase» (SC-13 a SC-18) los aprobó el docente con la guía de la sesión.
 
 **Tabla 3.** *Registro de solicitudes de cambio*
 
@@ -64,27 +65,28 @@ Cada cambio se registró así: solicitud, análisis de los requisitos v1.9 que t
 | SC-20 | 08/12/2026 | Equipo (plan de correcciones) | Bloqueo entre usuarios (CU-30): sin feed, detalle, chat ni videollamada entre las dos personas. | Sección 2.2 (V2: bloquear usuarios) | m07 cu30 y social.py; test_bloqueo_entre_usuarios; ADR-024. | Implementado según ADR-024 | Equipo Grupo 6, pendiente | v2.4.0 · e79d704 |
 | SC-21 | 08/12/2026 | Equipo (plan de correcciones) | Edición de la publicación durante 15 min (CU-29), anti-duplicados, mensajes repetidos y límite de solicitudes. | Sección 2.2 (V2: editar publicación); RF-PUB-11 se mantiene (no extiende ni reactiva) | cu29 y aspectos.py; test_v24_unitarias y test_v24_moderacion; ADR-024. | Implementado según ADR-024 | Equipo Grupo 6, pendiente | v2.4.0 · e79d704 |
 | SC-22 | 08/12/2026 | Equipo (plan de correcciones) | Búsqueda de texto en el feed, migas de pan, vista previa del video, ayuda ampliada y mensajes de moderación en en-US. | PA-34 y sección 2.2 (V2: búsqueda por texto), RF-FED-16, RF-FED-17, RNF-USA-05 | cu08, feed.js e i18n.py; test_v24_bloque2 y test_i18n_moderacion; ADR-024. | Implementado según ADR-024 | Equipo Grupo 6, pendiente | v2.4.0 · 0d66728 |
+| SC-23 | 10/12/2026 | Equipo (plan de correcciones) | Texto mínimo de 13 px y prueba de legibilidad en modo claro y oscuro. | RNF-USA-04 | tokens.css y app.css; test_legibilidad.py. | Implementado | Equipo Grupo 6, pendiente | v2.4.1 · 659976f |
+| SC-24 | 10/12/2026 | Equipo | Correo real con Gmail: asunto claro, código grande, texto en español y aviso «No se pudo enviar el correo, intenta de nuevo» si el envío falla. | RF-AUT-28, RN-02 (nuevo RF-AUT-51) | sender.py, CU-01, CU-17 y CU-18; scripts/probar_correo.py; test_correo y test_correo_no_enviado. | Implementado | Equipo Grupo 6, pendiente | v2.5.0 · f7e53f5 |
+| SC-25 | 10/12/2026 | Equipo | Guía de producción con dos formas de publicar (dominio con Caddy o túnel de Cloudflare sin dominio), TURN opcional y verificador del .env. | RNF-SEG-03, RNF-DIS-02 | PRODUCCION.md, docker-compose.yml y verificar_produccion.py; test_verificar_produccion. | Implementado | Equipo Grupo 6, pendiente | v2.5.0 · c41dcac |
 
-*Nota. Fechas y commits tomados de git log. El detalle de SC-01 a SC-05 está en docs/cambios_v2.md; el de SC-13 a SC-18, en los ADR de docs/unidad3; el de SC-19 a SC-22, en ADR-024 y en docs/cambios_v2.md §6. «Aprobado por»: sin acta de aprobación del equipo, la fecha queda «pendiente»; para las sesiones se usa la fecha del entregable de la sesión (revisión por pares de S17 a S20, ADR-021 y ADR-023).*
+*Nota. Fechas y commits tomados de git log. El detalle de SC-01 a SC-05 está en docs/cambios_v2.md; el de SC-13 a SC-18, en los ADR de docs/unidad3; el de SC-19 a SC-22, en ADR-024 y en docs/cambios_v2.md §6; el de SC-24 y SC-25, en despliegue/PRODUCCION.md. «Aprobado por»: sin acta de aprobación del equipo, la fecha queda «pendiente»; para las sesiones se usa la fecha del entregable de la sesión (revisión por pares de S17 a S20, ADR-021 y ADR-023).*
 
 ## 4. Cuantificación
 
 ### 4.1 Requisitos de la v1.9 afectados
 
-Se cuenta cada identificador una sola vez, aunque lo toquen varias solicitudes. «Agregados» son los requisitos nuevos con texto propuesto en docs/cambios_v2.md; los cambios de la v2.1.0 en adelante agregan casos de uso (CU-21 a CU-30) pero todavía no tienen RF redactados, por eso se cuentan aparte.
+Cifras tomadas del Anexo E de la especificación v2.0 (docs/La_Banca_Especificacion_de_Requisitos_v2.0.docx), que relaciona cada requisito de la v1.9 con su forma en la v2.0, su SC y la versión del software.
 
 **Tabla 4.** *Requisitos agregados, modificados y retirados respecto de la v1.9*
 
 | Tipo | Agregados | Modificados | Retirados |
 | --- | --- | --- | --- |
-| RF | 10 (RF-PER-01 a 06, RF-PUB-17, RF-FED-20, RF-CHT-27, RF-CHT-28) | 11 (RF-PUB-01, RF-PUB-08, RF-REP-06, RF-CHT-10, RF-CHT-21, RF-AUT-28, 29, 31, 32, 33, 46) | 1 (RF-REP-11) |
-| RN | 1 (RN-11b) | 10 (RN-02, RN-04, RN-19, RN-26, RN-31, RN-37, RN-40, RN-41, RN-42, RN-49) | 0 |
-| RNF | 3 (RNF-DIS-02, RNF-MAN-03, RNF-FIA-05) | 4 (RNF-PRI-01, RNF-USA-01, RNF-USA-05; RNF-SEG-03 ampliado) | 0 |
-| LIM y PA | — | 5 (LIM-02, LIM-04, LIM-05, PA-30, PA-34) | 1 (LIM-03) |
+| RF | 31 (RF-AUT-51, RF-PUB-17 a 22, RF-FED-20 a 22, RF-CHT-27 a 31, RF-REP-18, RF-CFG-13, RF-PER-01 a 07, RF-VID-01 a 03, RF-ADM-01 a 04) | 15 (RF-AUT-28, 29, 31, 32, 33, 46; RF-PUB-01, 08; RF-FED-05, 16, 17; RF-CHT-10, 21; RF-REP-06, 17) | 2 (RF-REP-11, RF-CFG-08) |
+| RN | 4 (RN-51 a RN-54) | 10 (RN-02, 04, 19, 26, 31, 37, 40, 41, 42, 49) | 0 |
+| RNF | 4 (RNF-DIS-02, RNF-FIA-04, RNF-MAN-03, RNF-SEG-10) | 5 (RNF-PRI-01, RNF-SEG-03, RNF-USA-01, 04, 05) | 0 |
+| LIM y PA | — | 4 (LIM-02, LIM-05, PA-30, PA-34) | 2 (LIM-03, LIM-04) |
 | CU y EA | 12 (CU-19 a CU-30) | 2 (CU-17, EA-05) | 0 |
-| Total | 26 | 32 | 2 |
-
-*Nota. RF-CFG-08 sigue vigente en su texto (los parámetros aún se cambian por configuración técnica), pero debe precisarse porque ya existe un panel de administración (sección 6).*
+| Total | 51 | 36 | 4 |
 
 ### 4.2 Commits y archivos por versión
 
@@ -98,7 +100,9 @@ Se cuenta cada identificador una sola vez, aunque lo toquen varias solicitudes. 
 | v2.1.0 → v2.2.0 | 30/11/2026 | 9 | 132 | +4890 / −366 |
 | v2.2.0 → v2.3.0 | 08/12/2026 | 3 | 81 | +2728 / −188 |
 | v2.3.0 → v2.4.0 | 09/12/2026 | 6 | 229 | +2853 / −311 |
-| v1.0.0 → v2.4.0 (total de cambios) | — | 38 | 595 | +22363 / −1168 |
+| v2.4.0 → v2.4.1 | 10/12/2026 | 4 | 127 | +157 / −14 |
+| v2.4.1 → v2.5.0 | 10/12/2026 | 2 | 19 | +353 / −61 |
+| v1.0.0 → v2.5.0 (total de cambios) | — | 44 | 607 | +22810 / −1180 |
 
 *Nota. Calculado con git rev-list --count y git diff --shortstat entre tags.*
 
@@ -114,10 +118,12 @@ Se cuenta cada identificador una sola vez, aunque lo toquen varias solicitudes. 
 | v2.2.0 | 545 | 278 |
 | v2.3.0 | 572 | 302 |
 | v2.4.0 | 616 | 336 |
+| v2.4.1 | 616 | 345 |
+| v2.5.0 | 623 | 351 |
 
 *Nota. pytest --collect-only en cada tag. Los e2e de navegador se cuentan por motor (Chromium, Firefox y WebKit).*
 
-Entre la línea base y la v2.4.0 las pruebas unitarias crecen de 345 a 616 (+79 %) y las e2e de 110 a 336. Cada solicitud de la sección 3 tiene al menos un archivo de prueba propio.
+Entre la línea base y la v2.5.0 las pruebas unitarias crecen de 345 a 623 (+81 %) y las e2e de 110 a 351. Cada solicitud de la sección 3 tiene al menos un archivo de prueba propio.
 
 ## 5. Matriz resumen
 
@@ -143,18 +149,16 @@ Entre la línea base y la v2.4.0 las pruebas unitarias crecen de 345 a 616 (+79 
 | SC-20 Bloqueo entre usuarios | Sección 2.2 | v2.4.0 | test_v24_moderacion.py, test_v24_unitarias.py |
 | SC-21 Edición breve y límites | Sección 2.2, RF-PUB-11 | v2.4.0 | test_v24_unitarias.py, test_v24_moderacion.py |
 | SC-22 Búsqueda y ayuda | PA-34, RF-FED-17 | v2.4.0 | test_v24_bloque2.py, test_i18n_moderacion.py |
+| SC-23 Texto mínimo y legibilidad | RNF-USA-04 | v2.4.1 | test_legibilidad.py |
+| SC-24 Correo real | RF-AUT-28, RN-02 | v2.5.0 | test_correo.py, test_correo_no_enviado.py, probar_correo.py |
+| SC-25 Guía de producción | RNF-SEG-03 | v2.5.0 | test_verificar_produccion.py, PRODUCCION.md |
 
-## 6. Requisitos de la v1.9 que deben actualizarse en la v2.0 de la especificación
+## 6. Especificación de requisitos v2.0
 
-Estos puntos ya no describen el sistema actual. Se proponen para la revisión de la especificación v2.0:
+Los puntos que la versión 1.1 de este documento proponía revisar se aplicaron en docs/La_Banca_Especificacion_de_Requisitos_v2.0.docx (10/12/2026), con la misma estructura de la v1.9: activación por código, moderación con administradores, chat con stickers, audio y documentos, perfiles, videollamada, idioma en-US, alcance 2.2, PA-34 y las secciones nuevas 4.7 PER, 4.8 VID y 4.9 ADM. El Anexo E marca cada requisito como nuevo, modificado o retirado.
 
-- Alcance (2.2): sacar de «V2», «Futuro» y «Excluido» la random cam, el panel de moderación con sanciones, el audio y los archivos en el chat (N5), la pantalla de administración (N12) y la ubicación.
-- Activación: reescribir RN-02 (hoy prohíbe el código numérico), RN-40 a RN-42, RN-49, RF-AUT-28, 29, 31, 32, 33 y 46, CU-17, PA-30 y LIM-02 para el código de 6 dígitos con vencimiento de 10 minutos y 5 intentos.
-- Moderación: retirar RF-REP-11 y LIM-03; reescribir RN-26, RN-37, LIM-04 y EA-05 con el rol de administrador, las sanciones y el historial; precisar RF-CFG-08.
-- Chat: actualizar RN-19, RF-CHT-10 y LIM-05 con stickers, documentos, audios, notas de voz y ubicación; RF-CHT-21 con el estado «visto».
-- Privacidad: RN-04 y RNF-PRI-01 deben decir qué ve cada persona (perfil, y nombre y carrera solo en la videollamada); RN-31 debe listar foto, biografía, documentos, ubicación, nombre y carrera como datos tratados.
-- Publicaciones: RF-PUB-01 con imágenes y video; RF-PUB-08 con el texto de confirmación que nombra el título.
-- Idioma: RNF-USA-05 debe pasar de «toda la interfaz en español» a «es-PE por omisión y en-US a elección»; RNF-USA-01 debe aceptar el formato de duración de cada idioma.
-- Alcance (2.2) y PA-34: sacar de «V2» editar publicación, búsqueda de publicaciones por texto y bloquear usuarios, que ya están implementados (v2.4.0). RF-PUB-11 no cambia: la edición no extiende ni reactiva.
-- Moderación (v2.4.0): agregar RF para el bloqueo preventivo, la cuarentena EN_REVISION, las Normas de la Comunidad, la apelación y el límite de solicitudes.
-- Agregar los RF de CU-21 a CU-30 (reacciones, ubicación, videollamada, administración, edición y bloqueo) y recalcular cifras, matrices de trazabilidad y criterios de aceptación.
+Quedan pendientes para una revisión posterior:
+
+- Criterios de aceptación (sección 7) y matrices de trazabilidad (sección 8) de los requisitos nuevos: hoy se verifican con las pruebas automatizadas de cada SC.
+- RN-47 (la recuperación no revela si existe la cuenta) frente a RF-AUT-51: si el correo no sale, el aviso de error puede indicar que la cuenta existe. Debe decidirse cuál prevalece.
+- Aprobación formal del equipo para los cambios de origen «Equipo» (columna «Aprobado por»).

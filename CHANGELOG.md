@@ -7,6 +7,36 @@ El formato sigue [Keep a Changelog 1.1.0](https://keepachangelog.com/es-ES/1.1.0
 
 ## [Unreleased]
 
+## [2.5.0] - 2026-12-10
+
+Correo real con Gmail, guía para publicar en un servidor propio y especificación de requisitos v2.0.
+
+### Added
+
+- Envío real con Gmail (`EMAIL_SENDER=smtp`, `smtp.gmail.com:587`, STARTTLS y contraseña de aplicación): asunto
+  claro, código de activación grande y texto en español (`Content-Language: es-PE`).
+- `scripts/probar_correo.py`: manda un correo de prueba y muestra la configuración SMTP sin la clave.
+- `despliegue/PRODUCCION.md`: pasos numerados para Linux (clonar en el último tag, `.env.produccion`, levantar,
+  actualizar, respaldos y logs) y dos formas de publicar: (A) dominio propio con Caddy y HTTPS; (B) sin dominio, con
+  un Quick Tunnel de Cloudflare (perfil `tunel`). TURN (coturn) como perfil opcional `turn` con sus puertos.
+- `CLOUDFLARED_COMANDO` en `.env`: Quick Tunnel por omisión o túnel con nombre (`tunnel --no-autoupdate run`).
+- `docs/La_Banca_Especificacion_de_Requisitos_v2.0.docx`: SRS v2.0 a partir de la v1.9, con los requisitos
+  actualizados según lo implementado, las secciones 4.7 PER, 4.8 VID y 4.9 ADM y el Anexo E (requisito v1.9 → v2.0
+  → SC → versión: 51 nuevos, 36 modificados y 4 retirados).
+- `docs/gestion_cambios` 1.2: SC-23 a SC-25 y cifras hasta la v2.5.0.
+
+### Changed
+
+- Si el servidor de correo no acepta el envío, la app no se cae: responde 503 con «No se pudo enviar el correo,
+  intenta de nuevo» (en-US: «We couldn't send the email. Please try again.») y lo registra en el log. En el registro,
+  la cuenta no queda creada y se puede intentar de nuevo. Gmail admite unos 500 correos al día.
+- `scripts/verificar_produccion.py` reconoce la forma B (túnel sin dominio) y avisa del límite diario de Gmail.
+
+### Fixed
+
+- gunicorn 26 ya no intenta abrir su socket de control en el home del usuario sin privilegios
+  (`control_socket_disable = True`).
+
 ## [2.4.1] - 2026-12-10
 
 Legibilidad en modo claro y oscuro.
@@ -240,7 +270,8 @@ MVP según el SRS v1.9 (136 RF, 50 RN y 38 RNF; ver `docs/auditoria_cumplimiento
 - **Operación:** respaldo con `mongodump` y workflow diario cifrado, prueba de carga con Locust, pruebas e2e en
   Chromium, Firefox y WebKit.
 
-[Unreleased]: https://example.invalid/la-banca/compare/v2.4.1...HEAD
+[Unreleased]: https://example.invalid/la-banca/compare/v2.5.0...HEAD
+[2.5.0]: https://example.invalid/la-banca/compare/v2.4.1...v2.5.0
 [2.4.1]: https://example.invalid/la-banca/compare/v2.4.0...v2.4.1
 [2.4.0]: https://example.invalid/la-banca/compare/v2.3.0...v2.4.0
 [2.3.0]: https://example.invalid/la-banca/compare/v2.2.0...v2.3.0
