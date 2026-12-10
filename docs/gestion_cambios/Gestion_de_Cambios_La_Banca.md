@@ -14,6 +14,7 @@ Línea base: SRS v1.9 (28/10/2026) · Sistema actual: v2.6.0 · Diciembre de 202
 | 1.1 | 09/12/2026 | SC-19 a SC-22 (software v2.4.0): moderación en 3 capas, bloqueo entre usuarios, edición breve, límites y búsqueda. | Equipo La Banca |
 | 1.2 | 10/12/2026 | SC-23 a SC-25 (software v2.4.1 y v2.5.0) y especificación de requisitos v2.0 con su Anexo E (sección 6). | Equipo La Banca |
 | 1.3 | 10/12/2026 | SC-26 a SC-28 (software v2.6.0): cambio de contraseña en el perfil, perfil en dos columnas y RN-47 sin excepciones. | Equipo La Banca |
+| 1.4 | 10/12/2026 | Especificación de requisitos v2.1 (sección 6). | Equipo La Banca |
 
 ## 2. Línea base
 
@@ -106,8 +107,8 @@ Cifras tomadas del Anexo E de la especificación v2.0 (docs/La_Banca_Especificac
 | v2.3.0 → v2.4.0 | 09/12/2026 | 6 | 229 | +2853 / −311 |
 | v2.4.0 → v2.4.1 | 10/12/2026 | 4 | 127 | +157 / −14 |
 | v2.4.1 → v2.5.0 | 10/12/2026 | 3 | 24 | +415 / −88 |
-| v2.5.0 → v2.6.0 | 10/12/2026 | 1 | 51 | +682 / −145 |
-| v1.0.0 → v2.6.0 (total de cambios) | — | 46 | 634 | +23390 / −1188 |
+| v2.5.0 → v2.6.0 | 10/12/2026 | 2 | 55 | +730 / −153 |
+| v1.0.0 → v2.6.0 (total de cambios) | — | 47 | 634 | +23430 / −1188 |
 
 *Nota. Calculado con git rev-list --count y git diff --shortstat entre tags.*
 
@@ -166,8 +167,9 @@ Entre la línea base y la v2.6.0 las pruebas unitarias crecen de 345 a 633 (+83 
 
 Los puntos que la versión 1.1 de este documento proponía revisar se aplicaron en docs/La_Banca_Especificacion_de_Requisitos_v2.0.docx (10/12/2026), con la misma estructura de la v1.9: activación por código, moderación con administradores, chat con stickers, audio y documentos, perfiles, videollamada, idioma en-US, alcance 2.2, PA-34 y las secciones nuevas 4.7 PER, 4.8 VID y 4.9 ADM. El Anexo E marca cada requisito como nuevo, modificado o retirado.
 
+La especificación v2.1 (docs/La_Banca_Especificacion_de_Requisitos_v2.1.docx, 10/12/2026) agrega CU-31 con RF-AUT-52 a RF-AUT-55, retira LIM-10 y saca «cambiar contraseña desde la sesión» de la sección 2.2 (SC-26), y precisa que RF-AUT-51 aplica solo al registro y al reenvío del código, porque la recuperación sigue RN-47 (SC-28). Sus filas están marcadas «v2.1» en el Anexo E.
+
 Quedan pendientes para una revisión posterior:
 
 - Criterios de aceptación (sección 7) y matrices de trazabilidad (sección 8) de los requisitos nuevos: hoy se verifican con las pruebas automatizadas de cada SC.
-- Para la v2.1 de la especificación: agregar CU-31 y sus RF (RF-AUT-52 a 55), retirar LIM-10 y sacar «cambiar contraseña desde la sesión» de la sección 2.2 (SC-26); precisar que RF-AUT-51 aplica solo al registro y al reenvío del código, porque la recuperación sigue RN-47 (SC-28).
 - Aprobación formal del equipo para los cambios de origen «Equipo» (columna «Aprobado por»).
