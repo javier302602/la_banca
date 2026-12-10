@@ -82,7 +82,7 @@ def test_perfil_no_pisa_lo_escrito_si_la_carga_llega_tarde(navegador, servidor, 
         p = caro.new_page()
         retenidas = []
         p.route("**/api/cuentas/me/perfil", lambda ruta: retenidas.append(ruta))  # la respuesta queda en espera
-        p.goto("/perfil")
+        p.goto("/perfil#videollamada")
         while not retenidas:
             p.wait_for_timeout(50)
         p.fill("#nombre", "Caro Luna")
@@ -92,6 +92,6 @@ def test_perfil_no_pisa_lo_escrito_si_la_carga_llega_tarde(navegador, servidor, 
         p.wait_for_timeout(200)
         assert p.input_value("#nombre") == "Caro Luna" and p.input_value("#carrera") == "Zootecnia"
         p.click("#form-identidad button[type=submit]")
-        p.locator("#mensajes-perfil .alert-success").wait_for()
+        p.locator("#mensajes-identidad .alert-success").wait_for()
     finally:
         caro.close()

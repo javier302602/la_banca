@@ -12,7 +12,7 @@ def _png(ruta):
 def test_editar_perfil_y_verlo_en_feed_detalle_y_chat(contexto, servidor, usuarios, tmp_path):
     iniciar_sesion(contexto, "ana@unas.edu.pe")
     p = contexto.new_page()
-    p.goto("/perfil")
+    p.goto("/perfil#foto-biografia")
     p.locator("#vista-avatar[data-iniciales]").wait_for()
     assert p.locator("#vista-avatar").get_attribute("data-iniciales") == "A0"   # iniciales sobre un color
     assert "@unas.edu.pe" not in p.content()
@@ -80,7 +80,7 @@ def test_editar_perfil_y_verlo_en_feed_detalle_y_chat(contexto, servidor, usuari
 def test_foto_invalida_muestra_el_error_junto_al_campo(contexto, usuarios, tmp_path):
     iniciar_sesion(contexto, "caro@unas.edu.pe")
     p = contexto.new_page()
-    p.goto("/perfil")
+    p.goto("/perfil#foto-biografia")
     p.locator("#vista-avatar[data-iniciales]").wait_for()
     falsa = tmp_path / "foto.png"
     falsa.write_bytes(b"MZ\x90\x00 esto no es una imagen")

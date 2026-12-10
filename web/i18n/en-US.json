@@ -6,6 +6,10 @@
     "nota": "S22 (ADR-023). Same keys as es-PE.json. Dates and times stay in America/Lima. User content is not translated."
   },
   "_api": {
+    "La contraseña actual no es correcta": "Your current password is incorrect",
+    "La nueva contraseña debe ser distinta de la actual": "The new password must be different from the current one",
+    "Demasiados intentos con la contraseña actual. Vuelve a intentarlo en 15 min": "Too many attempts with your current password. Try again in 15 min",
+    "Contraseña actualizada. Cerramos tus otras sesiones": "Password updated. We signed out your other sessions",
     "{texto}. Para apelar escribe a {canal}": "{texto}. To appeal, write to {canal}",
     "{texto} Norma infringida: {norma}. {apelacion}": "{texto} Rule broken: {norma}. {apelacion}",
     "{texto}. Norma infringida: {norma}": "{texto}. Rule broken: {norma}",
@@ -197,7 +201,15 @@
     "guardar_identidad": "Save name and major",
     "elige_carrera": "Choose your major",
     "bloqueados_titulo": "Blocked people",
-    "bloqueados_ayuda": "You do not see their posts, you cannot chat and the video call does not pair you. They are not notified."
+    "bloqueados_ayuda": "You do not see their posts, you cannot chat and the video call does not pair you. They are not notified.",
+    "menu_aria": "My profile sections",
+    "cuenta": "Account",
+    "seguridad_titulo": "Security",
+    "seguridad_ayuda": "Change your password. When you save it we sign out your other sessions and email you a notice.",
+    "contrasena_actual": "Current password",
+    "contrasena_nueva": "New password",
+    "contrasena_confirmacion": "Confirm the new password",
+    "cambiar_contrasena": "Change password"
   },
   "tipos": {
     "TODOS": "All",
@@ -330,7 +342,7 @@
     "p_reporte": "What happens when I report something?",
     "r_reporte": "Reports are confidential: nobody knows you made one. A copy of the content is kept for 7 days and then deleted. If 3 different people report the same post, it is hidden from the feed until an administrator reviews it.",
     "p_contrasena": "I forgot my password",
-    "r_contrasena": "Use “Forgot your password?” on the log in screen. The link expires after 30 minutes and, when you use it, all your sessions are closed.",
+    "r_contrasena": "Use “Forgot your password?” on the log in screen. The link expires after 30 minutes and, when you use it, all your sessions are closed. If you remember your current password, you can change it in My profile › Security.",
     "p_datos": "How do I exercise my rights over my personal data?",
     "r_datos": "See the “ARCO rights” section of the terms of use and privacy policy.",
     "p_buscar": "How do I find a post?",

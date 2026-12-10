@@ -173,7 +173,10 @@ class IAccountRepository(ABC):
     async def buscar_sesion_por_token(self, token_hash: str) -> Sesion | None: raise NotImplementedError
     async def registrar_interaccion(self, sesion_id: str, ahora: datetime, expira_en: datetime) -> None: raise NotImplementedError
     async def finalizar_sesion(self, sesion_id: str, estado: EstadoSesion, ahora: datetime) -> None: raise NotImplementedError
-    async def cerrar_sesiones_de(self, estudiante_id: str, ahora: datetime) -> int: raise NotImplementedError
+    async def cerrar_sesiones_de(self, estudiante_id: str, ahora: datetime, excepto: str | None = None) -> int:
+        """Cierra las sesiones activas de la cuenta, salvo `excepto` (la actual, al cambiar la contraseña)."""
+        raise NotImplementedError
+    async def actualizar_contrasena(self, estudiante_id: str, password_hash: str) -> None: raise NotImplementedError
     async def eliminar_sesiones_vencidas(self, vencidas_antes_de: datetime) -> int:
         """Borra las sesiones (activas vencidas, cerradas o expiradas) con vencimiento anterior al corte."""
         raise NotImplementedError

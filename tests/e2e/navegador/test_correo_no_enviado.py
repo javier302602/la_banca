@@ -1,4 +1,5 @@
-"""v2.5: si el servidor de correo falla, la API responde 503 y el formulario lo dice; la página no se rompe."""
+"""v2.5: si el servidor de correo falla en el registro, la API responde 503 y el formulario lo dice; la página no se
+rompe. La recuperación responde siempre igual (RN-47, v2.6): ver tests/features/m01_acceso/cu18_recuperar_contrasena."""
 import json
 
 MENSAJE = "No se pudo enviar el correo, intenta de nuevo"
@@ -21,10 +22,3 @@ def test_registro_muestra_que_no_se_pudo_enviar_el_correo(pagina):
     pagina.get_by_text(MENSAJE).first.wait_for()
     assert pagina.locator("#form-registro").is_visible()   # se puede reintentar sin recargar
 
-
-def test_recuperar_muestra_que_no_se_pudo_enviar_el_correo(pagina):
-    pagina.route("**/api/contrasena/recuperar", _fallo)
-    pagina.goto("/recuperar")
-    pagina.fill("input[type=email]", "ana@unas.edu.pe")
-    pagina.locator("form button[type=submit]").click()
-    pagina.get_by_text(MENSAJE).first.wait_for()

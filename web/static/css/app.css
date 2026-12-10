@@ -564,3 +564,34 @@ textarea.form-control { min-height: calc(3 * var(--lb-punto-control)); }
 .vista-video video { width: 100%; max-width: 20rem; max-height: 12rem; border-radius: var(--lb-radio-md); background: var(--lb-color-fondo); }
 .recordatorio-normas { display: flex; gap: var(--lb-espacio-2); align-items: flex-start; padding: var(--lb-espacio-2) var(--lb-espacio-3);
                        border: 1px solid var(--lb-color-borde); border-radius: var(--lb-radio-md); color: var(--lb-color-texto); }
+
+/* --- Mi perfil (v2.6) ---------------------------------------------------------------------------------------------
+ * Hasta 1023 px: una columna (como antes) y sin menú. Desde 1024 px: tarjeta fija a la izquierda con el menú de
+ * secciones y, a la derecha, solo la sección elegida; ancho máximo de 1100 px. */
+.contenedor-perfil { width: 100%; margin-inline: auto; }
+.perfil-lateral .min-w-0 { min-width: 0; }
+.menu-perfil { display: none; }
+.menu-perfil ul { display: grid; gap: var(--lb-espacio-1); }
+.enlace-seccion { display: flex; align-items: center; gap: var(--lb-espacio-2); min-height: 2.75rem;
+                  padding: var(--lb-espacio-2) var(--lb-espacio-3); border-radius: var(--lb-radio-sm);
+                  color: var(--lb-color-texto); text-decoration: none; }
+.enlace-seccion .bi { color: var(--lb-color-texto-secundario); }
+.enlace-seccion:hover { background: var(--lb-color-fondo); text-decoration: underline; }
+.enlace-seccion[aria-current] { background: var(--lb-color-primario-suave); font-weight: var(--lb-fuente-peso-semibold); }
+.enlace-seccion[aria-current] .bi { color: var(--lb-color-texto); }
+.perfil-seccion h2:focus { outline: none; }
+.perfil-seccion h2:focus-visible { outline: 2px solid var(--lb-color-primario); outline-offset: 2px; }
+
+.campos-dos { display: grid; gap: var(--lb-espacio-3); }   /* dos campos lado a lado cuando caben */
+@media (min-width: 768px) {
+  .contenedor-perfil { max-width: 40rem; }
+  .campos-dos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1024px) {
+  .contenedor-perfil { max-width: 68.75rem; }                 /* 1100 px */
+  .perfil-layout { display: grid; grid-template-columns: 17rem minmax(0, 1fr); gap: var(--lb-espacio-6); align-items: start; }
+  .perfil-lateral { position: sticky; top: var(--lb-espacio-4); }
+  .menu-perfil { display: block; margin-top: var(--lb-espacio-4); padding-top: var(--lb-espacio-4);
+                 border-top: 1px solid var(--lb-color-borde); }
+  .perfil-layout.con-menu .perfil-seccion:not(.activa) { display: none; }
+}

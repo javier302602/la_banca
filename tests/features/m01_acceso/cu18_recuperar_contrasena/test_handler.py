@@ -80,14 +80,14 @@ def test_valida_nueva_contrasena():
         RestablecerContrasenaRequest(token="t", contrasena="a1", confirmacion="a1")
 
 
-def test_recuperacion_avisa_si_el_correo_no_sale():
-    """v2.5: si el correo no sale se avisa (503) y el error queda en el log."""
-    from app.shared.domain.errors import CorreoNoEnviado
+def test_recuperacion_responde_igual_si_el_correo_no_sale(caplog):
+    """RN-47 (v2.6): aunque el correo no salga, la respuesta es la misma; el error queda solo en el log."""
     h, _repo, _reloj, correo, _cid = _escenario()
 
     async def falla(*_):
         raise ConnectionError("smtp caído")
 
     correo.enviar_recuperacion = falla
-    with pytest.raises(CorreoNoEnviado):
-        _solicitar(h)
+    with caplog.at_level("ERROR", logger="la_banca.cu18"):
+        assert _solicitar(h).mensaje == MSG_SOLICITUD
+    assert "No se pudo enviar el correo de recuperación" in caplog.text

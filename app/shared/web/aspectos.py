@@ -5,7 +5,7 @@ envuelven a todos los casos de uso sin tocar su código:
   cabecera X-Request-ID para rastrear un error de punta a punta.
 - `cabeceras_seguridad`: CSP, X-Frame-Options, X-Content-Type-Options, Referrer-Policy y Permissions-Policy.
 - `limitar_solicitudes`: límite por ventana fija en las acciones que se pueden abusar (registro, login, publicar,
-  responder, mensajes, reportes, bloqueos). El conteo se guarda en Mongo (rate_limits, con TTL) para que valga
+  responder, mensajes, reportes, bloqueos, cambio de contraseña). El conteo se guarda en Mongo (rate_limits, con TTL) para que valga
   con varios workers. LIMITE_SOLICITUDES=off lo apaga (pruebas de punta a punta). Si Mongo falla, deja pasar.
 """
 import hashlib
@@ -89,6 +89,7 @@ REGLAS = [
     ("POST", re.compile(r"^/api/((publicaciones|chats)/[^/]+/reportes|videollamada/reportes)$"), "reportes", 20, 3600,
      "sesion"),
     ("PUT", re.compile(r"^/api/bloqueos/[^/]+$"), "bloqueos", 30, 3600, "sesion"),
+    ("PUT", re.compile(r"^/api/cuentas/me/contrasena$"), "contrasena", 10, 900, "sesion"),  # v2.6 (CU-31)
 ]
 MSG_LIMITE = "Hiciste demasiadas solicitudes seguidas. Espera un momento y vuelve a intentarlo"
 

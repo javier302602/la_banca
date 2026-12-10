@@ -18,6 +18,7 @@
 
   async function prepararEdicion() {
     const avisos = document.getElementById("mensajes-perfil");
+    const avisosIdentidad = document.getElementById("mensajes-identidad");
     const formFoto = document.getElementById("form-foto");
     const formPerfil = document.getElementById("form-perfil");
     const formIdentidad = document.getElementById("form-identidad");
@@ -52,13 +53,13 @@
       const boton = formIdentidad.querySelector("[type=submit]");
       ocupado(boton, true);
       limpiarErrores(formIdentidad);
-      limpiar(avisos);
+      limpiar(avisosIdentidad);
       try {
         await api("/api/cuentas/me/identidad", { metodo: "PATCH", cuerpo: {
           nombre: document.getElementById("nombre").value, carrera: document.getElementById("carrera").value } });
-        alerta(avisos, t("perfil.guardado"), "success");
+        alerta(avisosIdentidad, t("perfil.guardado"), "success");
       } catch (error) {
-        if (!mostrarErrores(formIdentidad, error)) alerta(avisos, error.message);
+        if (!mostrarErrores(formIdentidad, error)) alerta(avisosIdentidad, error.message);
       } finally { ocupado(boton, false); }
     });
 
@@ -175,8 +176,47 @@
     } catch (error) { if (error.status !== 401) alerta(avisos, error.message); }
   }
 
+  /* ---- v2.6 (CU-31): cambiar la contraseña ------------------------------------------------------------------ */
+  function prepararContrasena() {
+    const form = document.getElementById("form-contrasena");
+    const avisos = document.getElementById("mensajes-seguridad");
+    form.addEventListener("submit", async (evento) => {
+      evento.preventDefault();
+      const boton = form.querySelector("[type=submit]");
+      ocupado(boton, true);
+      limpiarErrores(form);
+      limpiar(avisos);
+      try {
+        const r = await api("/api/cuentas/me/contrasena", { metodo: "PUT", cuerpo: {
+          actual: form.actual.value, nueva: form.nueva.value, confirmacion: form.confirmacion.value } });
+        form.reset();
+        alerta(avisos, r.mensaje, "success");
+      } catch (error) {
+        if (!mostrarErrores(form, error)) alerta(avisos, error.message, error.status === 429 ? "warning" : "danger");
+        form.actual.value = "";  // no se deja escrita la contraseña actual tras un error
+      } finally { ocupado(boton, false); }
+    });
+  }
+
+  /* ---- v2.6: menú de secciones (desde 1024 px se ve solo la elegida; en pantallas chicas, todas) ------------ */
+  function prepararSecciones() {
+    const layout = document.getElementById("perfil-layout");
+    const enlaces = [...document.querySelectorAll(".enlace-seccion")];
+    const ids = enlaces.map((a) => a.dataset.seccion);
+    const elegir = (enfocar) => {
+      const id = ids.includes(location.hash.slice(1)) ? location.hash.slice(1) : ids[0];
+      document.querySelectorAll(".perfil-seccion").forEach((s) => s.classList.toggle("activa", s.id === id));
+      enlaces.forEach((a) => { if (a.dataset.seccion === id) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); });
+      if (enfocar) document.querySelector(`#${id} h2`).focus({ preventScroll: true });
+    };
+    layout.classList.add("con-menu");
+    document.querySelectorAll(".perfil-seccion h2").forEach((h) => h.setAttribute("tabindex", "-1"));
+    elegir(false);
+    window.addEventListener("hashchange", () => elegir(true));
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
-    if (pagina === "perfil") { prepararEdicion(); listarBloqueados(); }
+    if (pagina === "perfil") { prepararSecciones(); prepararEdicion(); prepararContrasena(); listarBloqueados(); }
     if (pagina === "ver-perfil") mostrarPublico();
   });
 })();

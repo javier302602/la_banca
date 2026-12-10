@@ -195,6 +195,9 @@ class FakeAccountRepository(IAccountRepository):
     async def guardar_intento(self, intento):
         self.intentos[intento.correo_ingresado] = copy.deepcopy(intento)
 
+    async def actualizar_contrasena(self, estudiante_id, password_hash):
+        self.cuentas[estudiante_id].password_hash = password_hash
+
     async def reiniciar_intentos(self, correo):
         self.intentos.pop(correo, None)
 
@@ -219,10 +222,10 @@ class FakeAccountRepository(IAccountRepository):
         if s and s.estado is EstadoSesion.ACTIVE:
             s.estado, s.fecha_cierre = estado, ahora
 
-    async def cerrar_sesiones_de(self, estudiante_id, ahora):
+    async def cerrar_sesiones_de(self, estudiante_id, ahora, excepto=None):
         n = 0
         for s in self.sesiones.values():
-            if s.estudiante_id == estudiante_id and s.estado is EstadoSesion.ACTIVE:
+            if s.estudiante_id == estudiante_id and s.estado is EstadoSesion.ACTIVE and s.id != excepto:
                 s.estado, s.fecha_cierre = EstadoSesion.CLOSED, ahora
                 n += 1
         return n

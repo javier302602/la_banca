@@ -24,12 +24,12 @@ def test_portada_explica_y_exige_nombre_y_carrera(navegador, servidor, usuarios,
         p.goto("/videollamada")
         assert p.locator(".lista-pasos li").count() == 3
         assert "No compartas datos personales" in p.locator(".reglas-llamada").inner_text()
-        assert p.locator("#falta-perfil a[href='/perfil']").is_visible() and p.locator("#empezar").count() == 0
-        p.goto("/perfil")
+        assert p.locator("#falta-perfil a[href='/perfil#videollamada']").is_visible() and p.locator("#empezar").count() == 0
+        p.goto("/perfil#videollamada")
         p.fill("#nombre", "Caro Luna")
         p.select_option("#carrera", "Zootecnia")
         p.click("#form-identidad button[type=submit]")
-        p.locator("#mensajes-perfil .alert-success").wait_for()
+        p.locator("#mensajes-identidad .alert-success").wait_for()
         p.goto("/videollamada")
         assert p.locator("#empezar").is_visible()
     finally:

@@ -1,126 +1,183 @@
 {% extends "base.html" %}
-{# CU-04 — Editar nickname · CU-19 — Foto, avatar y biografía (SRS v2.0) · CU-16 desde el perfil (RF-AUT-24) #}
+{# CU-04 — Editar nickname · CU-19 — Foto, avatar y biografía (SRS v2.0) · CU-16 desde el perfil (RF-AUT-24)
+   CU-31 — Cambiar la contraseña (v2.6) #}
 
 {% block title %}{{ t("perfil.titulo") }}{% endblock %}
 {% block pagina %}perfil{% endblock %}
 
 {% from "parciales/migas.html" import migas with context %}
 {% block content %}
-<div class="contenedor-estrecho">
+<div class="contenedor-perfil">
   {{ migas([(t("nav.ahora"), "/feed", "")], t("perfil.titulo")) }}
-  <div class="card tarjeta-formulario mb-3">
-    <div class="card-body">
-      <h1 class="h4 mb-3"><i class="bi bi-person-circle icono-titulo" aria-hidden="true"></i>{{ t("perfil.titulo") }}</h1>
-      <div class="d-flex align-items-center gap-3 mb-3">
-        <span class="avatar avatar-lg" id="vista-avatar" aria-hidden="true"></span>
-        <div>
-          <p class="fw-semibold mb-1" id="vista-nickname">@{{ sesion.nickname }}</p>
-          <a class="small d-inline-block py-1" id="enlace-publico" href="/perfiles/{{ sesion.nickname | urlencode }}">{{ t("perfil.ver_publico") }}</a>
+  <h1 class="h4 mb-3"><i class="bi bi-person-circle icono-titulo" aria-hidden="true"></i>{{ t("perfil.titulo") }}</h1>
+  {# v2.6: desde 1024 px, tarjeta fija con el menú a la izquierda y la sección elegida a la derecha.
+     En pantallas más chicas las secciones van una debajo de otra y el menú no se muestra. #}
+  <div class="perfil-layout" id="perfil-layout">
+    <aside class="perfil-lateral">
+      <div class="card mb-3">
+        <div class="card-body">
+          <div class="d-flex align-items-center gap-3">
+            <span class="avatar avatar-lg" id="vista-avatar" aria-hidden="true"></span>
+            <div class="min-w-0">
+              <p class="fw-semibold mb-1 text-break" id="vista-nickname">@{{ sesion.nickname }}</p>
+              <a class="small d-inline-block py-1" id="enlace-publico" href="/perfiles/{{ sesion.nickname | urlencode }}">{{ t("perfil.ver_publico") }}</a>
+            </div>
+          </div>
+          <nav class="menu-perfil" aria-label="{{ t('perfil.menu_aria') }}">
+            <ul class="list-unstyled mb-0">
+              {% for id, icono, clave in [("cuenta", "person", "cuenta"), ("foto-biografia", "image", "datos"), ("videollamada", "camera-video", "identidad_titulo"), ("seguridad", "shield-lock", "seguridad_titulo"), ("bloqueados", "slash-circle", "bloqueados_titulo")] %}
+              <li><a class="enlace-seccion" href="#{{ id }}" data-seccion="{{ id }}"><i class="bi bi-{{ icono }}" aria-hidden="true"></i>{{ t("perfil." ~ clave) }}</a></li>
+              {% endfor %}
+            </ul>
+          </nav>
         </div>
       </div>
-      <p class="small text-body-secondary"><i class="bi bi-shield-lock" aria-hidden="true"></i> {{ t("perfil.privacidad") }}</p>
-      <div id="mensajes" aria-live="polite"></div>
-      <form id="form-nickname" novalidate>
-        <div class="mb-3">
-          <label class="form-label" for="nickname">{{ t("perfil.nickname") }}</label>
-          <input class="form-control" id="nickname" name="nickname" required maxlength="20" value="{{ sesion.nickname }}"
-                 autocomplete="nickname" aria-describedby="ayuda-nickname">
-          <div class="form-text" id="ayuda-nickname">{{ t("campos.ayuda_nickname") }}</div>
-        </div>
-        <button class="btn btn-primary" type="submit">{{ t("perfil.guardar") }}</button>
-      </form>
-    </div>
-  </div>
+    </aside>
 
-  <div class="card tarjeta-formulario mb-3">
-    <div class="card-body">
-      <h2 class="h5 mb-3"><i class="bi bi-image icono-titulo" aria-hidden="true"></i>{{ t("perfil.datos") }}</h2>
-      <div id="mensajes-perfil" aria-live="polite"></div>
+    <div class="perfil-contenido">
+      <section class="card mb-3 perfil-seccion" id="cuenta" aria-labelledby="titulo-cuenta">
+        <div class="card-body">
+          <h2 class="h5 mb-3" id="titulo-cuenta"><i class="bi bi-person icono-titulo" aria-hidden="true"></i>{{ t("perfil.cuenta") }}</h2>
+          <p class="small text-body-secondary"><i class="bi bi-shield-lock" aria-hidden="true"></i> {{ t("perfil.privacidad") }}</p>
+          <div id="mensajes" aria-live="polite"></div>
+          <form id="form-nickname" novalidate>
+            <div class="mb-3">
+              <label class="form-label" for="nickname">{{ t("perfil.nickname") }}</label>
+              <input class="form-control" id="nickname" name="nickname" required maxlength="20" value="{{ sesion.nickname }}"
+                     autocomplete="nickname" aria-describedby="ayuda-nickname">
+              <div class="form-text" id="ayuda-nickname">{{ t("campos.ayuda_nickname") }}</div>
+            </div>
+            <button class="btn btn-primary" type="submit">{{ t("perfil.guardar") }}</button>
+          </form>
+          <hr>
+          <p class="small mb-1"><a href="/normas">{{ t("pie.normas") }}</a> · <a href="/terminos">{{ t("pie.terminos") }}</a></p>
+          <button class="btn btn-link btn-sm px-0" type="button" data-cerrar-sesion>{{ t("nav.cerrar_sesion") }}</button>
+        </div>
+      </section>
 
-      <form id="form-foto" class="mb-4" novalidate>
-        <label class="form-label" for="foto">{{ t("perfil.foto") }}</label>
-        <div class="selector-archivo mb-1">
-          <input class="entrada-archivo" type="file" id="foto" name="foto" accept="image/jpeg,image/png,image/webp"
-                 aria-describedby="nombre-foto ayuda-foto">
-          <span class="btn btn-outline-secondary btn-sm boton-archivo" aria-hidden="true">{{ t("js.imagen.elegir") }}</span>
-          <span class="small text-body-secondary nombre-archivo" id="nombre-foto">{{ t("js.imagen.ninguna") }}</span>
+      <section class="card mb-3 perfil-seccion" id="foto-biografia" aria-labelledby="titulo-foto">
+        <div class="card-body">
+          <h2 class="h5 mb-3" id="titulo-foto"><i class="bi bi-image icono-titulo" aria-hidden="true"></i>{{ t("perfil.datos") }}</h2>
+          <div id="mensajes-perfil" aria-live="polite"></div>
+          <form id="form-foto" class="mb-4" novalidate>
+            <label class="form-label" for="foto">{{ t("perfil.foto") }}</label>
+            <div class="selector-archivo mb-1">
+              <input class="entrada-archivo" type="file" id="foto" name="foto" accept="image/jpeg,image/png,image/webp"
+                     aria-describedby="nombre-foto ayuda-foto">
+              <span class="btn btn-outline-secondary btn-sm boton-archivo" aria-hidden="true">{{ t("js.imagen.elegir") }}</span>
+              <span class="small text-body-secondary nombre-archivo" id="nombre-foto">{{ t("js.imagen.ninguna") }}</span>
+            </div>
+            <button class="btn btn-outline-secondary btn-sm mb-1" type="button" data-tomar-foto="foto"><i class="bi bi-camera" aria-hidden="true"></i> {{ t("js.camara.tomar_foto") }}</button>
+            <div class="form-text mb-2" id="ayuda-foto">{{ t("perfil.ayuda_foto") }}</div>
+            <div class="d-flex flex-wrap gap-2">
+              <button class="btn btn-primary btn-sm" type="submit"><i class="bi bi-upload" aria-hidden="true"></i> {{ t("perfil.subir_foto") }}</button>
+              <button class="btn btn-outline-danger btn-sm d-none" type="button" id="quitar-foto"><i class="bi bi-trash" aria-hidden="true"></i> {{ t("perfil.quitar_foto") }}</button>
+            </div>
+          </form>
+          <form id="form-perfil" novalidate>
+            <div class="mb-3">
+              <label class="form-label" for="biografia">{{ t("perfil.biografia") }}</label>
+              <textarea class="form-control" id="biografia" name="biografia" rows="3" maxlength="160"
+                        aria-describedby="ayuda-biografia contador-biografia"></textarea>
+              <div class="d-flex justify-content-between gap-2">
+                <span class="form-text" id="ayuda-biografia">{{ t("perfil.ayuda_biografia") }}</span>
+                <span class="small text-body-secondary" id="contador-biografia"></span>
+              </div>
+            </div>
+            <fieldset class="mb-2" aria-describedby="ayuda-avatar">
+              <legend class="form-label fs-6 mb-1">{{ t("perfil.avatar") }}</legend>
+              <p class="form-text mt-0" id="ayuda-avatar">{{ t("perfil.ayuda_avatar") }}</p>
+              {% for grupo, avatares in grupos_avatar.items() %}
+              <fieldset class="grupo-avatares">
+                <legend>{{ t("perfil.grupos." ~ grupo) }}</legend>
+                <div class="opciones-avatar">
+                  {% for avatar in avatares %}
+                  <label class="opcion-avatar" for="avatar-{{ avatar }}">
+                    <input class="entrada-mosaico" type="radio" name="avatar" id="avatar-{{ avatar }}" value="{{ avatar }}">
+                    <img src="/static/avatares/{{ avatar }}.svg" alt="{{ t('js.perfil.avatar_alt', n=avatar[-2:] | int) }}" width="48" height="48">
+                  </label>
+                  {% endfor %}
+                </div>
+              </fieldset>
+              {% endfor %}
+              <label class="opcion-avatar opcion-iniciales mb-3" for="avatar-ninguno">
+                <input class="entrada-mosaico" type="radio" name="avatar" id="avatar-ninguno" value="">
+                <span class="avatar avatar-md" id="muestra-iniciales" aria-hidden="true"></span>{{ t("perfil.sin_avatar") }}
+              </label>
+            </fieldset>
+            <div>
+              <button class="btn btn-primary" type="submit">{{ t("perfil.guardar_perfil") }}</button>
+            </div>
+          </form>
         </div>
-        <button class="btn btn-outline-secondary btn-sm mb-1" type="button" data-tomar-foto="foto"><i class="bi bi-camera" aria-hidden="true"></i> {{ t("js.camara.tomar_foto") }}</button>
-        <div class="form-text mb-2" id="ayuda-foto">{{ t("perfil.ayuda_foto") }}</div>
-        <div class="d-flex flex-wrap gap-2">
-          <button class="btn btn-primary btn-sm" type="submit"><i class="bi bi-upload" aria-hidden="true"></i> {{ t("perfil.subir_foto") }}</button>
-          <button class="btn btn-outline-danger btn-sm d-none" type="button" id="quitar-foto"><i class="bi bi-trash" aria-hidden="true"></i> {{ t("perfil.quitar_foto") }}</button>
-        </div>
-      </form>
+      </section>
 
       {# Fase 4: datos para la videollamada (no se muestran en el perfil público) #}
-      <form id="form-identidad" class="mb-4" novalidate>
-        <h2 class="h6">{{ t("perfil.identidad_titulo") }}</h2>
-        <p class="form-text mt-0" id="ayuda-identidad">{{ t("perfil.identidad_ayuda") }}</p>
-        <div class="mb-3">
-          <label class="form-label" for="nombre">{{ t("perfil.nombre") }}</label>
-          <input class="form-control" id="nombre" name="nombre" maxlength="80" autocomplete="name"
-                 aria-describedby="ayuda-identidad">
-        </div>
-        <div class="mb-3">
-          <label class="form-label" for="carrera">{{ t("perfil.carrera") }}</label>
-          <select class="form-select" id="carrera" name="carrera" aria-describedby="ayuda-identidad">
-            <option value="">{{ t("perfil.elige_carrera") }}</option>
-            {% for carrera in carreras %}<option>{{ carrera }}</option>{% endfor %}
-          </select>
-        </div>
-        <button class="btn btn-outline-secondary btn-sm" type="submit">{{ t("perfil.guardar_identidad") }}</button>
-      </form>
-
-      <form id="form-perfil" novalidate>
-        <div class="mb-3">
-          <label class="form-label" for="biografia">{{ t("perfil.biografia") }}</label>
-          <textarea class="form-control" id="biografia" name="biografia" rows="3" maxlength="160"
-                    aria-describedby="ayuda-biografia contador-biografia"></textarea>
-          <div class="d-flex justify-content-between gap-2">
-            <span class="form-text" id="ayuda-biografia">{{ t("perfil.ayuda_biografia") }}</span>
-            <span class="small text-body-secondary" id="contador-biografia"></span>
-          </div>
-        </div>
-        <fieldset class="mb-2" aria-describedby="ayuda-avatar">
-          <legend class="form-label fs-6 mb-1">{{ t("perfil.avatar") }}</legend>
-          <p class="form-text mt-0" id="ayuda-avatar">{{ t("perfil.ayuda_avatar") }}</p>
-          {% for grupo, avatares in grupos_avatar.items() %}
-          <fieldset class="grupo-avatares">
-            <legend>{{ t("perfil.grupos." ~ grupo) }}</legend>
-            <div class="opciones-avatar">
-              {% for avatar in avatares %}
-              <label class="opcion-avatar" for="avatar-{{ avatar }}">
-                <input class="entrada-mosaico" type="radio" name="avatar" id="avatar-{{ avatar }}" value="{{ avatar }}">
-                <img src="/static/avatares/{{ avatar }}.svg" alt="{{ t('js.perfil.avatar_alt', n=avatar[-2:] | int) }}" width="48" height="48">
-              </label>
-              {% endfor %}
+      <section class="card mb-3 perfil-seccion" id="videollamada" aria-labelledby="titulo-identidad">
+        <div class="card-body">
+          <h2 class="h5" id="titulo-identidad"><i class="bi bi-camera-video icono-titulo" aria-hidden="true"></i>{{ t("perfil.identidad_titulo") }}</h2>
+          <p class="form-text mt-0" id="ayuda-identidad">{{ t("perfil.identidad_ayuda") }}</p>
+          <div id="mensajes-identidad" aria-live="polite"></div>
+          <form id="form-identidad" novalidate>
+            <div class="campos-dos mb-3">
+              <div>
+                <label class="form-label" for="nombre">{{ t("perfil.nombre") }}</label>
+                <input class="form-control" id="nombre" name="nombre" maxlength="80" autocomplete="name"
+                       aria-describedby="ayuda-identidad">
+              </div>
+              <div>
+                <label class="form-label" for="carrera">{{ t("perfil.carrera") }}</label>
+                <select class="form-select" id="carrera" name="carrera" aria-describedby="ayuda-identidad">
+                  <option value="">{{ t("perfil.elige_carrera") }}</option>
+                  {% for carrera in carreras %}<option>{{ carrera }}</option>{% endfor %}
+                </select>
+              </div>
             </div>
-          </fieldset>
-          {% endfor %}
-          <label class="opcion-avatar opcion-iniciales mb-3" for="avatar-ninguno">
-            <input class="entrada-mosaico" type="radio" name="avatar" id="avatar-ninguno" value="">
-            <span class="avatar avatar-md" id="muestra-iniciales" aria-hidden="true"></span>{{ t("perfil.sin_avatar") }}
-          </label>
-        </fieldset>
-        <div>
-          <button class="btn btn-primary" type="submit">{{ t("perfil.guardar_perfil") }}</button>
+            <button class="btn btn-primary" type="submit">{{ t("perfil.guardar_identidad") }}</button>
+          </form>
         </div>
-      </form>
+      </section>
+
+      {# v2.6 (CU-31): cambiar la contraseña; al guardarla se cierran las demás sesiones #}
+      <section class="card mb-3 perfil-seccion" id="seguridad" aria-labelledby="titulo-seguridad">
+        <div class="card-body">
+          <h2 class="h5" id="titulo-seguridad"><i class="bi bi-shield-lock icono-titulo" aria-hidden="true"></i>{{ t("perfil.seguridad_titulo") }}</h2>
+          <p class="form-text mt-0" id="ayuda-seguridad">{{ t("perfil.seguridad_ayuda") }}</p>
+          <div id="mensajes-seguridad" aria-live="polite"></div>
+          <form id="form-contrasena" novalidate>
+            <div class="mb-3">
+              <label class="form-label" for="actual">{{ t("perfil.contrasena_actual") }}</label>
+              <input class="form-control" type="password" id="actual" name="actual" required maxlength="64"
+                     autocomplete="current-password">
+            </div>
+            <div class="campos-dos mb-3">
+              <div>
+                <label class="form-label" for="nueva">{{ t("perfil.contrasena_nueva") }}</label>
+                <input class="form-control" type="password" id="nueva" name="nueva" required maxlength="64"
+                       autocomplete="new-password" aria-describedby="ayuda-nueva">
+                <div class="form-text" id="ayuda-nueva">{{ t("campos.ayuda_contrasena") }}</div>
+              </div>
+              <div>
+                <label class="form-label" for="confirmacion">{{ t("perfil.contrasena_confirmacion") }}</label>
+                <input class="form-control" type="password" id="confirmacion" name="confirmacion" required maxlength="64"
+                       autocomplete="new-password">
+              </div>
+            </div>
+            <button class="btn btn-primary" type="submit">{{ t("perfil.cambiar_contrasena") }}</button>
+          </form>
+        </div>
+      </section>
+
+      <section class="card mb-3 perfil-seccion" id="bloqueados" aria-labelledby="titulo-bloqueados">
+        <div class="card-body">
+          <h2 class="h5" id="titulo-bloqueados"><i class="bi bi-slash-circle icono-titulo" aria-hidden="true"></i>{{ t("perfil.bloqueados_titulo") }}</h2>
+          <p class="form-text mt-0">{{ t("perfil.bloqueados_ayuda") }}</p>
+          <div id="mensajes-bloqueos" aria-live="polite"></div>
+          <ul class="list-group" id="lista-bloqueados"></ul>
+        </div>
+      </section>
     </div>
   </div>
-
-  <section class="card mb-3" aria-labelledby="titulo-bloqueados">
-    <div class="card-body">
-      <h2 class="h5" id="titulo-bloqueados"><i class="bi bi-slash-circle icono-titulo" aria-hidden="true"></i>{{ t("perfil.bloqueados_titulo") }}</h2>
-      <p class="form-text mt-0">{{ t("perfil.bloqueados_ayuda") }}</p>
-      <div id="mensajes-bloqueos" aria-live="polite"></div>
-      <ul class="list-group" id="lista-bloqueados"></ul>
-    </div>
-  </section>
-
-  <p class="small mb-1"><a href="/normas">{{ t("pie.normas") }}</a> · <a href="/terminos">{{ t("pie.terminos") }}</a></p>
-  <button class="btn btn-link btn-sm px-0" type="button" data-cerrar-sesion>{{ t("nav.cerrar_sesion") }}</button>
 </div>
 {% endblock %}
 

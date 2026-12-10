@@ -14,6 +14,7 @@ from app.features.m01_acceso.cu01_registrar_cuenta.endpoint import router as cu0
 from app.features.m01_acceso.cu02_iniciar_sesion.endpoint import router as cu02_iniciar_sesion
 from app.features.m01_acceso.cu03_cerrar_sesion.endpoint import router as cu03_cerrar_sesion
 from app.features.m01_acceso.cu04_editar_nickname.endpoint import router as cu04_editar_nickname
+from app.features.m01_acceso.cu31_cambiar_contrasena.endpoint import router as cu31_cambiar_contrasena
 from app.features.m01_acceso.cu16_consultar_terminos.endpoint import router as cu16_consultar_terminos
 from app.features.m01_acceso.cu17_activar_cuenta.endpoint import router as cu17_activar_cuenta
 from app.features.m01_acceso.cu18_recuperar_contrasena.endpoint import router as cu18_recuperar_contrasena
@@ -118,7 +119,7 @@ async def manejar_validacion(_: Request, error: RequestValidationError | Validat
 
 
 for router in [
-    cu01_registrar_cuenta, cu02_iniciar_sesion, cu03_cerrar_sesion, cu04_editar_nickname,
+    cu01_registrar_cuenta, cu02_iniciar_sesion, cu03_cerrar_sesion, cu04_editar_nickname, cu31_cambiar_contrasena,
     cu16_consultar_terminos, cu17_activar_cuenta, cu18_recuperar_contrasena,
     cu05_crear_publicacion, cu06_ver_mis_publicaciones, cu07_cerrar_publicacion, cu21_reaccionar_publicacion,
     cu29_editar_publicacion,

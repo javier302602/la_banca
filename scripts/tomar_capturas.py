@@ -53,6 +53,8 @@ def paginas(d: dict) -> list[tuple[str, str, str | None, str]]:
         ("normas", "/normas", None, "article"),                                   # v2.4
         ("ayuda", "/ayuda", "ana", "article"),                                    # v2.4
         ("feed-busqueda", "/feed?q=fisica", "ana", ".tarjeta-publicacion, #vacio:not(.d-none)"),            # v2.4 (PA-34)
+        ("perfil-foto", "/perfil#foto-biografia", "ana", "#foto-biografia.activa"),                         # v2.6
+        ("perfil-seguridad", "/perfil#seguridad", "ana", "#seguridad.activa"),                             # v2.6 (CU-31)
     ]
 
 
@@ -145,7 +147,7 @@ def sembrar(db, url: str, navegador) -> dict:
 
 
 def capturar(uri: str, salida: Path, anchos=ANCHOS, base: str = "la_banca_capturas",
-             temas=tuple(TEMAS)) -> list[Path]:
+             temas=tuple(TEMAS), solo: tuple[str, ...] = ()) -> list[Path]:
     from playwright.sync_api import sync_playwright
     from pymongo import MongoClient
 
@@ -162,6 +164,8 @@ def capturar(uri: str, salida: Path, anchos=ANCHOS, base: str = "la_banca_captur
               (salida / tema).mkdir(parents=True, exist_ok=True)
               for ancho in anchos:
                 for n, (nombre, ruta, cuenta, listo) in enumerate(paginas(datos), start=1):
+                    if solo and nombre not in solo:
+                        continue
                     contexto = navegador.new_context(base_url=url, viewport={"width": ancho, "height": ALTO},
                                                      locale="es-PE", timezone_id="America/Lima",
                                                      color_scheme=esquema)
@@ -191,9 +195,10 @@ def main() -> int:
     parser.add_argument("--salida", default=str(RAIZ / "docs" / "investigacion" / "capturas"))
     parser.add_argument("--anchos", default=",".join(map(str, ANCHOS)))
     parser.add_argument("--temas", default=",".join(TEMAS))
+    parser.add_argument("--paginas", default="", help="solo estas páginas, p. ej. perfil,perfil-seguridad")
     args = parser.parse_args()
     archivos = capturar(args.mongo_uri, Path(args.salida), tuple(int(a) for a in args.anchos.split(",")),
-                        temas=tuple(args.temas.split(",")))
+                        temas=tuple(args.temas.split(",")), solo=tuple(filter(None, args.paginas.split(","))))
     print(f"{len(archivos)} capturas en {args.salida}")
     return 0
 

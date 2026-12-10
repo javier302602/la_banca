@@ -26,7 +26,9 @@ def escenario(navegador, servidor, usuarios):
 def todas(e):
     return paginas(e) + [("/ayuda", None, "article"), ("/ayuda", "ana@unas.edu.pe", "article"),
                          ("/", None, ".portada"), ("/normas", None, "article"),                    # v2.4
-                         ("/feed?q=fisica", "ana@unas.edu.pe", ".tarjeta-publicacion, #vacio:not(.d-none)")]          # v2.4: búsqueda
+                         ("/feed?q=fisica", "ana@unas.edu.pe", ".tarjeta-publicacion, #vacio:not(.d-none)")] + [  # v2.4: búsqueda
+        (f"/perfil#{s}", "ana@unas.edu.pe", f"#{s}.activa")                                   # v2.6: cada sección
+        for s in ("foto-biografia", "videollamada", "seguridad", "bloqueados")]
 
 
 def _abrir(navegador, servidor, ruta, correo, listo, **opciones):

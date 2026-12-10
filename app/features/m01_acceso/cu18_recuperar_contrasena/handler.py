@@ -1,8 +1,9 @@
 """CU-18 — Recuperar la contraseña. Caso de uso (handler).
 
 RF: RF-AUT-35–39, RF-AUT-48–50
-- Solicitud: respuesta uniforme (RN-47); solo una cuenta activada recibe enlace (RN-46); máximo 5 enlaces
-  en cualquier ventana de 24 h (RF-AUT-49); un enlace nuevo invalida el anterior (RF-AUT-50).
+- Solicitud: respuesta uniforme (RN-47), también si el correo no sale (v2.6: el error va solo al log); solo una
+  cuenta activada recibe enlace (RN-46); máximo 5 enlaces en cualquier ventana de 24 h (RF-AUT-49); un enlace nuevo
+  invalida el anterior (RF-AUT-50).
 - Restablecer: token de un solo uso con vigencia de 30 min; al usarlo se cierran todas las sesiones (RF-AUT-39).
 """
 import logging
@@ -16,7 +17,7 @@ from app.shared.domain.entities import (
     EstadoCuenta,
     PropositoEnlace,
 )
-from app.shared.domain.errors import CorreoNoEnviado, NoDisponible
+from app.shared.domain.errors import NoDisponible
 
 from .request import MensajeResponse, RestablecerContrasenaRequest, SolicitarRecuperacionRequest
 
@@ -52,9 +53,8 @@ class RecuperarContrasenaHandler:
         try:
             await self._correo.enviar_recuperacion(estudiante.correo_institucional,
                                                    f"{self._url_base}/restablecer?token={token}")
-        except Exception:
+        except Exception:  # RN-47: el fallo va solo al log; la respuesta es la misma de siempre
             log.exception("No se pudo enviar el correo de recuperación")
-            raise CorreoNoEnviado() from None
         return MensajeResponse(mensaje=MSG_SOLICITUD)
 
     async def restablecer(self, body: RestablecerContrasenaRequest) -> MensajeResponse:

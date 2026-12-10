@@ -113,7 +113,15 @@
     "guardar_identidad": "Guardar nombre y carrera",
     "elige_carrera": "Elige tu carrera",
     "bloqueados_titulo": "Personas bloqueadas",
-    "bloqueados_ayuda": "No ves sus avisos, no pueden escribirse por chat y la videollamada no los junta. No reciben ningún aviso."
+    "bloqueados_ayuda": "No ves sus avisos, no pueden escribirse por chat y la videollamada no los junta. No reciben ningún aviso.",
+    "menu_aria": "Secciones de mi perfil",
+    "cuenta": "Cuenta",
+    "seguridad_titulo": "Seguridad",
+    "seguridad_ayuda": "Cambia tu contraseña. Al guardarla cerramos tus otras sesiones y te avisamos por correo.",
+    "contrasena_actual": "Contraseña actual",
+    "contrasena_nueva": "Nueva contraseña",
+    "contrasena_confirmacion": "Confirma la nueva contraseña",
+    "cambiar_contrasena": "Cambiar contraseña"
   },
   "tipos": {
     "TODOS": "Todos",
@@ -246,7 +254,7 @@
     "p_reporte": "¿Qué pasa cuando reporto algo?",
     "r_reporte": "El reporte es confidencial: nadie sabe que lo hiciste. Se conserva una copia del contenido durante 7 días y luego se elimina. Si 3 personas distintas reportan el mismo aviso, se oculta del feed hasta que un administrador lo revise.",
     "p_contrasena": "Olvidé mi contraseña",
-    "r_contrasena": "Usa «¿Olvidaste tu contraseña?» en la pantalla de inicio de sesión. El enlace vence a los 30 minutos y, al usarlo, se cierran todas tus sesiones.",
+    "r_contrasena": "Usa «¿Olvidaste tu contraseña?» en la pantalla de inicio de sesión. El enlace vence a los 30 minutos y, al usarlo, se cierran todas tus sesiones. Si recuerdas la actual, puedes cambiarla en Mi perfil › Seguridad.",
     "p_datos": "¿Cómo ejerzo mis derechos sobre mis datos personales?",
     "r_datos": "Consulta la sección «Derechos ARCO» de los términos de uso y la política de privacidad.",
     "p_buscar": "¿Cómo encuentro un aviso?",
