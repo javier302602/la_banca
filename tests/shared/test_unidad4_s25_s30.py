@@ -22,6 +22,8 @@ from app.main import app
 from app.shared.config.moderacion import BLOQUEAR, REVISAR, Veredicto
 from app.shared.config.provider import ConfiguracionInvalida, nivel_log, verificar_entorno
 from app.shared.contenedor import ContenedorDependencias, crear_contenedor
+from app.shared.db.mapeo import parametro_a_doc
+from app.shared.db.mongo import validadores_esquema
 from app.shared.db.perfiles import MongoPerfilesPublicosRepository
 from app.shared.db.social import MongoBloqueos, MongoIdempotenciaStore, MongoMediosBloqueados
 from app.shared.domain.contracts import (
@@ -189,6 +191,17 @@ def test_s27_implementaciones_y_fakes_cumplen_contratos_segregados():
     assert isinstance(MongoFiltroRepository(db), IFiltroReportesRepository)
     assert isinstance(FiltroAutomatico(MongoFiltroRepository(db), FakeConfig(), FakeClock()), IFiltroModeracion)
     assert isinstance(FakeIdempotenciaStore(), IIdempotenciaStore)
+
+
+def test_s27_validador_system_parameters_compatible_con_mapeo():
+    esquema = validadores_esquema()["system_parameters"]["$jsonSchema"]
+    props = esquema["properties"]
+    assert "object" in props["allowedRange"]["bsonType"]
+    for parametro in FakeConfig().obtener_todos().values():
+        doc = parametro_a_doc(parametro)
+        assert set(esquema["required"]).issubset(doc.keys())
+        assert isinstance(doc["allowedRange"], dict)
+        assert isinstance(doc["value"], (int, str, float, bool))
 
 
 # --- S28: Patrones GoF (Strategy, Adapter, Factory/Contenedor) ----------------------------------------

@@ -245,8 +245,9 @@ VALIDADORES_V27 = {
          "closedAt": _FECHA_O_NULO, "status": {"enum": ["ACTIVE", "CLOSED", "EXPIRED"]}}),
     "system_parameters": _esquema(
         ["_id", "value", "valueType", "updatedAt"],
-        {"_id": {"bsonType": "string"}, "value": {"bsonType": ["int", "long", "string"]},
-         "valueType": {"bsonType": "string"}, "allowedRange": {"bsonType": "string"}, "updatedAt": _FECHA}),
+        {"_id": {"bsonType": "string"}, "value": {"bsonType": ["int", "long", "double", "string", "bool"]},
+         "valueType": {"bsonType": "string"}, "allowedRange": {"bsonType": ["object", "string", "null"]},
+         "updatedAt": _FECHA}),
     "reactions": _esquema(
         ["publicationId", "userId", "type", "createdAt", "publicationExpiresAt"],
         {"publicationId": _ID, "userId": _ID,
