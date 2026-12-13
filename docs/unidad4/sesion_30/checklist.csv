@@ -1,0 +1,13 @@
+id,criterio,estado,evidencia
+E01,Aplicacion ejecutable en todas las capas GUI -> HTTP -> Handler -> Dominio -> MongoDB/MinIO,SI,app/main.py + docker-compose.yml + tests/e2e/test_flujo_completo.py
+E02,Contrato de servicio y persistencia alineados entre GUI OpenAPI DTO y $jsonSchema,SI,docs/unidad4/sesion_26/contrato_api_openapi.yaml + app/shared/db/mongo.py (19/19)
+E03,Pruebas positivas y negativas automatizadas y pipeline CI en GitHub Actions,SI,.github/workflows/ci.yml + tests/shared/test_unidad4_s25_s30.py
+E04,README reproducible con comandos de instalacion y .env.example completo,SI,README.md + .env.example + tests/despliegue/test_despliegue.py
+E05,Matriz RQ-artefacto-prueba + ADR-030 verificados automaticamente,SI,docs/unidad4/trazabilidad_implementacion.csv + tests/shared/test_unidad4_trazabilidad.py
+E06,Revision por pares identificada con hallazgo decision y correccion,SI,docs/unidad4/sesion_30/revision_por_pares.md
+C01,Existe flujo transversal completo de extremo a extremo,SI,docs/unidad4/sesion_30/recorrido_e2e_pi4.mmd
+C02,Reglas de dominio y moderacion validan en servidor antes de persistir,SI,app/features/m09_admin/cu28_filtro_automatico/handler.py + request.py
+C03,Datos persisten en MongoDB 7 replica set con validacion $jsonSchema y respaldos GPG,SI,app/shared/db/mongo.py + .github/workflows/backup.yml
+C04,Contrato de error consistente (JSON estandar + RFC 9457 negociado + 503 seguro),SI,app/shared/web/problem_details.py + tests/web/test_errores_http.py
+C05,Secretos fuera del repositorio y verificacion previa a produccion,SI,.gitignore + scripts/verificar_produccion.py
+C06,Control de acceso y autenticacion institucional implementados y probados,SI,m01_acceso + app/shared/security/session.py

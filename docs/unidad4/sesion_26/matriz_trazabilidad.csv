@@ -1,0 +1,6 @@
+requisito,decision_o_contrato,artefacto,prueba
+RF-01,Contrato POST /api/publicaciones valida tipo titulo y descripcion en CrearPublicacionRequest,app/features/m02_publicaciones/cu05_crear_publicacion/request.py,tests/shared/test_unidad4_s25_s30.py::test_s26_t1_t2_t3_t4_contrato_publicacion_e_idempotencia
+RF-02,Generacion atomica de codigo correlativo LB-n y retorno de estado ACTIVE o EN_REVISION,app/features/m02_publicaciones/cu05_crear_publicacion/handler.py,tests/shared/test_unidad4_s25_s30.py::test_s26_t1_t2_t3_t4_contrato_publicacion_e_idempotencia
+RNF-02,Idempotency-Key con huella SHA-256 del payload almacenada en MongoIdempotenciaStore con TTL 24h,app/shared/db/social.py;app/features/m02_publicaciones/cu05_crear_publicacion/endpoint.py,tests/shared/test_unidad4_s25_s30.py::test_s26_t1_t2_t3_t4_contrato_publicacion_e_idempotencia
+RNF-SEG,Manejo global PyMongoError -> 503 y negociacion RFC 9457 application/problem+json sin trazas internas,app/shared/web/problem_details.py;app/main.py,tests/shared/test_unidad4_s25_s30.py::test_s26_t5_fallo_bd_503_sin_filtracion_y_problem_json
+RNF-CONF,Configuracion y seleccion por contratos verificadas sin filtracion al consumidor,app/shared/config/provider.py,tests/shared/test_unidad4_s25_s30.py::test_s25_rechaza_nivel_debug_en_produccion

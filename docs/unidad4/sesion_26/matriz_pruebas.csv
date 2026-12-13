@@ -1,0 +1,7 @@
+prueba,escenario,expectativa,evidencia_automatizada
+T1,Entrada valida POST /api/publicaciones con Idempotency-Key,HTTP 201 + codigo LB-001 + 1 registro en repositorio,PASS en tests/shared/test_unidad4_s25_s30.py::test_s26_t1_t2_t3_t4_contrato_publicacion_e_idempotencia
+T2,Titulo blanco o vacio en POST /api/publicaciones,HTTP 422 validacion sin insertar en repositorio,PASS en tests/shared/test_unidad4_s25_s30.py::test_s26_t1_t2_t3_t4_contrato_publicacion_e_idempotencia
+T3,Reintento identico con misma Idempotency-Key,HTTP 200 Idempotent-Replayed: true mismo id y total de registros igual a 1,PASS en tests/shared/test_unidad4_s25_s30.py::test_s26_t1_t2_t3_t4_contrato_publicacion_e_idempotencia
+T4,Misma Idempotency-Key con titulo diferente,HTTP 409 idempotencia_conflicto sin alterar publicacion original,PASS en tests/shared/test_unidad4_s25_s30.py::test_s26_t1_t2_t3_t4_contrato_publicacion_e_idempotencia
+T5,Excepcion PyMongoError en persistencia (JSON y Problem Details),HTTP 503 servicio_no_disponible con campos RFC 9457 sin URI ni stacktrace,PASS en tests/shared/test_unidad4_s25_s30.py::test_s26_t5_fallo_bd_503_sin_filtracion_y_problem_json
+T6,Rutas 404/405 de API en espanol conservan contrato esperado,HTTP 404/405 application/json con detail y codigo,PASS en tests/web/test_errores_http.py::test_api_responde_json_en_espanol

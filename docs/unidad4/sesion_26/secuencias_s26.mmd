@@ -1,0 +1,44 @@
+sequenceDiagram
+    autonumber
+    actor Estudiante
+    participant Endpoint as cu05/endpoint.py
+    participant Handler as CrearPublicacionHandler
+    participant Idem as IIdempotenciaStore
+    participant Repo as IPublicationRepository
+    participant Errores as app/main.py (PyMongoError/RFC9457)
+
+    %% Flujo 1: Creación exitosa y reintento idempotente
+    rect rgb(235, 248, 240)
+        Estudiante->>Endpoint: POST /api/publicaciones (Idempotency-Key: k1)
+        Endpoint->>Handler: ejecutar(estudiante_id, body, clave="k1")
+        Handler->>Idem: obtener(estudiante_id, "k1", ahora)
+        Idem-->>Handler: None
+        Handler->>Repo: crear_si_hay_cupo(publicacion, max, ahora)
+        Repo-->>Handler: id="p1", referencia=1
+        Handler->>Idem: guardar(estudiante_id, "k1", huella, dto, ahora)
+        Handler-->>Endpoint: (PublicacionResponse, reintento=False)
+        Endpoint-->>Estudiante: 201 Created {id:"p1", codigo:"LB-001"}
+
+        Estudiante->>Endpoint: Reintento POST /api/publicaciones (Idempotency-Key: k1, mismo payload)
+        Endpoint->>Handler: ejecutar(estudiante_id, body, clave="k1")
+        Handler->>Idem: obtener(estudiante_id, "k1", ahora)
+        Idem-->>Handler: RegistroIdempotencia(huella igual, dto)
+        Handler-->>Endpoint: (PublicacionResponse, reintento=True)
+        Endpoint-->>Estudiante: 200 OK (Idempotent-Replayed: true)
+    end
+
+    %% Flujo 2: Error de validación sin persistir (422)
+    rect rgb(255, 244, 229)
+        Estudiante->>Endpoint: POST /api/publicaciones (título vacío)
+        Endpoint->>Errores: RequestValidationError
+        Errores-->>Estudiante: 422 {type, title, status:422, codigo:"validacion"}
+    end
+
+    %% Flujo 3: Persistencia caída (503 sin detalles internos)
+    rect rgb(253, 236, 239)
+        Estudiante->>Endpoint: POST /api/publicaciones (BD caída)
+        Endpoint->>Handler: ejecutar(...)
+        Handler->>Repo: crear_si_hay_cupo(...)
+        Repo--xErrores: PyMongoError (ConnectionFailure)
+        Errores-->>Estudiante: 503 application/problem+json (sin URI ni traza)
+    end

@@ -56,3 +56,61 @@ def test_cero_dependencias_ciclicas_entre_m01_y_m09():
 
 def test_el_detector_encuentra_un_ciclo():
     assert ciclos({"m02": {"m03"}, "m03": {"m02"}}) == [["m02", "m03", "m02"]]
+
+
+def _imports_de(archivo: Path) -> list[str]:
+    modulos: list[str] = []
+    for nodo in ast.walk(ast.parse(archivo.read_text(encoding="utf-8"))):
+        if isinstance(nodo, ast.ImportFrom) and nodo.module:
+            modulos.append(nodo.module)
+        elif isinstance(nodo, ast.Import):
+            modulos.extend(a.name for a in nodo.names)
+    return modulos
+
+
+def test_dominio_sin_dependencias_de_presentacion_ni_infraestructura():
+    raiz = Path(__file__).resolve().parents[2]
+    prohibidos = ("fastapi", "starlette", "pymongo", "bson", "boto3", "botocore", "httpx", "jinja2",
+                  "app.shared.db", "app.shared.web", "app.shared.storage", "app.shared.email")
+    hallazgos = [
+        (p.relative_to(raiz).as_posix(), m)
+        for p in sorted((raiz / "app" / "shared" / "domain").rglob("*.py"))
+        for m in _imports_de(p)
+        if m.startswith(prohibidos)
+    ]
+    assert not hallazgos, hallazgos
+
+
+def test_handlers_sin_dependencias_de_http_ni_persistencia():
+    raiz = Path(__file__).resolve().parents[2]
+    prohibidos = ("fastapi", "starlette", "pymongo", "boto3", "botocore",
+                  "app.shared.db", "app.shared.web.plantillas", "app.shared.web.aspectos")
+    hallazgos = [
+        (p.relative_to(raiz).as_posix(), m)
+        for p in sorted(FEATURES.rglob("handler.py"))
+        for m in _imports_de(p)
+        if m.startswith(prohibidos)
+    ]
+    assert not hallazgos, hallazgos
+
+
+def test_endpoints_no_ejecutan_consultas_directas_a_mongo():
+    raiz = Path(__file__).resolve().parents[2]
+    metodos_mongo = (".find_one(", ".insert_one(", ".update_one(", ".delete_one(", ".count_documents(", ".aggregate(")
+    hallazgos = [
+        p.relative_to(raiz).as_posix()
+        for p in sorted(FEATURES.rglob("endpoint.py"))
+        if any(m in p.read_text(encoding="utf-8") for m in metodos_mongo)
+    ]
+    assert not hallazgos, hallazgos
+
+
+def test_todas_las_colecciones_tienen_validador_json_schema():
+    import inspect
+
+    from app.shared.db.mongo import COLECCIONES, crear_indices, validadores_esquema
+
+    validadores = validadores_esquema("unas.edu.pe")
+    assert set(validadores) == set(COLECCIONES)
+    assert len(COLECCIONES) == 19
+    assert len(inspect.getsourcelines(crear_indices)[0]) <= 20

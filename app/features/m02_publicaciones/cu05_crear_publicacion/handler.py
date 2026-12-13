@@ -16,8 +16,19 @@ v2.4 (ADR-024): el filtro (CU-28) bloquea antes de guardar lo grave y deja EN_RE
 aceptan archivos retirados antes por un administrador (huella SHA-256) ni un aviso igual a otro vigente del
 mismo autor. La respuesta avisa si el texto tiene un teléfono o un DNI (N-06).
 """
+import hashlib
+
 from app.shared.config.moderacion import REVISAR, Veredicto, datos_sensibles, rechazar_archivos_retirados
-from app.shared.domain.contracts import IClock, IConfigurationProvider, ImageStorage, IPublicationRepository
+from app.shared.domain.contracts import (
+    IClock,
+    IConfigurationProvider,
+    IDuplicadosPublicacionRepository,
+    IFiltroModeracion,
+    IIdempotenciaStore,
+    IMediosBloqueadosRepository,
+    ImageStorage,
+    IPublicationRepository,
+)
 from app.shared.domain.entities import (DURACION_PUBLICACION, MAX_IMAGENES_PUBLICACION, ClaveParametro,
                                         EstadoPublicacion, ImagenAdjunta, Publicacion)
 from app.shared.domain.errors import Conflicto, ErrorValidacion
@@ -46,19 +57,65 @@ from .request import CrearPublicacionRequest, CupoResponse, PublicacionResponse
 class CrearPublicacionHandler:
     def __init__(self, publicaciones: IPublicationRepository, config: IConfigurationProvider, clock: IClock,
                  imagenes: ImageStorage | None = None, tamano_max_video: int = 15 * 1024 * 1024,
-                 filtro=None, medios=None, duplicados=None) -> None:
+                 filtro: IFiltroModeracion | None = None,
+                 medios: IMediosBloqueadosRepository | None = None,
+                 duplicados: IDuplicadosPublicacionRepository | None = None,
+                 idempotencia: IIdempotenciaStore | None = None) -> None:
         self._publicaciones = publicaciones
         self._medios = medios            # v2.4: huellas de archivos retirados
         self._duplicados = duplicados    # v2.4: anti-duplicados (aviso igual vigente del mismo autor)
+        self._idempotencia = idempotencia  # S26: reintentos seguros con Idempotency-Key
         self._filtro = filtro  # Fase 5: filtro automático de palabras ofensivas (CU-28)
         self._tamano_max_video = tamano_max_video
         self._config = config
         self._clock = clock
         self._imagenes = imagenes
 
+    @staticmethod
+    def _huella_solicitud(estudiante_id: str, body: CrearPublicacionRequest,
+                          imagenes: list[bytes], video: bytes | None) -> str:
+        h = hashlib.sha256()
+        for pieza in (estudiante_id, body.tipo.value, body.titulo, body.descripcion):
+            h.update(pieza.encode("utf-8"))
+            h.update(b"\x00")
+        for contenido in imagenes:
+            h.update(huella(contenido).encode("ascii"))
+            h.update(b"\x00")
+        if video:
+            h.update(huella(video).encode("ascii"))
+        return h.hexdigest()
+
     async def handle(self, estudiante_id: str, nickname: str, body: CrearPublicacionRequest,
                      imagenes: list[bytes] | None = None, video: bytes | None = None) -> PublicacionResponse:
+        respuesta, _ = await self.ejecutar(estudiante_id, nickname, body, imagenes, video)
+        return respuesta
+
+    async def ejecutar(
+        self,
+        estudiante_id: str,
+        nickname: str,
+        body: CrearPublicacionRequest,
+        imagenes: list[bytes] | None = None,
+        video: bytes | None = None,
+        clave_idempotencia: str | None = None,
+    ) -> tuple[PublicacionResponse, bool]:
         ahora = self._clock.ahora()
+        clave_normalizada: str | None = None
+        huella_solicitud: str | None = None
+        if clave_idempotencia is not None:
+            clave_normalizada = clave_idempotencia.strip()
+            if not (1 <= len(clave_normalizada) <= 128):
+                raise ErrorValidacion("La cabecera Idempotency-Key debe tener entre 1 y 128 caracteres",
+                                      codigo="idempotencia_invalida", campo="Idempotency-Key")
+            huella_solicitud = self._huella_solicitud(estudiante_id, body, imagenes or [], video)
+            if self._idempotencia is not None:
+                previo = await self._idempotencia.obtener(estudiante_id, clave_normalizada, ahora)
+                if previo is not None:
+                    if previo.huella_solicitud != huella_solicitud:
+                        raise Conflicto("La clave Idempotency-Key ya fue utilizada con datos distintos",
+                                        codigo="idempotencia_conflicto")
+                    return PublicacionResponse.model_validate(previo.respuesta), True
+
         veredicto = self._filtro.verificar(body.titulo, body.descripcion) if self._filtro else Veredicto()
         maximo = self._config.entero(ClaveParametro.MAX_PUBLICACIONES_ACTIVAS)
         formatos = self._validar_imagenes(imagenes or [])
@@ -93,7 +150,7 @@ class CrearPublicacionHandler:
         publicacion.id = publicacion_id
         if self._filtro is not None:
             await self._filtro.revisar_publicacion(publicacion, veredicto)  # capa 2: reporte automático
-        return PublicacionResponse(
+        respuesta = PublicacionResponse(
             id=publicacion.id, tipo=publicacion.tipo, titulo=publicacion.titulo,
             descripcion=publicacion.descripcion, nickname_autor=nickname, fecha_creacion=ahora,
             fecha_expiracion=publicacion.fecha_expiracion,
@@ -103,6 +160,11 @@ class CrearPublicacionHandler:
             video=url_video_publicacion(publicacion.id) if adjunto_video else None,
             estado=publicacion.estado.value, avisos=datos_sensibles(body.titulo, body.descripcion),
         )
+        if self._idempotencia is not None and clave_normalizada is not None and huella_solicitud is not None:
+            await self._idempotencia.guardar(
+                estudiante_id, clave_normalizada, huella_solicitud, respuesta.model_dump(mode="json"), ahora
+            )
+        return respuesta, False
 
     @staticmethod
     def _sin_cupo(maximo: int) -> Conflicto:

@@ -1,0 +1,7 @@
+flowchart LR
+    GUI["GUI HTML/JS (web/templates + web/static/js)"] --> PRES["Presentation: endpoint.py + request.py (DTOs)"]
+    PRES --> APP["Application: handler.py (Caso de Uso)"]
+    APP --> DOM["Domain: entities.py + reglas.py + contracts.py (ABC/Protocol)"]
+    INFRA["Infrastructure: repository.py + shared/db + storage + email"] -.->|implementa puertos| DOM
+    CFG["shared/config + contenedor.py"] -->|configura y cablea| PRES
+    CFG -->|inyecta adaptadores| INFRA

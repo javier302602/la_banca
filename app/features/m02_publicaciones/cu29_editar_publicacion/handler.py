@@ -6,7 +6,7 @@ descripción (no el tipo ni los archivos). El texto nuevo pasa otra vez por el f
 guarda y lo ambiguo deja la publicación EN_REVISION. La publicación queda marcada «Editado».
 """
 from app.shared.config.moderacion import REVISAR, Veredicto, datos_sensibles
-from app.shared.domain.contracts import IClock
+from app.shared.domain.contracts import IClock, IEdicionPublicacionRepository, IFiltroModeracion
 from app.shared.domain.entities import VENTANA_EDICION, EstadoPublicacion
 from app.shared.domain.errors import Conflicto, NoEncontrado
 
@@ -18,7 +18,8 @@ MSG_FUERA_DE_PLAZO = (f"Solo puedes editar una publicación activa durante los p
 
 
 class EditarPublicacionHandler:
-    def __init__(self, publicaciones, clock: IClock, filtro=None) -> None:
+    def __init__(self, publicaciones: IEdicionPublicacionRepository, clock: IClock,
+                 filtro: IFiltroModeracion | None = None) -> None:
         self._publicaciones = publicaciones  # buscar_por_id, editar
         self._clock = clock
         self._filtro = filtro

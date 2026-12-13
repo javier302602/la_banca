@@ -16,6 +16,7 @@ from pymongo.asynchronous.database import AsyncDatabase
 from pymongo.errors import DuplicateKeyError
 
 from app.shared.db.mongo import oid
+from app.shared.domain.contracts import RegistroIdempotencia
 from app.shared.domain.reglas import huella
 
 
@@ -101,3 +102,28 @@ class MongoContadores:
             await self._db.rate_limits.update_one({"_id": _id}, {"$set": {"count": 1}})
             return 1
         return anterior["count"] + 1
+
+
+class MongoIdempotenciaStore:
+    """Claves Idempotency-Key guardadas en `rate_limits` con expiración TTL de 24 h (S26, RNF-02)."""
+
+    def __init__(self, db: AsyncDatabase, ttl: timedelta = timedelta(hours=24)) -> None:
+        self._db = db
+        self._ttl = ttl
+
+    @staticmethod
+    def _clave(sujeto: str, clave: str) -> str:
+        return f"idem:{sujeto}:{hashlib.sha256(clave.encode()).hexdigest()}"
+
+    async def obtener(self, sujeto: str, clave: str, ahora: datetime) -> RegistroIdempotencia | None:
+        doc = await self._db.rate_limits.find_one({"_id": self._clave(sujeto, clave), "expiresAt": {"$gt": ahora}})
+        if doc is None or "payloadHash" not in doc or "responseBody" not in doc:
+            return None
+        return RegistroIdempotencia(huella_solicitud=doc["payloadHash"], respuesta=dict(doc["responseBody"]))
+
+    async def guardar(self, sujeto: str, clave: str, huella_solicitud: str, respuesta: dict, ahora: datetime) -> None:
+        await self._db.rate_limits.update_one(
+            {"_id": self._clave(sujeto, clave)},
+            {"$set": {"payloadHash": huella_solicitud, "responseBody": respuesta, "expiresAt": ahora + self._ttl}},
+            upsert=True,
+        )

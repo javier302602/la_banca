@@ -9,7 +9,13 @@ RF: RF-AUT-52 a RF-AUT-55
 import logging
 
 from app.shared.clock import formato_fecha_hora
-from app.shared.domain.contracts import IAccountRepository, IClock, IEmailSender, IPasswordHasher
+from app.shared.domain.contracts import (
+    IClock,
+    ICredencialesCuentaRepository,
+    IEmailSender,
+    IIntentosCambioRepository,
+    IPasswordHasher,
+)
 from app.shared.domain.entities import INTENTOS_FALLIDOS_BLOQUEO
 from app.shared.domain.errors import DemasiadosIntentos, ErrorValidacion, NoAutenticado
 
@@ -28,8 +34,8 @@ CUERPO_AVISO = ("Hola, {nickname}:\n\nLa contraseña de tu cuenta de La Banca se
 
 
 class CambiarContrasenaHandler:
-    def __init__(self, cuentas: IAccountRepository, intentos, hasher: IPasswordHasher, correo: IEmailSender,
-                 clock: IClock) -> None:
+    def __init__(self, cuentas: ICredencialesCuentaRepository, intentos: IIntentosCambioRepository,
+                 hasher: IPasswordHasher, correo: IEmailSender, clock: IClock) -> None:
         self._cuentas = cuentas
         self._intentos = intentos  # fallos(id, ahora) -> int · sumar_fallo(id, ahora)
         self._hasher = hasher

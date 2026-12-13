@@ -8,6 +8,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import ValidationError
+from pymongo.errors import PyMongoError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.features.m01_acceso.cu01_registrar_cuenta.endpoint import router as cu01_registrar_cuenta
@@ -46,7 +47,8 @@ from app.jobs.ea07_eliminar_cuentas_no_activadas.endpoint import router as ea07_
 from app.jobs.arranque import programar_al_arrancar
 from app.salud import router as salud
 from app.shared.security.session import sesion_de_pagina_de_error
-from app.shared.config.provider import verificar_entorno
+from app.shared.config.provider import nivel_log, verificar_entorno
+from app.shared.contenedor import obtener_contenedor
 from app.shared.version import VERSION
 from app.shared.db.migraciones import aplicar_al_arrancar as aplicar_migraciones_al_arrancar
 from app.shared.db.mongo import asegurar_indices_una_vez
@@ -57,15 +59,18 @@ from app.shared.web.https import forzar_https
 from app.shared.web.i18n import t, traducir_api
 from app.shared.web.idioma import idioma_de_la_solicitud, router as idioma
 from app.shared.web.plantillas import plantillas
+from app.shared.web.problem_details import respuesta_error
 from app.shared.web.validacion import mensaje_en_espanol
 
-logging.basicConfig(level=logging.INFO)
-verificar_entorno()  # falla al iniciar si ENTORNO=produccion usa proveedores de desarrollo
+logging.basicConfig(level=nivel_log())
+verificar_entorno()  # valida selectores en todos los ambientes y exige proveedores reales en ENTORNO=produccion
 RAIZ = Path(__file__).resolve().parent.parent
+log = logging.getLogger("la_banca.app")
 
 
 @asynccontextmanager
-async def lifespan(_: FastAPI):
+async def lifespan(aplicacion: FastAPI):
+    aplicacion.state.contenedor = obtener_contenedor()
     await asegurar_indices_una_vez()
     await aplicar_migraciones_al_arrancar()  # SRS v2.0: scripts/migraciones/NNN_*.py pendientes, en orden
     programar_al_arrancar()  # RNF-FIA-02: plazos vencidos durante una caída, sin esperar al cron
@@ -73,6 +78,7 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(title="La Banca", version=VERSION, lifespan=lifespan)
+app.state.contenedor = obtener_contenedor()
 # Aspectos transversales (AOP, ADR-024). El último registrado envuelve a los demás: el log mide todo y el
 # límite de solicitudes corre ya con el idioma fijado (su mensaje se traduce).
 app.middleware("http")(limitar_solicitudes)  # v2.4: anti-spam con conteo en Mongo
@@ -83,8 +89,16 @@ app.middleware("http")(registrar_solicitud)  # v2.4: log estructurado con reques
 
 
 @app.exception_handler(ErrorDominio)
-async def manejar_error_dominio(_: Request, error: ErrorDominio) -> JSONResponse:
-    return JSONResponse({"detail": traducir_api(error.mensaje), "codigo": error.codigo, **error.extra}, status_code=error.status)
+async def manejar_error_dominio(request: Request, error: ErrorDominio) -> JSONResponse:
+    return respuesta_error(request, error.status, traducir_api(error.mensaje), error.codigo, error.extra)
+
+
+@app.exception_handler(PyMongoError)
+async def manejar_error_bd(request: Request, _: PyMongoError) -> JSONResponse:
+    """RNF-SEG: falla sin exponer URIs, colecciones ni trazas de infraestructura al cliente."""
+    log.error("Fallo de persistencia en %s %s", request.method, request.url.path)
+    mensaje = traducir_api("Servicio temporalmente no disponible. Intenta de nuevo en unos momentos")
+    return respuesta_error(request, 503, mensaje, "servicio_no_disponible")
 
 
 ERRORES_HTTP = {404: "no_encontrado", 405: "metodo_no_permitido"}  # RNF-USA-05: textos en el catálogo i18n
@@ -107,7 +121,7 @@ async def manejar_http(request: Request, error: StarletteHTTPException):
 
 @app.exception_handler(RequestValidationError)
 @app.exception_handler(ValidationError)
-async def manejar_validacion(_: Request, error: RequestValidationError | ValidationError) -> JSONResponse:
+async def manejar_validacion(request: Request, error: RequestValidationError | ValidationError) -> JSONResponse:
     """422 con el mensaje del SRS en español; en en-US, traducido si está en el catálogo (S22)."""
     inicio = 1 if isinstance(error, RequestValidationError) else 0
     errores = []
@@ -115,7 +129,7 @@ async def manejar_validacion(_: Request, error: RequestValidationError | Validat
         errores.append({"campo": ".".join(str(p) for p in e.get("loc", [])[inicio:]),
                         "mensaje": traducir_api(mensaje_en_espanol(e))})
     detalle = errores[0]["mensaje"] if errores else "Datos inválidos"
-    return JSONResponse({"detail": detalle, "codigo": "validacion", "errores": errores}, status_code=422)
+    return respuesta_error(request, 422, detalle, "validacion", {"errores": errores})
 
 
 for router in [

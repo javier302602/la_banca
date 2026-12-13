@@ -1,0 +1,9 @@
+id,entrada_o_condicion,resultado_esperado,evidencia_pytest
+T-01,Publicacion con texto limpio y Strategy FiltroAutomatico por defecto,Estado ACTIVE y sin reporte automatico,PASS en tests/features/m02_publicaciones/cu05_crear_publicacion/test_handler.py::test_crea_con_duracion_fija_de_24_horas
+T-02,Estrategia estricta inyectada en CrearPublicacionHandler,ErrorValidacion contenido_bloqueado sin persistir,PASS en tests/shared/test_unidad4_s25_s30.py::test_s28_strategy_moderacion_sustituible_en_caso_de_uso
+T-03,Estrategia cuarentena (REVISAR) inyectada en CrearPublicacionHandler,Estado EN_REVISION y llamada a revisar_publicacion,PASS en tests/shared/test_unidad4_s25_s30.py::test_s28_strategy_moderacion_sustituible_en_caso_de_uso
+T-04,ContenedorDependencias con adaptadores aislados y reiniciar(),Instancias independientes entre contenedores y regeneradas al reiniciar,PASS en tests/shared/test_unidad4_s25_s30.py::test_s28_contenedor_dependencias_aislado_e_intercambiable
+T-05,Adaptador S3ImageStorage con endpoint propio MinIO,Configuracion addressing_style=path verificada sin modificar dominio,PASS en tests/despliegue/test_despliegue.py::test_s3_con_endpoint_propio_usa_direcciones_por_ruta
+T-06,Reintento idempotente mediante Idempotency-Key,Rechaza duplicacion en repositorio y conserva original,PASS en tests/shared/test_unidad4_s25_s30.py::test_s26_t1_t2_t3_t4_contrato_publicacion_e_idempotencia
+T-07,Fallo de IEmailSender en CU-31 (aviso secundario) vs CU-01 (activacion obligatoria),CU-31 conserva nueva contrasena y registra log; CU-01 revierte cuenta y lanza 503 CorreoNoEnviado,PASS en tests/shared/test_unidad4_s25_s30.py::test_s28_t07_fallo_de_notificador_conserva_cambio_de_contrasena_o_revierte_registro
+T-08,Selectores invalidos en fabricas crear_image_storage y crear_email_sender,Lanza ConfiguracionInvalida inmediata sin fallback,PASS en tests/shared/test_unidad4_s25_s30.py::test_s25_fabricas_rechazan_selector_invalido

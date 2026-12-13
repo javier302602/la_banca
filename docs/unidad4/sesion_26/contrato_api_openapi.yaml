@@ -1,0 +1,116 @@
+openapi: 3.1.0
+info:
+  title: La Banca · Contrato de Publicación e Idempotencia (S26)
+  version: 2.7.0
+  description: Especificación contractual de CU-05 POST /api/publicaciones con Idempotency-Key y RFC 9457.
+paths:
+  /api/publicaciones:
+    post:
+      summary: Crear publicación de 24 h (idempotente con Idempotency-Key)
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: false
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 128
+          description: Clave enviada por el cliente para evitar duplicados ante reintentos de red.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CrearPublicacionRequest'
+      responses:
+        '201':
+          description: Publicación creada por primera vez (o sin Idempotency-Key).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicacionResponse'
+        '200':
+          description: Reintento idéntico resuelto con el registro almacenado.
+          headers:
+            Idempotent-Replayed:
+              schema:
+                type: string
+                enum: ['true']
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicacionResponse'
+        '409':
+          description: Clave de idempotencia reutilizada con datos distintos, cupo alcanzado o aviso duplicado.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '422':
+          description: Error de validación de campos o moderación preventiva (Capa 1).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '503':
+          description: Persistencia temporalmente no disponible (sin exponer detalles internos).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+components:
+  schemas:
+    CrearPublicacionRequest:
+      type: object
+      required: [tipo, titulo, descripcion]
+      properties:
+        tipo:
+          type: string
+          enum: [NECESITO, OFREZCO, ACTIVIDAD]
+        titulo:
+          type: string
+          minLength: 1
+          maxLength: 80
+        descripcion:
+          type: string
+          minLength: 1
+          maxLength: 500
+    PublicacionResponse:
+      type: object
+      required: [id, tipo, titulo, descripcion, nickname_autor, fecha_creacion, fecha_expiracion, segundos_restantes, codigo, estado]
+      properties:
+        id:
+          type: string
+        tipo:
+          type: string
+        titulo:
+          type: string
+        descripcion:
+          type: string
+        nickname_autor:
+          type: string
+        codigo:
+          type: string
+        estado:
+          type: string
+          enum: [ACTIVE, EN_REVISION]
+        avisos:
+          type: array
+          items:
+            type: string
+    ProblemDetails:
+      type: object
+      required: [type, title, status, detail, instance, codigo]
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
+        codigo:
+          type: string

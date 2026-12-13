@@ -1,0 +1,10 @@
+flowchart LR
+    ENV["Fuente externa (.env / os.environ / Docker)"] --> VAL["verificar_entorno() + EnvConfigurationProvider"]
+    VAL -->|"Selector o rango inválido"| ERR["Fail-fast: ConfiguracionInvalida / log error"]
+    VAL -->|"Válido"| FAC["ContenedorDependencias + Fábricas"]
+    FAC -->|"IMAGE_STORAGE=memoria|s3"| STR["MemoryImageStorage | S3ImageStorage"]
+    FAC -->|"EMAIL_SENDER=consola|smtp"| EMA["ConsoleEmailSender | SmtpEmailSender"]
+    STR --> PORT1["<<contract>> ImageStorage"]
+    EMA --> PORT2["<<contract>> IEmailSender"]
+    PORT1 --> UC["CrearPublicacionHandler / RegistrarCuentaHandler"]
+    PORT2 --> UC

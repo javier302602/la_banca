@@ -1,0 +1,8 @@
+prueba,accion,esperado,evidencia_y_comando
+CP-01,Registro valido en POST /api/publicaciones,HTTP 201 con codigo LB-001 y persistencia en repositorio,PASS en tests/shared/test_unidad4_s25_s30.py::test_s26_t1_t2_t3_t4_contrato_publicacion_e_idempotencia
+CP-02,Titulo en blanco o fuera de longitud 1..80,HTTP 422 validacion sin guardar documento ni archivos,PASS en tests/shared/test_unidad4_s25_s30.py::test_s26_t1_t2_t3_t4_contrato_publicacion_e_idempotencia
+CP-03,Politica de moderacion preventiva y cuarentena (ADR-024 + Strategy S28),Bloqueo 422 en ofensas graves y EN_REVISION en ambiguas,PASS en tests/shared/test_unidad4_s25_s30.py::test_s28_strategy_moderacion_sustituible_en_caso_de_uso
+CP-04,Consulta en GUI y API de publicaciones activas (/feed),Lista avisos vigentes ordenados y sin exponer correo institucional,PASS en tests/e2e/test_flujo_completo.py::test_flujo_completo
+CP-05,Persistencia tras reinicio / respaldo y restauracion MongoDB + MinIO,Datos recuperables intactos en nueva conexion,PASS en tests/despliegue/test_respaldo_restauracion.py (CI / Docker)
+CP-06,Reintento idempotente con Idempotency-Key y fallo simulado 503 RFC 9457,200 Idempotent-Replayed: true / 409 conflicto / 503 sin trazas,PASS en tests/shared/test_unidad4_s25_s30.py::test_s26_t5_fallo_bd_503_sin_filtracion_y_problem_json
+CP-07,Integridad arquitectonica AST y cobertura 19/19 $jsonSchema,0 ciclos 0 fugas en domain/handlers y 19 validadores activos,PASS en tests/shared/test_arquitectura.py

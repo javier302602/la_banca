@@ -1,0 +1,7 @@
+nivel_o_artefacto,tipo_contrato,campos_y_reglas_en_la_banca,por_que_no_exponer_entidad_directa
+DTO entrada (CrearPublicacionRequest),request.py (Pydantic BaseModel),tipo enum; titulo normalizado 1..80; descripcion normalizada 1..500; extra='ignore',Normaliza espacios y bloquea campos inyectados antes de tocar logica de negocio
+DTO salida (PublicacionResponse),request.py (Pydantic BaseModel),id codigo LB-n estado avisos URLs relativas de imagen/video sin correo ni _id BSON,Protege privacidad RN-04 y permite evolucionar esquema Mongo sin romper API
+DTO error (respuesta_error),app/shared/web/problem_details.py,JSON estandar detail/codigo o RFC 9457 type/title/status/detail/instance/codigo,Evita fugas de trazas PyMongoError y alinea codigos HTTP con errores de dominio
+Validacion nivel 1 (GUI),web/static/js + atributos HTML,maxlength required contador visual y alerta previa al envio,Feedback inmediato de usabilidad sin depender de ida y vuelta al servidor
+Validacion nivel 2 (HTTP + Dominio),Pydantic + reglas.py + moderacion.py,Validacion de formato por cabecera binaria Pillow/magic bytes y filtro Capa 1,Impide bypass cuando un cliente consume POST /api/publicaciones directo con curl
+Validacion nivel 3 (Persistencia),MongoDB $jsonSchema + indices unicos + transacciones,19 de 19 colecciones validadas con bsonType enum minLength maxLength y patrones,Garantiza integridad fisica aun ante escrituras concurrentes o scripts externos

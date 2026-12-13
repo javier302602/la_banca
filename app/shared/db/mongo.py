@@ -180,6 +180,7 @@ VALIDADOR_LOGIN_ATTEMPTS = {"$jsonSchema": {
 _ID = {"bsonType": "objectId"}
 _FECHA = {"bsonType": "date"}
 _FECHA_O_NULO = {"bsonType": ["date", "null"]}
+_NUMERO = {"bsonType": ["double", "int", "long"]}
 _ARCHIVO = {"bsonType": ["object", "null"], "required": ["objectKey", "mimeType", "sizeBytes"],
             "properties": {"objectKey": {"bsonType": "string"}, "mimeType": {"bsonType": "string"},
                            "sizeBytes": {"bsonType": ["int", "long"], "minimum": 1},
@@ -231,13 +232,67 @@ VALIDADORES_V24 = {
                                      {"_id": {"bsonType": "string", "pattern": "^[0-9a-f]{64}$"},
                                       "reason": {"bsonType": "string"}, "createdAt": _FECHA}),
     "rate_limits": _esquema(["_id", "expiresAt"],
-                            {"_id": {"bsonType": "string"}, "count": {"bsonType": ["int", "long"]}, "expiresAt": _FECHA}),
+                            {"_id": {"bsonType": "string"}, "count": {"bsonType": ["int", "long"]},
+                             "payloadHash": {"bsonType": "string"}, "responseBody": {"bsonType": "object"},
+                             "expiresAt": _FECHA}),
+}
+
+VALIDADORES_V27 = {
+    "sessions": _esquema(
+        ["userId", "tokenHash", "startedAt", "lastInteractionAt", "expiresAt", "status"],
+        {"userId": _ID, "tokenHash": {"bsonType": "string", "minLength": 32},
+         "startedAt": _FECHA, "lastInteractionAt": _FECHA, "expiresAt": _FECHA,
+         "closedAt": _FECHA_O_NULO, "status": {"enum": ["ACTIVE", "CLOSED", "EXPIRED"]}}),
+    "system_parameters": _esquema(
+        ["_id", "value", "valueType", "updatedAt"],
+        {"_id": {"bsonType": "string"}, "value": {"bsonType": ["int", "long", "string"]},
+         "valueType": {"bsonType": "string"}, "allowedRange": {"bsonType": "string"}, "updatedAt": _FECHA}),
+    "reactions": _esquema(
+        ["publicationId", "userId", "type", "createdAt", "publicationExpiresAt"],
+        {"publicationId": _ID, "userId": _ID,
+         "type": {"enum": ["ME_GUSTA", "ME_ENCANTA", "ME_DIVIERTE", "ME_ASOMBRA", "ME_ENTRISTECE"]},
+         "createdAt": _FECHA, "publicationExpiresAt": _FECHA}),
+    "live_locations": _esquema(
+        ["chatId", "userId", "nickname", "lat", "lng", "updatedAt", "expiresAt"],
+        {"chatId": _ID, "userId": _ID, "nickname": {"bsonType": "string"},
+         "lat": _NUMERO, "lng": _NUMERO, "accuracy": {"bsonType": ["double", "int", "long", "null"]},
+         "updatedAt": _FECHA, "expiresAt": _FECHA}),
+    "videocall_queue": _esquema(
+        ["userId", "nickname", "expiresAt"],
+        {"userId": _ID, "nickname": {"bsonType": "string"}, "fullName": {"bsonType": "string"},
+         "career": {"bsonType": "string"}, "avoid": {"bsonType": "array", "items": _ID}, "expiresAt": _FECHA}),
+    "videocall_signals": _esquema(
+        ["to", "message", "expiresAt"],
+        {"to": _ID, "message": {"bsonType": "object"}, "expiresAt": _FECHA}),
+    "videocall_rooms": _esquema(
+        ["participants", "startedAt", "expiresAt"],
+        {"participants": {"bsonType": "array", "minItems": 2, "maxItems": 2, "items": _ID},
+         "startedAt": _FECHA, "endedAt": _FECHA_O_NULO, "expiresAt": _FECHA}),
+    "videocall_reports": _esquema(
+        ["roomId", "reporterId", "reportedId", "reason", "createdAt", "status"],
+        {"roomId": _ID, "reporterId": _ID, "reportedId": _ID,
+         "reason": {"enum": ["OBSCENO", "INSULTOS", "SPAM", "OTRO"]},
+         "detail": {"bsonType": "string", "maxLength": 500}, "createdAt": _FECHA,
+         "status": {"enum": ["PENDIENTE", "RESUELTO", "DESCARTADO"]}, "actions": {"bsonType": "array"}}),
+    "counters": _esquema(
+        ["_id", "n"],
+        {"_id": {"bsonType": "string"}, "n": {"bsonType": ["int", "long"], "minimum": 1}}),
 }
 
 COLECCIONES = ["accounts", "login_attempts", "sessions", "publications", "chats", "messages",
                "reports", "system_parameters", "reactions", "live_locations",
                "videocall_queue", "videocall_signals", "videocall_rooms", "videocall_reports", "admin_actions", "counters",
-               "user_blocks", "blocked_media_hashes", "rate_limits"]  # v2.4
+               "user_blocks", "blocked_media_hashes", "rate_limits"]  # v2.4 / v2.7
+
+
+def validadores_esquema(dominio: str | None = "unas.edu.pe") -> dict[str, dict]:
+    """Devuelve el catálogo completo de validadores `$jsonSchema` para las 19 colecciones."""
+    return {
+        "accounts": _validador_accounts(dominio),
+        "login_attempts": VALIDADOR_LOGIN_ATTEMPTS,
+        **VALIDADORES_V24,
+        **VALIDADORES_V27,
+    }
 
 
 async def _asegurar_coleccion(db: AsyncDatabase, nombre: str, validador: dict | None) -> None:
@@ -252,13 +307,13 @@ async def _asegurar_coleccion(db: AsyncDatabase, nombre: str, validador: dict | 
             await db.command("collMod", nombre, **opciones)
 
 
-async def crear_indices(db: AsyncDatabase, dominio: str | None) -> None:
-    """Crea colecciones, validadores $jsonSchema e índices. Idempotente."""
-    validadores = {"accounts": _validador_accounts(dominio), "login_attempts": VALIDADOR_LOGIN_ATTEMPTS,
-                   **VALIDADORES_V24}
+async def _asegurar_colecciones(db: AsyncDatabase, dominio: str | None) -> None:
+    validadores = validadores_esquema(dominio)
     for nombre in COLECCIONES:
         await _asegurar_coleccion(db, nombre, validadores.get(nombre))
 
+
+async def _indices_acceso(db: AsyncDatabase) -> None:
     await db.accounts.create_index([("email", ASCENDING)], unique=True, name="uq_accounts_email")
     await db.accounts.create_index([("nickname", ASCENDING)], unique=True, name="uq_accounts_nickname",
                                    collation=COLACION_NICKNAME)
@@ -279,6 +334,8 @@ async def crear_indices(db: AsyncDatabase, dominio: str | None) -> None:
     await db.sessions.create_index([("userId", ASCENDING), ("status", ASCENDING)], name="ix_sessions_user_status")
     await db.sessions.create_index([("expiresAt", ASCENDING)], name="ix_sessions_exp")
 
+
+async def _indices_publicaciones_y_chat(db: AsyncDatabase) -> None:
     await db.publications.create_index([("status", ASCENDING), ("type", ASCENDING), ("createdAt", DESCENDING),
                                         ("expiresAt", ASCENDING)], name="ix_publications_feed")
     await db.publications.create_index([("authorId", ASCENDING), ("status", ASCENDING), ("expiresAt", ASCENDING)],
@@ -293,11 +350,18 @@ async def crear_indices(db: AsyncDatabase, dominio: str | None) -> None:
     await db.reactions.create_index([("publicationExpiresAt", ASCENDING)], name="ttl_reactions_retencion",
                                     expireAfterSeconds=int(RETENCION_PUBLICACION.total_seconds()))
 
+    await db.chats.create_index([("publicationId", ASCENDING), ("responderId", ASCENDING)], unique=True,
+                                name="uq_chats_pub_responder")
+    await db.chats.create_index([("participants", ASCENDING), ("status", ASCENDING), ("expiresAt", DESCENDING)],
+                                name="ix_chats_participants_exp")
+    await db.messages.create_index([("chatId", ASCENDING), ("sentAt", ASCENDING)], name="ix_messages_chat_sent")
+
+
+async def _indices_tiempo_real_y_moderacion(db: AsyncDatabase) -> None:
     # Ubicación en vivo (CU-22): una por estudiante y chat; se borra sola al vencer expiresAt
     await db.live_locations.create_index([("chatId", ASCENDING), ("userId", ASCENDING)], unique=True,
                                          name="uq_live_locations_chat_user")
-    await db.live_locations.create_index([("expiresAt", ASCENDING)], expireAfterSeconds=0,
-                                         name="ttl_live_locations")
+    await db.live_locations.create_index([("expiresAt", ASCENDING)], expireAfterSeconds=0, name="ttl_live_locations")
 
     # Videollamada (Fase 4): cola, buzón de señales y salas vencen solas (TTL)
     await db.videocall_queue.create_index([("userId", ASCENDING)], unique=True, name="uq_videocall_queue_user")
@@ -306,27 +370,26 @@ async def crear_indices(db: AsyncDatabase, dominio: str | None) -> None:
     await db.videocall_signals.create_index([("expiresAt", ASCENDING)], expireAfterSeconds=0, name="ttl_videocall_signals")
     await db.videocall_rooms.create_index([("expiresAt", ASCENDING)], expireAfterSeconds=0, name="ttl_videocall_rooms")
     await db.videocall_reports.create_index([("createdAt", DESCENDING)], name="ix_videocall_reports_created")
-
-    await db.chats.create_index([("publicationId", ASCENDING), ("responderId", ASCENDING)], unique=True,
-                                name="uq_chats_pub_responder")
-    await db.chats.create_index([("participants", ASCENDING), ("status", ASCENDING), ("expiresAt", DESCENDING)],
-                                name="ix_chats_participants_exp")
-
-    await db.messages.create_index([("chatId", ASCENDING), ("sentAt", ASCENDING)], name="ix_messages_chat_sent")
+    await db.videocall_reports.create_index([("status", ASCENDING), ("createdAt", DESCENDING)],
+                                            name="ix_videocall_reports_status")
 
     await db.reports.create_index([("retentionEndsAt", ASCENDING)], name="ix_reports_retention_end")
     await db.reports.create_index([("targetType", ASCENDING), ("targetId", ASCENDING)], name="ix_reports_target")
-    # Fase 5: panel de administradores (pendientes primero, por fecha) e historial de acciones
     await db.reports.create_index([("status", ASCENDING), ("reportedAt", DESCENDING)], name="ix_reports_status")
-    await db.videocall_reports.create_index([("status", ASCENDING), ("createdAt", DESCENDING)],
-                                            name="ix_videocall_reports_status")
     await db.admin_actions.create_index([("at", DESCENDING)], name="ix_admin_actions_at")
 
-    # v2.4 (ADR-024): bloqueos entre usuarios (uno por pareja y sentido), huellas y contadores anti-spam
     await db.user_blocks.create_index([("blockerId", ASCENDING), ("blockedId", ASCENDING)], unique=True,
                                       name="uq_user_blocks_pair")
     await db.user_blocks.create_index([("blockedId", ASCENDING)], name="ix_user_blocks_blocked")
     await db.rate_limits.create_index([("expiresAt", ASCENDING)], expireAfterSeconds=0, name="ttl_rate_limits")
+
+
+async def crear_indices(db: AsyncDatabase, dominio: str | None) -> None:
+    """Crea colecciones, validadores $jsonSchema e índices. Idempotente."""
+    await _asegurar_colecciones(db, dominio)
+    await _indices_acceso(db)
+    await _indices_publicaciones_y_chat(db)
+    await _indices_tiempo_real_y_moderacion(db)
 
 
 async def asegurar_indices_una_vez() -> None:

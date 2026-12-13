@@ -1,0 +1,6 @@
+requisito,componente_y_dto,regla_y_prueba,evidencia
+RQ-01,cu05/endpoint.py + CrearPublicacionRequest + PublicacionResponse,Validacion DTO y generacion de respuesta LB-n en test_s26_t1_t2_t3_t4_contrato_publicacion_e_idempotencia,PASS pytest
+RQ-02,Publicacion + MongoCrearPublicacionRepository + mapeo.py,Persistencia con estado ACTIVE/EN_REVISION y fecha_creacion UTC sin exponer internos en test_s29_dto_respuesta_no_filtra_campos_internos,PASS pytest
+RNF-01,app/main.py + problem_details.py + guardas AST,Sin trazas en HTTP 503 (test_s26_t5_fallo_bd_503_sin_filtracion_y_problem_json) y 0 imports prohibidos en domain/handlers,PASS pytest
+RNF-02,contracts.py + ContenedorDependencias,Intercambio transparente entre Memory/Fake y Mongo/S3 sin modificar handlers en test_s28_contenedor_dependencias_aislado_e_intercambiable,PASS pytest
+RNF-03,provider.py + mongo.py (19 $jsonSchema),Validacion externa fail-fast (test_s25_sin_fallback_silencioso_ante_config_invalida) y 19/19 esquemas fisicos (test_todas_las_colecciones_tienen_validador_json_schema),PASS pytest

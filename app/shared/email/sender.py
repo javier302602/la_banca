@@ -9,10 +9,11 @@ import asyncio
 import html
 import logging
 import smtplib
+from collections.abc import Mapping
 from dataclasses import dataclass
 from email.message import EmailMessage
 
-from app.shared.config.provider import variable
+from app.shared.config.provider import ConfiguracionInvalida, variable
 from app.shared.domain.contracts import IEmailSender
 
 log = logging.getLogger("la_banca.email")
@@ -113,22 +114,38 @@ class SmtpEmailSender(IEmailSender):
             smtp.send_message(mensaje)
 
 
-_emisor: IEmailSender | None = None
+def _valor_entorno(entorno: Mapping[str, str] | None, nombre: str, por_defecto: str | None = None) -> str | None:
+    if entorno is not None:
+        valor = entorno.get(nombre)
+        return valor if valor not in (None, "") else por_defecto
+    return variable(nombre, por_defecto)
+
+
+def crear_email_sender(entorno: Mapping[str, str] | None = None) -> IEmailSender:
+    """Fábrica explícita de emisor de correos (sin fallback silencioso ante selector inválido)."""
+    modo = (_valor_entorno(entorno, "EMAIL_SENDER", "consola") or "consola").strip().lower()
+    if modo == "consola":
+        return ConsoleEmailSender()
+    if modo == "smtp":
+        host = _valor_entorno(entorno, "SMTP_HOST")
+        remitente = _valor_entorno(entorno, "SMTP_FROM")
+        if not host or not remitente:
+            raise ConfiguracionInvalida("Faltan SMTP_HOST o SMTP_FROM")
+        return SmtpEmailSender(
+            host,
+            int(_valor_entorno(entorno, "SMTP_PORT", "587") or "587"),
+            _valor_entorno(entorno, "SMTP_USER"),
+            _valor_entorno(entorno, "SMTP_PASSWORD"),
+            remitente,
+            (_valor_entorno(entorno, "SMTP_TLS", "starttls") or "starttls").strip().lower(),
+        )
+    raise ConfiguracionInvalida(f"EMAIL_SENDER={modo} no es válido: usa consola o smtp")
 
 
 def get_email_sender() -> IEmailSender:
-    global _emisor
-    if _emisor is None:
-        if variable("EMAIL_SENDER", "consola") == "smtp":
-            host, remitente = variable("SMTP_HOST"), variable("SMTP_FROM")
-            if not host or not remitente:
-                raise RuntimeError("Faltan SMTP_HOST o SMTP_FROM")
-            _emisor = SmtpEmailSender(host, int(variable("SMTP_PORT", "587")), variable("SMTP_USER"),
-                                      variable("SMTP_PASSWORD"), remitente,
-                                      (variable("SMTP_TLS", "starttls") or "starttls").strip().lower())
-        else:
-            _emisor = ConsoleEmailSender()
-    return _emisor
+    from app.shared.contenedor import obtener_contenedor
+
+    return obtener_contenedor().obtener_correo()
 
 
 def url_base() -> str:

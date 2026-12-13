@@ -1,0 +1,5 @@
+aspecto,antes_v26,despues_v27_y_consecuencia
+Cohesion de mongo.py,Funcion monolitica crear_indices (75 lineas) con 10 validadores y 30 indices mezclados,Orquestador de 5 lineas + 4 helpers por subdominio y validadores_esquema() puro para 19/19 colecciones
+Complejidad y legibilidad de contratos,IAccountRepository/IAdminRepository monoliticos + colaboradores sociales sin tipado de interfaz en cu05/cu29/cu30/cu31,12 Protocol runtime_checkable estrechos que expresan exactamente lo que necesita cada caso de uso
+Nombres e intencion arquitectonica,FiltroAutomatico dependia de tipo concreto MongoFiltroRepository,FiltroAutomatico depende de IFiltroReportesRepository sin imports hacia .repository
+Acoplamiento entre capas,Sin verificacion automatizada de imports entre dominio handlers y Mongo/FastAPI,Guardas AST permanentes en test_arquitectura.py validan pureza en cada ejecucion de pytest y CI

@@ -1,0 +1,8 @@
+caso,entrada_o_condicion,resultado_esperado,evidencia_pytest
+TC-01,Titulo descripcion y tipo validos en POST /api/publicaciones,HTTP 201 + DTO PublicacionResponse + registro unico con codigo LB-n,PASS en tests/shared/test_unidad4_s25_s30.py::test_s26_t1_t2_t3_t4_contrato_publicacion_e_idempotencia
+TC-02,Titulo nulo o en blanco,HTTP 422 sin persistir y sin crear archivos,PASS en tests/shared/test_unidad4_s25_s30.py::test_s26_t1_t2_t3_t4_contrato_publicacion_e_idempotencia
+TC-03,Titulo superior a 80 caracteres (RN-08),ValidationError 422 con mensaje exacto del campo Titulo sin persistir,PASS en tests/features/m02_publicaciones/cu05_crear_publicacion/test_handler.py::test_validaciones
+TC-04,Descripcion superior a 500 caracteres (RN-08),ValidationError 422 con mensaje exacto del campo Descripcion sin persistir,PASS en tests/features/m02_publicaciones/cu05_crear_publicacion/test_handler.py::test_validaciones
+TC-05,Tipo fuera de NECESITO/OFREZCO/ACTIVIDAD,ValidationError 422 indicando seleccionar un tipo valido,PASS en tests/features/m02_publicaciones/cu05_crear_publicacion/test_handler.py::test_validaciones
+TC-06,Falla simulada de persistencia MongoDB (ConnectionFailure),HTTP 503 servicio_no_disponible sin detalles internos ni credenciales,PASS en tests/shared/test_unidad4_s25_s30.py::test_s26_t5_fallo_bd_503_sin_filtracion_y_problem_json
+TC-07,Ambiente o selector desconocido en configuracion,ConfiguracionInvalida inmediata antes de iniciar servicio,PASS en tests/shared/test_unidad4_s25_s30.py::test_s25_sin_fallback_silencioso_ante_config_invalida

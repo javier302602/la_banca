@@ -1,0 +1,8 @@
+flowchart LR
+    GUI["GUI: publicar.html + publicar.js"] -->|"POST /api/publicaciones + Idempotency-Key"| PRES["cu05/endpoint.py + CrearPublicacionRequest"]
+    PRES -->|"ejecutar()"| APP["cu05/handler.py (CrearPublicacionHandler)"]
+    APP -->|"verificar() / reglas"| DOM["domain/entities.py + moderacion.py"]
+    APP -->|"crear_si_hay_cupo()"| REPO["cu05/repository.py + mapeo.py"]
+    REPO -->|"Transacción ACID + $jsonSchema"| DB[("MongoDB 7 rs0 (publications + counters)")]
+    APP -->|"guardar()"| S3[("MinIO / S3 (ImageStorage)")]
+    DB -->|"GET /api/feed"| FEED["cu08/handler.py -> GUI feed.html"]

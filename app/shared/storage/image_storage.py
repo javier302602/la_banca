@@ -11,10 +11,11 @@ su firma corresponda a un formato permitido.
 import asyncio
 import io
 import uuid
+from collections.abc import Mapping
 
 from PIL import Image, ImageOps, UnidentifiedImageError
 
-from app.shared.config.provider import variable
+from app.shared.config.provider import ConfiguracionInvalida, variable
 from app.shared.domain.contracts import ImageStorage
 from app.shared.domain.errors import ErrorValidacion
 
@@ -154,21 +155,36 @@ class S3ImageStorage(ImageStorage):
         await asyncio.to_thread(self._s3.delete_object, Bucket=self._bucket, Key=referencia)
 
 
-_almacen: ImageStorage | None = None
+def _valor_entorno(entorno: Mapping[str, str] | None, nombre: str, por_defecto: str | None = None) -> str | None:
+    if entorno is not None:
+        valor = entorno.get(nombre)
+        return valor if valor not in (None, "") else por_defecto
+    return variable(nombre, por_defecto)
+
+
+def crear_image_storage(entorno: Mapping[str, str] | None = None) -> ImageStorage:
+    """Fábrica explícita de almacenamiento de imágenes (sin fallback silencioso ante selector inválido)."""
+    modo = (_valor_entorno(entorno, "IMAGE_STORAGE", "memoria") or "memoria").strip().lower()
+    if modo == "memoria":
+        return MemoryImageStorage()
+    if modo == "s3":
+        bucket = _valor_entorno(entorno, "STORAGE_BUCKET")
+        if not bucket:
+            raise ConfiguracionInvalida("Falta configurar STORAGE_BUCKET")
+        return S3ImageStorage(
+            bucket,
+            _valor_entorno(entorno, "STORAGE_ENDPOINT"),
+            _valor_entorno(entorno, "STORAGE_ACCESS_KEY"),
+            _valor_entorno(entorno, "STORAGE_SECRET_KEY"),
+            _valor_entorno(entorno, "STORAGE_REGION"),
+        )
+    raise ConfiguracionInvalida(f"IMAGE_STORAGE={modo} no es válido: usa memoria o s3")
 
 
 def get_image_storage() -> ImageStorage:
-    global _almacen
-    if _almacen is None:
-        if variable("IMAGE_STORAGE", "memoria") == "s3":
-            bucket = variable("STORAGE_BUCKET")
-            if not bucket:
-                raise RuntimeError("Falta configurar STORAGE_BUCKET")
-            _almacen = S3ImageStorage(bucket, variable("STORAGE_ENDPOINT"), variable("STORAGE_ACCESS_KEY"),
-                                      variable("STORAGE_SECRET_KEY"), variable("STORAGE_REGION"))
-        else:
-            _almacen = MemoryImageStorage()
-    return _almacen
+    from app.shared.contenedor import obtener_contenedor
+
+    return obtener_contenedor().obtener_imagenes()
 
 
 def mime_de_referencia(referencia: str) -> str:

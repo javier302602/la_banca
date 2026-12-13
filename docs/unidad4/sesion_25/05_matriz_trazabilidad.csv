@@ -1,0 +1,6 @@
+requisito,decision,artefacto,prueba
+RF-25-01,Los handlers dependen unicamente de contratos ImageStorage e IEmailSender seleccionados externamente,app/shared/domain/contracts.py;app/shared/contenedor.py,tests/shared/test_unidad4_s25_s30.py::test_s28_contenedor_dependencias_aislado_e_intercambiable
+RNF-25-02,Fábrica crear_email_sender(entorno) inyecta ConsoleEmailSender en pruebas sin envios reales,app/shared/email/sender.py,tests/shared/test_unidad4_s25_s30.py::test_s25_dev_y_pruebas_permiten_adaptadores_locales
+RNF-25-03,verificar_entorno() y verificar_produccion.py bloquean NIVEL_LOG=debug memoria consola y SMTP sin TLS en PROD,app/shared/config/provider.py;scripts/verificar_produccion.py,tests/shared/test_unidad4_s25_s30.py::test_s25_rechaza_nivel_debug_en_produccion
+RNF-25-04,Validacion fail-fast de selectores en todos los ambientes eliminando el fallback silencioso al else,app/shared/storage/image_storage.py;app/shared/email/sender.py,tests/shared/test_unidad4_s25_s30.py::test_s25_fabricas_rechazan_selector_invalido
+RNF-25-05,Cero secretos en codigo fuente y verificacion de variables en .env.example sin imprimir claves,scripts/verificar_produccion.py;.env.example,tests/scripts/test_verificar_produccion.py::test_nunca_muestra_las_claves

@@ -1,0 +1,5 @@
+requisito,artefacto_de_diseno,evidencia_de_prueba
+RNF-MANT-01,Refactorizacion de crear_indices y validadores_esquema en app/shared/db/mongo.py,PASS en tests/shared/test_arquitectura.py::test_todas_las_colecciones_tienen_validador_json_schema
+RNF-CONT-01,Preservacion exacta de indices validadores existentes y comportamiento HTTP/API,PASS en suite completa pytest (0 regresiones sobre 629 tests previos)
+RNF-MANT-02,Segregacion ISP mediante Protocol runtime_checkable en app/shared/domain/contracts.py,PASS en tests/shared/test_unidad4_s25_s30.py::test_s27_implementaciones_y_fakes_cumplen_contratos_segregados
+RNF-TEST-01,Guardas AST de capas en test_arquitectura.py sin imports de BD ni HTTP en handlers/dominio,PASS en tests/shared/test_arquitectura.py::test_handlers_sin_dependencias_de_http_ni_persistencia

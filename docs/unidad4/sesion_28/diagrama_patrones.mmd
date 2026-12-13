@@ -1,0 +1,46 @@
+classDiagram
+    class IEmailSender {
+        <<interface>>
+        +enviar_activacion(correo, nickname, codigo)
+        +enviar_recuperacion(correo, enlace)
+        +enviar_aviso(correo, asunto, cuerpo)
+    }
+    class ImageStorage {
+        <<interface>>
+        +guardar(imagen, mime_type, prefijo)
+        +leer(referencia)
+        +eliminar(referencia)
+    }
+    class IFiltroModeracion {
+        <<Protocol>>
+        +verificar(textos, campo)
+        +revisar_publicacion(p, veredicto)
+        +revisar_mensaje(chat_id, m, veredicto)
+    }
+    class ContenedorDependencias {
+        -config
+        -clock
+        -imagenes
+        -correo
+        +obtener_config()
+        +obtener_reloj()
+        +obtener_imagenes()
+        +obtener_correo()
+        +reiniciar()
+    }
+    class SmtpEmailSender
+    class ConsoleEmailSender
+    class S3ImageStorage
+    class MemoryImageStorage
+    class FiltroAutomatico
+    class CrearPublicacionHandler
+
+    IEmailSender <|.. SmtpEmailSender : Adapter
+    IEmailSender <|.. ConsoleEmailSender : Adapter
+    ImageStorage <|.. S3ImageStorage : Adapter
+    ImageStorage <|.. MemoryImageStorage : Adapter
+    IFiltroModeracion <|.. FiltroAutomatico : Strategy
+    ContenedorDependencias ..> ImageStorage : Factory crea
+    ContenedorDependencias ..> IEmailSender : Factory crea
+    CrearPublicacionHandler --> ImageStorage
+    CrearPublicacionHandler --> IFiltroModeracion

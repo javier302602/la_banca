@@ -1,0 +1,8 @@
+flowchart TD
+    ORQ["crear_indices(db, dominio)"] --> ASEG["_asegurar_colecciones(db, dominio)"]
+    ORQ --> ACC["_indices_acceso(db)"]
+    ORQ --> PUB["_indices_publicaciones_y_chat(db)"]
+    ORQ --> MOD["_indices_tiempo_real_y_moderacion(db)"]
+    ASEG --> VAL["validadores_esquema(dominio) [19/19 $jsonSchema]"]
+    CTR["contracts.py: Protocol segregados (ISP)"] --> HND["Handlers cu05 / cu28 / cu29 / cu30 / cu31"]
+    REPO["Repositorios Mongo y Fakes"] -.->|cumplimiento estructural| CTR

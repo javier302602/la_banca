@@ -4,7 +4,7 @@ Bloquear a alguien, en los dos sentidos: no se ven sus publicaciones en el feed 
 pueden escribir por chat y la videollamada no los empareja. La otra persona no recibe ningún aviso. Se puede
 desbloquear desde su perfil o desde «Mi perfil».
 """
-from app.shared.domain.contracts import IClock
+from app.shared.domain.contracts import IBloqueoRepository, IClock, IPerfilPublicoRepository
 from app.shared.domain.errors import ErrorValidacion, NoEncontrado
 
 from .request import BloqueadoResponse, BloqueadosResponse
@@ -14,7 +14,7 @@ MSG_A_TI_MISMO = "No puedes bloquearte a ti mismo"
 
 
 class BloquearUsuarioHandler:
-    def __init__(self, cuentas, bloqueos, clock: IClock) -> None:
+    def __init__(self, cuentas: IPerfilPublicoRepository, bloqueos: IBloqueoRepository, clock: IClock) -> None:
         self._cuentas = cuentas    # buscar_activa_por_nickname
         self._bloqueos = bloqueos  # MongoBloqueos
         self._clock = clock

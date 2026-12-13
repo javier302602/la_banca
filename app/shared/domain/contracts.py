@@ -5,7 +5,9 @@ Cada slice implementa en su repository.py únicamente los métodos que su handle
 """
 import asyncio
 from abc import ABC
+from dataclasses import dataclass
 from datetime import datetime
+from typing import Any, Protocol, runtime_checkable
 
 from app.shared.domain.entities import (
     Chat,
@@ -330,3 +332,100 @@ class IParameterRepository(ABC):
     """Registro de los valores efectivos en system_parameters (CU-15)."""
 
     async def guardar(self, parametro: ParametroSistema) -> None: raise NotImplementedError
+
+
+# --- Contratos segregados (ISP / DIP, Unidad IV S26-S29) ----------------------------------------
+@dataclass(frozen=True)
+class RegistroIdempotencia:
+    huella_solicitud: str
+    respuesta: dict[str, Any]
+
+
+@runtime_checkable
+class ISesionRepository(Protocol):
+    async def crear_sesion(self, sesion: Sesion) -> str: ...
+    async def buscar_sesion_por_token(self, token_hash: str) -> Sesion | None: ...
+    async def registrar_interaccion(self, sesion_id: str, ahora: datetime, expira_en: datetime) -> None: ...
+    async def finalizar_sesion(self, sesion_id: str, estado: EstadoSesion, ahora: datetime) -> None: ...
+    async def cerrar_sesiones_de(self, estudiante_id: str, ahora: datetime, excepto: str | None = None) -> int: ...
+    async def eliminar_sesiones_vencidas(self, vencidas_antes_de: datetime) -> int: ...
+
+
+@runtime_checkable
+class IIntentoAccesoRepository(Protocol):
+    async def obtener_intento(self, correo: str) -> IntentoAcceso | None: ...
+    async def guardar_intento(self, intento: IntentoAcceso) -> None: ...
+    async def reiniciar_intentos(self, correo: str) -> None: ...
+
+
+@runtime_checkable
+class ICredencialesCuentaRepository(Protocol):
+    async def buscar_por_id(self, estudiante_id: str) -> Estudiante | None: ...
+    async def actualizar_contrasena(self, estudiante_id: str, password_hash: str) -> None: ...
+    async def cerrar_sesiones_de(self, estudiante_id: str, ahora: datetime, excepto: str | None = None) -> int: ...
+
+
+@runtime_checkable
+class IPerfilPublicoRepository(Protocol):
+    async def buscar_activa_por_nickname(self, nickname: str) -> Estudiante | None: ...
+
+
+@runtime_checkable
+class IEdicionPublicacionRepository(Protocol):
+    async def buscar_por_id(self, publicacion_id: str) -> Publicacion | None: ...
+    async def editar(self, publicacion_id: str, autor_id: str, titulo: str, descripcion: str,
+                     estado: Any, ahora: datetime) -> bool: ...
+
+
+@runtime_checkable
+class IBloqueoRepository(Protocol):
+    async def relacionados(self, usuario_id: str) -> set[str]: ...
+    async def hay_bloqueo(self, a: str, b: str) -> bool: ...
+    async def bloqueo(self, quien: str, a_quien: str) -> bool: ...
+    async def bloquear(self, quien: str, a_quien: str, ahora: datetime) -> None: ...
+    async def desbloquear(self, quien: str, a_quien: str) -> bool: ...
+    async def bloqueados_por(self, quien: str) -> list[dict]: ...
+
+
+@runtime_checkable
+class IMediosBloqueadosRepository(Protocol):
+    async def bloqueado(self, contenidos: list[bytes | None]) -> bool: ...
+    async def agregar(self, huellas: list[str], motivo: str, ahora: datetime) -> None: ...
+
+
+@runtime_checkable
+class IDuplicadosPublicacionRepository(Protocol):
+    async def existe(self, autor_id: str, titulo: str, descripcion: str, ahora: datetime) -> bool: ...
+
+
+@runtime_checkable
+class IIntentosCambioRepository(Protocol):
+    async def fallos(self, estudiante_id: str, ahora: datetime) -> int: ...
+    async def sumar_fallo(self, estudiante_id: str, ahora: datetime) -> None: ...
+
+
+@runtime_checkable
+class IFiltroReportesRepository(Protocol):
+    async def crear_reporte_automatico(
+        self, tipo: str, objeto_id: str, ofensor_id: str, palabras: list[str],
+        publicacion: dict | None, mensajes: list[dict], ahora: datetime,
+        retencion_fin: datetime, copias: list[str] | None = None,
+    ) -> str: ...
+
+
+@runtime_checkable
+class IFiltroModeracion(Protocol):
+    """Contrato Strategy/Policy del filtro automático de moderación (S28)."""
+
+    def verificar(self, *textos: str | None, campo: str | None = None) -> Any: ...
+    async def revisar_publicacion(self, p: Publicacion, veredicto: Any = None) -> list[str]: ...
+    async def revisar_mensaje(self, chat_id: str, m: Mensaje, veredicto: Any = None) -> list[str]: ...
+
+
+@runtime_checkable
+class IIdempotenciaStore(Protocol):
+    """Almacén de claves Idempotency-Key para reintentos HTTP seguros (S26, RNF-02)."""
+
+    async def obtener(self, sujeto: str, clave: str, ahora: datetime) -> RegistroIdempotencia | None: ...
+    async def guardar(self, sujeto: str, clave: str, huella_solicitud: str, respuesta: dict[str, Any],
+                      ahora: datetime) -> None: ...

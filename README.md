@@ -45,6 +45,7 @@ uvicorn app.main:app --reload --env-file .env       # http://localhost:8000
 **Pruebas:** `pytest` (unitarias, sin base) · `pytest -m e2e` (MongoDB real) ·
 `pytest -m e2e tests/e2e/navegador --timeout=120` (Chromium, Firefox y WebKit; antes:
 `python -m playwright install chromium firefox webkit`). Más detalles en [docs/OPERACION.md](docs/OPERACION.md).
+La integración continua se ejecuta en [.github/workflows/ci.yml](.github/workflows/ci.yml) y el paquete de arquitectura y calidad de la Unidad IV (S25–S30) vive en [docs/unidad4/README.md](docs/unidad4/README.md).
 
 ## Variables del `.env`
 

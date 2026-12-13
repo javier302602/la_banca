@@ -17,6 +17,12 @@ from app.shared.domain.reglas import CATALOGO_PARAMETROS, validar_parametro
 
 log = logging.getLogger("la_banca.config")
 
+ENTORNOS_VALIDOS = ("desarrollo", "pruebas", "produccion")
+PROVEEDORES_IMAGEN = ("memoria", "s3")
+PROVEEDORES_CORREO = ("consola", "smtp")
+MODOS_SMTP_TLS = ("starttls", "ssl", "ninguno")
+NIVELES_LOG = ("debug", "info", "warning", "error", "critical")
+
 
 class ConfiguracionFaltante(RuntimeError):
     pass
@@ -54,11 +60,10 @@ class EnvConfigurationProvider(IConfigurationProvider):
         return {clave: self.obtener(clave) for clave in CATALOGO_PARAMETROS}
 
 
-_proveedor = EnvConfigurationProvider()
-
-
 def get_config() -> IConfigurationProvider:
-    return _proveedor
+    from app.shared.contenedor import obtener_contenedor
+
+    return obtener_contenedor().obtener_config()
 
 
 def variable(nombre: str, por_defecto: str | None = None) -> str | None:
@@ -71,22 +76,50 @@ class ConfiguracionInvalida(RuntimeError):
     pass
 
 
+def nivel_log(entorno: Mapping[str, str] | None = None) -> int:
+    """Devuelve el nivel numérico de logging para NIVEL_LOG o falla rápido si es inválido."""
+    datos = entorno if entorno is not None else os.environ
+    crudo = (datos.get("NIVEL_LOG") or "info").strip().lower()
+    if crudo not in NIVELES_LOG:
+        raise ConfiguracionInvalida(f"NIVEL_LOG={crudo} no es válido: usa {', '.join(NIVELES_LOG)}")
+    return getattr(logging, crudo.upper())
+
+
 def verificar_entorno(entorno: Mapping[str, str] | None = None) -> None:
-    """Con ENTORNO=produccion exige proveedores reales: impide arrancar con imágenes en memoria o correo en consola."""
+    """Valida selectores de entorno y proveedores (fail-fast S25) y exige proveedores reales en ENTORNO=produccion."""
     entorno = entorno if entorno is not None else os.environ
-    if (entorno.get("ENTORNO") or "").strip().lower() != "produccion":
-        return
     errores = []
+    modo = (entorno.get("ENTORNO") or "desarrollo").strip().lower()
+    if modo not in ENTORNOS_VALIDOS:
+        errores.append(f"ENTORNO={modo} no es válido: usa {', '.join(ENTORNOS_VALIDOS)}")
     imagenes = (entorno.get("IMAGE_STORAGE") or "memoria").strip().lower()
+    if imagenes not in PROVEEDORES_IMAGEN:
+        errores.append(f"IMAGE_STORAGE={imagenes} no es válido: usa {', '.join(PROVEEDORES_IMAGEN)}")
+    correo = (entorno.get("EMAIL_SENDER") or "consola").strip().lower()
+    if correo not in PROVEEDORES_CORREO:
+        errores.append(f"EMAIL_SENDER={correo} no es válido: usa {', '.join(PROVEEDORES_CORREO)}")
+    tls = (entorno.get("SMTP_TLS") or "starttls").strip().lower()
+    if tls not in MODOS_SMTP_TLS:
+        errores.append(f"SMTP_TLS={tls} no es válido: usa {', '.join(MODOS_SMTP_TLS)}")
+    nivel = (entorno.get("NIVEL_LOG") or "info").strip().lower()
+    if nivel not in NIVELES_LOG:
+        errores.append(f"NIVEL_LOG={nivel} no es válido: usa {', '.join(NIVELES_LOG)}")
+
+    if modo != "produccion":
+        if errores:
+            raise ConfiguracionInvalida("Configuración inválida:\n- " + "\n- ".join(errores))
+        return
+
     if imagenes != "s3":
         errores.append(f"IMAGE_STORAGE={imagenes} no está permitido en producción (las imágenes se perderían): "
                        "usa IMAGE_STORAGE=s3")
-    correo = (entorno.get("EMAIL_SENDER") or "consola").strip().lower()
     if correo != "smtp":
         errores.append(f"EMAIL_SENDER={correo} no está permitido en producción (no se enviarían los enlaces): "
                        "usa EMAIL_SENDER=smtp")
-    if correo == "smtp" and (entorno.get("SMTP_TLS") or "starttls").strip().lower() == "ninguno":
+    if correo == "smtp" and tls == "ninguno":
         errores.append("SMTP_TLS=ninguno no está permitido en producción: usa starttls o ssl")
+    if nivel == "debug":
+        errores.append("NIVEL_LOG=debug no está permitido en producción: usa info, warning o error")
     # RN-31 / RNF-LEG-01–03: la política publicada debe tener versión, fecha y canal ARCO
     for nombre in ("TERMINOS_VERSION", "TERMINOS_FECHA", "CANAL_ARCO"):
         if not (entorno.get(nombre) or "").strip():

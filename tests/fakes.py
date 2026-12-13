@@ -9,6 +9,7 @@ from app.shared.domain.contracts import (
     IAccountRepository,
     IChatRepository,
     IConfigurationProvider,
+    IIdempotenciaStore,
     IParameterRepository,
     IPasswordHasher,
     IPublicationRepository,
@@ -16,6 +17,7 @@ from app.shared.domain.contracts import (
     IUbicacionRepository,
     IVideollamadaRepository,
     IReportRepository,
+    RegistroIdempotencia,
 )
 from app.shared.domain.entities import (
     MAX_INTENTOS_CODIGO,
@@ -486,6 +488,18 @@ class FakeParameterRepository(IParameterRepository):
         self.guardados[parametro.clave] = parametro
 
 
+class FakeIdempotenciaStore(IIdempotenciaStore):
+    def __init__(self) -> None:
+        self.registros: dict[tuple[str, str], RegistroIdempotencia] = {}
+
+    async def obtener(self, sujeto: str, clave: str, ahora: datetime) -> RegistroIdempotencia | None:
+        return self.registros.get((sujeto, clave))
+
+    async def guardar(self, sujeto: str, clave: str, huella_solicitud: str, respuesta: dict, ahora: datetime) -> None:
+        self.registros[(sujeto, clave)] = RegistroIdempotencia(huella_solicitud=huella_solicitud,
+                                                                respuesta=copy.deepcopy(respuesta))
+
+
 # --- Constructores de entidades para pruebas ------------------------------------------
 def estudiante(correo="ana@unas.edu.pe", nickname="ana_07", estado=EstadoCuenta.ACTIVA,
                fecha=datetime(2026, 10, 1), password_hash="hash::1nimda1x", **kw) -> Estudiante:
@@ -510,7 +524,7 @@ def imagen(formato: str = "PNG", tamano: tuple[int, int] = (8, 8)) -> bytes:
 
 __all__ = [
     "FakeAccountRepository", "FakePublicationRepository", "FakeChatRepository", "FakeReactionRepository", "FakeUbicacionRepository", "FakeVideollamadaRepository", "FakeReportRepository",
-    "FakeParameterRepository", "FakeConfig", "FakePasswordHasher", "FakeEmailSender", "FakeImageStorage",
+    "FakeParameterRepository", "FakeIdempotenciaStore", "FakeConfig", "FakePasswordHasher", "FakeEmailSender", "FakeImageStorage",
     "FakeClock", "SecureTokenService", "nuevo_id", "estudiante", "imagen", "TipoPublicacion", "TipoObjetoReportado",
     "EstadoChat",
 ]

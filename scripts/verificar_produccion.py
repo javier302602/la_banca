@@ -120,6 +120,8 @@ def revisar(env: dict[str, str]) -> tuple[list[str], list[str]]:
         exigir("CLOUDFLARE_TUNNEL_TOKEN", bool(v("CLOUDFLARE_TUNNEL_TOKEN")), "falta con CLOUDFLARED_COMANDO=… run")
     if v("WEB_WORKERS") and not v("WEB_WORKERS").isdigit():
         errores.append("WEB_WORKERS: debe ser un número")
+    if v("NIVEL_LOG").lower() == "debug":
+        errores.append("NIVEL_LOG: debug no está permitido en producción (usa info o warning)")
     return errores, avisos
 
 

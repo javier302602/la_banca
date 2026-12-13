@@ -1,0 +1,7 @@
+situacion,http_status,codigo_interno,formato_json_estandar,formato_rfc_9457,regla_seguridad
+Registro nuevo de publicacion,201,creado,PublicacionResponse con codigo LB-n,PublicacionResponse con codigo LB-n,No expone _id BSON ni correo institucional
+Reintento identico con misma Idempotency-Key,200,reintento_idempotente,PublicacionResponse + cabecera Idempotent-Replayed: true,PublicacionResponse + cabecera Idempotent-Replayed: true,No crea registro duplicado ni consume nuevo correlativo
+Datos de entrada invalidos o vacios,422,validacion,detail + codigo + lista errores por campo,type title status 422 detail instance codigo errores,No persiste ni guarda archivos adjuntos
+Texto bloqueado por moderacion preventiva,422,contenido_bloqueado,detail con norma + codigo + norma,type title status 422 detail instance codigo norma,Rechazo previo a persistencia (Capa 1)
+Idempotency-Key reutilizada con otro payload o sin cupo,409,idempotencia_conflicto / limite_publicaciones,detail + codigo,type title status 409 detail instance codigo,No sobrescribe la publicacion previa
+Fallo de MongoDB (PyMongoError),503,servicio_no_disponible,detail neutro + codigo,type title status 503 detail instance codigo,Log interno sin MONGO_URI ni stacktrace al consumidor

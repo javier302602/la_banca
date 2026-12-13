@@ -1,0 +1,7 @@
+aspecto,DEV,TEST,PROD
+Datos,Base local Docker MongoDB rs0 o ficticia de desarrollo,Base aislada temporal la_banca_e2e limpiada por modulo y fakes en memoria,Replica Set MongoDB de produccion (atlas o contenedor endurecido) con respaldos GPG diarios
+Notificaciones,Mailpit local (EMAIL_SENDER=smtp SMTP_HOST=mailpit SMTP_TLS=ninguno) o consola,Siempre ConsoleEmailSender / FakeEmailSender (cero correos externos enviados),SmtpEmailSender real con SMTP_TLS=starttls o ssl obligatorio
+Almacenamiento_archivos,MemoryImageStorage en uvicorn local o MinIO local en Docker Compose,MemoryImageStorage / FakeImageStorage en memoria,S3ImageStorage obligatorio (MinIO o S3/R2 compatible) con bucket privado
+Nivel_de_logs,debug o info permitido para diagnostico local,info para pruebas automatizadas limpias,info o warning obligatorio (NIVEL_LOG=debug rechazado al arrancar)
+Acceso_a_secretos,Archivo local .env ignorado por git; claves dummy de desarrollo,Variables inyectadas en conftest.py y secrets temporales en pytest,Variables en .env.produccion permisos 600 y GitHub Actions Secrets cifrados
+Validacion_adicional,verificar_entorno() valida selectores sin exigir TLS ni S3; ENTORNO=pruebas deshabilitado,reloj_de_pruebas habilitable en ENTORNO=pruebas con 1 worker,verificar_entorno() + verificar_produccion.py exigen S3 SMTP cifrado y TERMINOS_* / CANAL_ARCO

@@ -1,0 +1,7 @@
+prueba,condicion,esperado,observado_y_evidencia
+TC-25-01,DEV/pruebas con IMAGE_STORAGE=memoria EMAIL_SENDER=consola NIVEL_LOG=debug,Inicio valido sin errores de entorno,PASS en tests/shared/test_unidad4_s25_s30.py::test_s25_dev_y_pruebas_permiten_adaptadores_locales
+TC-25-02,CFG_MAX_PUBLICACIONES_ACTIVAS=11 o 0 (fuera de rango 1..10),Rechazo en validacion con conservacion de ultimo valor valido y log de error,PASS en tests/shared/test_base_compartida.py::test_config_fuera_de_rango_conserva_ultimo_valido
+TC-25-03,ENTORNO=produccion con NIVEL_LOG=debug o adaptador de desarrollo,Rechazo inmediato con ConfiguracionInvalida al arrancar y en verificar_produccion.py,PASS en tests/shared/test_unidad4_s25_s30.py::test_s25_rechaza_nivel_debug_en_produccion
+TC-25-04,Selector invalido IMAGE_STORAGE=minio o EMAIL_SENDER=gmail o ENTORNO=staging,Fallo explicito ConfiguracionInvalida sin fallback silencioso a memoria/consola,PASS en tests/shared/test_unidad4_s25_s30.py::test_s25_sin_fallback_silencioso_ante_config_invalida
+TC-25-05,TEST con ConsoleEmailSender / FakeEmailSender,Ningun correo real enviado fuera del proceso de prueba,PASS en tests/shared/test_base_compartida.py::test_correo_de_activacion_incluye_codigo_y_nickname
+TC-25-06,Todas las variables leidas en app/ compose y Caddyfile,Documentadas en .env.example sin comentarios en linea ni secretos reales,PASS en tests/despliegue/test_despliegue.py::test_env_example_completo

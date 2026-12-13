@@ -1,7 +1,7 @@
 """CU-05 — Crear publicación. Controlador MVC (APIRouter), sin lógica de negocio."""
 import json
 
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, Request, Response
 from starlette.datastructures import UploadFile
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from pymongo.asynchronous.database import AsyncDatabase
@@ -11,7 +11,7 @@ from app.features.m09_admin.cu28_filtro_automatico.repository import MongoFiltro
 from app.shared.clock import get_clock
 from app.shared.config.provider import get_config, variable
 from app.shared.db.mongo import get_database
-from app.shared.db.social import MongoMediosBloqueados
+from app.shared.db.social import MongoIdempotenciaStore, MongoMediosBloqueados
 from app.shared.domain.entities import MAX_IMAGENES_PUBLICACION, TAMANO_MAX_IMAGEN, TipoPublicacion
 from app.shared.domain.errors import ErrorValidacion
 from app.shared.email.sender import get_email_sender
@@ -44,6 +44,7 @@ def get_handler(db: AsyncDatabase = Depends(get_database)) -> CrearPublicacionHa
                                 get_image_storage()),
         medios=MongoMediosBloqueados(db),
         duplicados=MongoDuplicadosPublicacion(db),
+        idempotencia=MongoIdempotenciaStore(db),
     )
 
 
@@ -89,11 +90,18 @@ async def leer_solicitud(request: Request) -> tuple[CrearPublicacionRequest, lis
                      "video": {"type": "string", "format": "binary"}}}}}}})
 async def crear_publicacion(
     request: Request,
+    response: Response,
     sesion: SesionActual = Depends(get_sesion_actual),
     handler: CrearPublicacionHandler = Depends(get_handler),
 ) -> PublicacionResponse:
     body, imagenes, video = await leer_solicitud(request)
-    return await handler.handle(sesion.estudiante_id, sesion.nickname, body, imagenes, video)
+    resultado, reintento = await handler.ejecutar(
+        sesion.estudiante_id, sesion.nickname, body, imagenes, video, request.headers.get("Idempotency-Key")
+    )
+    if reintento:
+        response.status_code = 200
+        response.headers["Idempotent-Replayed"] = "true"
+    return resultado
 
 
 @router.get("/api/publicaciones/cupo", response_model=CupoResponse, status_code=200)

@@ -14,12 +14,16 @@ import logging
 from datetime import timedelta
 
 from app.shared.config.moderacion import BLOQUEAR, REVISAR, Veredicto, clasificar, mensaje_bloqueo
-from app.shared.domain.contracts import IClock, IConfigurationProvider, IEmailSender, ImageStorage
+from app.shared.domain.contracts import (
+    IClock,
+    IConfigurationProvider,
+    IEmailSender,
+    IFiltroReportesRepository,
+    ImageStorage,
+)
 from app.shared.domain.entities import ClaveParametro, Mensaje, Publicacion
 from app.shared.domain.errors import ErrorValidacion
 from app.shared.notificaciones import avisar_a_admins
-
-from .repository import MongoFiltroRepository
 
 log = logging.getLogger("la_banca.cu28")
 
@@ -34,7 +38,7 @@ def verificar(*textos: str | None, campo: str | None = None) -> Veredicto:
 
 
 class FiltroAutomatico:
-    def __init__(self, reportes: MongoFiltroRepository, config: IConfigurationProvider, clock: IClock,
+    def __init__(self, reportes: IFiltroReportesRepository, config: IConfigurationProvider, clock: IClock,
                  correo: IEmailSender | None = None, imagenes: ImageStorage | None = None) -> None:
         self._reportes = reportes
         self._config = config

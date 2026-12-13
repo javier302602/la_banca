@@ -7,6 +7,24 @@ El formato sigue [Keep a Changelog 1.1.0](https://keepachangelog.com/es-ES/1.1.0
 
 ## [Unreleased]
 
+## [2.7.0] - 2026-12-13
+
+Cierre técnico y documental de la Unidad IV (S25–S30): configuración fail-fast, contratos segregados, RFC 9457, idempotencia HTTP, 19 validadores `$jsonSchema`, contenedor de dependencias y CI.
+
+### Added
+
+- Validación *fail-fast* de selectores técnicos (`ENTORNO`, `IMAGE_STORAGE`, `EMAIL_SENDER`, `SMTP_TLS`, `NIVEL_LOG`) en todos los ambientes mediante `verificar_entorno()` y fábricas explícitas `crear_image_storage()` / `crear_email_sender()`, bloqueando además `NIVEL_LOG=debug` en producción (`S25`).
+- `app/shared/contenedor.py` (`ContenedorDependencias`, `crear_contenedor`, `obtener_contenedor`, `reiniciar_contenedor`) gestionado en `app.state.contenedor` en lugar de variables globales mutables esparcidas (`S28`).
+- Contratos `@runtime_checkable` `Protocol` segregados en `app/shared/domain/contracts.py` (`ISesionRepository`, `IIntentoAccesoRepository`, `ICredencialesCuentaRepository`, `IPerfilPublicoRepository`, `IEdicionPublicacionRepository`, `IBloqueoRepository`, `IMediosBloqueadosRepository`, `IDuplicadosPublicacionRepository`, `IIntentosCambioRepository`, `IFiltroReportesRepository`, `IFiltroModeracion`, `IIdempotenciaStore`).
+- Soporte de cabecera `Idempotency-Key` en `POST /api/publicaciones` (`MongoIdempotenciaStore` con TTL de 24 h en `rate_limits`, HTTP `200` + `Idempotent-Replayed: true` en reintento idéntico, `409 idempotencia_conflicto` si cambia el payload) y soporte negociado de RFC 9457 (`Accept: application/problem+json` vía `app/shared/web/problem_details.py`) más manejo seguro `503` ante `PyMongoError` (`S26`).
+- Validadores `$jsonSchema` en las 9 colecciones restantes en `app/shared/db/mongo.py` (`sessions`, `system_parameters`, `reactions`, `live_locations`, `videocall_queue`, `videocall_signals`, `videocall_rooms`, `videocall_reports`, `counters`), completando 19 de 19 colecciones (`S12`).
+- Guardas AST de pureza de capas y cobertura de esquemas en `tests/shared/test_arquitectura.py`, suite de pruebas `tests/shared/test_unidad4_s25_s30.py`, trazabilidad `tests/shared/test_unidad4_trazabilidad.py`, entregables `docs/unidad4/sesion_25`..`sesion_30` y workflow `.github/workflows/ci.yml` (`S29`–`S30`).
+
+### Changed
+
+- Refactorización cohesiva de `crear_indices()` en `app/shared/db/mongo.py` dividiéndola en `_asegurar_colecciones`, `_indices_acceso`, `_indices_publicaciones_y_chat` y `_indices_tiempo_real_y_moderacion` (`S27`).
+- Tipado explícito hacia contratos `Protocol` en los handlers de `cu05`, `cu28`, `cu29`, `cu30` y `cu31`, eliminando la importación de repositorio desde `cu28_filtro_automatico/handler.py`.
+
 ## [2.6.0] - 2026-12-10
 
 Cambio de contraseña en el perfil, /perfil en dos columnas en escritorio y RN-47 sin excepciones.
