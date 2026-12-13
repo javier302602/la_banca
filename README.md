@@ -45,7 +45,7 @@ uvicorn app.main:app --reload --env-file .env       # http://localhost:8000
 **Pruebas:** `pytest` (unitarias, sin base) · `pytest -m e2e` (MongoDB real) ·
 `pytest -m e2e tests/e2e/navegador --timeout=120` (Chromium, Firefox y WebKit; antes:
 `python -m playwright install chromium firefox webkit`). Más detalles en [docs/OPERACION.md](docs/OPERACION.md).
-La integración continua se ejecuta en [.github/workflows/ci.yml](.github/workflows/ci.yml) y el paquete de arquitectura y calidad de la Unidad IV (S25–S30) vive en [docs/unidad4/README.md](docs/unidad4/README.md).
+La integración continua se ejecuta en [.github/workflows/ci.yml](.github/workflows/ci.yml), el paquete de arquitectura y calidad de la Unidad IV (S25–S30) vive en [docs/unidad4/README.md](docs/unidad4/README.md) y el documento de diseño detallado final integrado (Entregable 4) está disponible en [ENTREGABLE4 (PDF)](docs/entregables/ENTREGABLE4_LaBanca_JavierOrneta_CastillejoSalazar_ChecyaRosas_EstradaIrazabal_MamaniSalas.pdf) y [ENTREGABLE4 (DOCX)](docs/entregables/ENTREGABLE4_LaBanca_JavierOrneta_CastillejoSalazar_ChecyaRosas_EstradaIrazabal_MamaniSalas.docx).
 
 ## Variables del `.env`
 
@@ -53,7 +53,7 @@ Todas están explicadas en [.env.example](.env.example). Nada sensible va en el 
 
 | Grupo | Variables | Para qué |
 | --- | --- | --- |
-| Entorno | `ENTORNO`, `APP_BASE_URL`, `COOKIE_SECURE`, `COMPOSE_PROFILES`, `SITIO`, `PUERTO_HTTP(S)` | desarrollo/producción, dirección pública, HTTPS |
+| Entorno | `ENTORNO`, `NIVEL_LOG`, `APP_BASE_URL`, `COOKIE_SECURE`, `COMPOSE_PROFILES`, `SITIO`, `PUERTO_HTTP(S)` | desarrollo/producción, nivel de registro, dirección pública, HTTPS |
 | Base de datos | `MONGO_URI`, `MONGO_DB` | MongoDB (replica set) |
 | Archivos | `IMAGE_STORAGE`, `STORAGE_BUCKET`, `STORAGE_ACCESS_KEY`, `STORAGE_SECRET_KEY`, `STORAGE_ENDPOINT` | imágenes, video, audios y documentos en MinIO/S3 |
 | Correo | `EMAIL_SENDER`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_TLS`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` | código de activación, recuperación y avisos de moderación |
