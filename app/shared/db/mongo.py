@@ -240,7 +240,7 @@ VALIDADORES_V24 = {
 VALIDADORES_V27 = {
     "sessions": _esquema(
         ["userId", "tokenHash", "startedAt", "lastInteractionAt", "expiresAt", "status"],
-        {"userId": _ID, "tokenHash": {"bsonType": "string", "minLength": 32},
+        {"userId": _ID, "tokenHash": {"bsonType": "string", "minLength": 1},
          "startedAt": _FECHA, "lastInteractionAt": _FECHA, "expiresAt": _FECHA,
          "closedAt": _FECHA_O_NULO, "status": {"enum": ["ACTIVE", "CLOSED", "EXPIRED"]}}),
     "system_parameters": _esquema(

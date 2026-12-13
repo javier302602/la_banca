@@ -2,7 +2,7 @@
 
 Universidad Nacional Agraria de la Selva · Facultad de Ingeniería en Informática y Sistemas
 
-Línea base: SRS v1.9 (28/10/2026) · Sistema actual: v2.6.0 · Diciembre de 2026
+Línea base: SRS v1.9 (28/10/2026) · Sistema actual: v2.7.0 · Diciembre de 2026
 
 ## 1. Control de versiones del documento
 
@@ -15,6 +15,7 @@ Línea base: SRS v1.9 (28/10/2026) · Sistema actual: v2.6.0 · Diciembre de 202
 | 1.2 | 10/12/2026 | SC-23 a SC-25 (software v2.4.1 y v2.5.0) y especificación de requisitos v2.0 con su Anexo E (sección 6). | Equipo La Banca |
 | 1.3 | 10/12/2026 | SC-26 a SC-28 (software v2.6.0): cambio de contraseña en el perfil, perfil en dos columnas y RN-47 sin excepciones. | Equipo La Banca |
 | 1.4 | 10/12/2026 | Especificación de requisitos v2.1 (sección 6). | Equipo La Banca |
+| 1.5 | 13/12/2026 | SC-29 (software v2.7.0, Unidad IV S25–S30): configuración fail-fast, contratos ISP/RFC 9457, idempotencia HTTP, 19 validadores $jsonSchema, contenedor de dependencias, CI y ADR-025 a ADR-030. | Equipo La Banca |
 
 ## 2. Línea base
 
@@ -73,6 +74,7 @@ Cada cambio se registró así: solicitud, análisis de los requisitos v1.9 que t
 | SC-26 | 10/12/2026 | Equipo | Cambiar la contraseña desde el perfil (CU-31): contraseña actual, nueva y confirmación (RN-30); cierra las demás sesiones, avisa por correo y bloquea 15 min tras 5 contraseñas actuales incorrectas. | LIM-10 y sección 2.2 (V2: cambiar contraseña desde la sesión); RN-30 se mantiene | m01 cu31 y regla «contrasena» en aspectos.py; test_handler de cu31 y test_perfil_v26. | Implementado | Equipo Grupo 6, pendiente | v2.6.0 |
 | SC-27 | 10/12/2026 | Equipo | /perfil en dos columnas desde 1024 px: tarjeta fija con avatar, @nickname y menú de secciones; ancho máximo de 1100 px y campos en dos columnas. | RNF-USA-02, RNF-USA-04 | editar_nickname.html, perfiles.js y app.css; test_perfil_v26, axe y legibilidad por sección; capturas 15, 20 y 21. | Implementado | Equipo Grupo 6, pendiente | v2.6.0 |
 | SC-28 | 10/12/2026 | Equipo | «Olvidé mi contraseña» responde siempre el mismo mensaje, aunque el correo no salga; el error va solo al log. | RN-47 (se cumple sin excepciones; RF-AUT-51 queda solo para el registro) | cu18 handler; test_recuperacion_responde_igual_si_el_correo_no_sale. | Implementado | Equipo Grupo 6, pendiente | v2.6.0 |
+| SC-29 | 13/12/2026 | Sesiones de clase S25–S30 (Unidad IV) | Configuración fail-fast en todos los ambientes, ContenedorDependencias en app.state, contratos ISP Protocol, idempotencia HTTP, RFC 9457 negociado, 19 validadores $jsonSchema, guardas AST, entregables ADR-025 a 030 y CI. | RNF-MAN-01, RNF-SEG-03, RNF-FIA-03 | provider.py, contenedor.py, contracts.py, problem_details.py, mongo.py, ci.yml y docs/unidad4/ | Implementado según ADR-025 a ADR-030 | Docente (guías S25–S30) y revisión por pares, 13/12/2026 | v2.7.0 · 8ad6087 |
 
 *Nota. Fechas y commits tomados de git log. El detalle de SC-01 a SC-05 está en docs/cambios_v2.md; el de SC-13 a SC-18, en los ADR de docs/unidad3; el de SC-19 a SC-22, en ADR-024 y en docs/cambios_v2.md §6; el de SC-24 y SC-25, en despliegue/PRODUCCION.md. «Aprobado por»: sin acta de aprobación del equipo, la fecha queda «pendiente»; para las sesiones se usa la fecha del entregable de la sesión (revisión por pares de S17 a S20, ADR-021 y ADR-023).*
 
@@ -108,7 +110,8 @@ Cifras tomadas del Anexo E de la especificación v2.0 (docs/La_Banca_Especificac
 | v2.4.0 → v2.4.1 | 10/12/2026 | 4 | 127 | +157 / −14 |
 | v2.4.1 → v2.5.0 | 10/12/2026 | 3 | 24 | +415 / −88 |
 | v2.5.0 → v2.6.0 | 10/12/2026 | 2 | 55 | +730 / −153 |
-| v1.0.0 → v2.6.0 (total de cambios) | — | 47 | 634 | +23430 / −1188 |
+| v2.6.0 → v2.7.0 | 13/12/2026 | 2 | 72 | +2014 / −82 |
+| v1.0.0 → v2.7.0 (total de cambios) | — | 49 | — | — |
 
 *Nota. Calculado con git rev-list --count y git diff --shortstat entre tags.*
 
@@ -127,10 +130,11 @@ Cifras tomadas del Anexo E de la especificación v2.0 (docs/La_Banca_Especificac
 | v2.4.1 | 616 | 345 |
 | v2.5.0 | 623 | 351 |
 | v2.6.0 | 633 | 366 |
+| v2.7.0 | 654 | 366 |
 
 *Nota. pytest --collect-only en cada tag. Los e2e de navegador se cuentan por motor (Chromium, Firefox y WebKit).*
 
-Entre la línea base y la v2.6.0 las pruebas unitarias crecen de 345 a 633 (+83 %) y las e2e de 110 a 366. Cada solicitud de la sección 3 tiene al menos un archivo de prueba propio.
+Entre la línea base y la v2.7.0 las pruebas unitarias crecen de 345 a 654 (+89,6 %) y las e2e de 110 a 366. Cada solicitud de la sección 3 tiene al menos un archivo de prueba propio.
 
 ## 5. Matriz resumen
 
@@ -162,8 +166,9 @@ Entre la línea base y la v2.6.0 las pruebas unitarias crecen de 345 a 633 (+83 
 | SC-26 Cambiar contraseña | LIM-10, sección 2.2 | v2.6.0 | cu31 test_handler.py, test_perfil_v26.py |
 | SC-27 Perfil en dos columnas | RNF-USA-02, RNF-USA-04 | v2.6.0 | test_perfil_v26.py, test_wcag22.py, test_legibilidad.py |
 | SC-28 RN-47 sin excepciones | RN-47 | v2.6.0 | cu18 test_handler.py |
+| SC-29 Unidad IV (S25–S30) | RNF-MAN-01, RNF-SEG-03, RNF-FIA-03 | v2.7.0 | ADR-025 a 030, test_arquitectura.py, test_unidad4_s25_s30.py, test_unidad4_trazabilidad.py, ci.yml |
 
-## 6. Especificación de requisitos v2.0
+## 6. Especificación de requisitos v2.0 y v2.1
 
 Los puntos que la versión 1.1 de este documento proponía revisar se aplicaron en docs/La_Banca_Especificacion_de_Requisitos_v2.0.docx (10/12/2026), con la misma estructura de la v1.9: activación por código, moderación con administradores, chat con stickers, audio y documentos, perfiles, videollamada, idioma en-US, alcance 2.2, PA-34 y las secciones nuevas 4.7 PER, 4.8 VID y 4.9 ADM. El Anexo E marca cada requisito como nuevo, modificado o retirado.
 

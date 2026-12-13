@@ -1,6 +1,25 @@
 # Auditoría de cumplimiento — La Banca
 
-**Fecha:** 10 de noviembre de 2026 · **Versión auditada:** 2.0.0 (rama `mejoras-v2`, fusionada en `main`) · **Referencias:** SRS v1.9 (`docs/La_Banca_Especificacion_de_Requisitos_2026_v1_9.docx`), solicitud de cambio a SRS v2.0 (`docs/cambios_v2.md`) y Entregable 2 v2.0 corregido (`docs/Entregable_2_v2_Corregido.docx`).
+**Fecha de actualización:** 13 de diciembre de 2026 · **Versión vigente auditada:** 2.7.0 (`main`) · **Registro histórico base:** 2.0.0 (10/11/2026)
+
+## 0. Actualización de estado a v2.7.0 (13 de diciembre de 2026)
+
+Desde el corte histórico de la `v2.0.0` (secciones 1 en adelante), **La Banca** evolucionó de forma trazable hasta la **`v2.7.0`** con respaldo documental completo en [La_Banca_Especificacion_de_Requisitos_v2.1.docx](La_Banca_Especificacion_de_Requisitos_v2.1.docx), [Gestion_de_Cambios_La_Banca.md](gestion_cambios/Gestion_de_Cambios_La_Banca.md) (versión 1.5, `SC-01` a `SC-29`), [docs/unidad3](unidad3/trazabilidad_implementacion.csv) y [docs/unidad4](unidad4/README.md):
+
+| Dimensión auditada | Estado en `v2.7.0` | Evidencia verificable |
+| --- | --- | --- |
+| **Alcance y requisitos** | `SRS v2.1` (`9` módulos `m01`–`m09`, `31` casos de uso `CU-01`–`CU-31`) | `app/features/`, `docs/La_Banca_Especificacion_de_Requisitos_v2.1.docx` |
+| **Seguridad, privacidad y moderación** | Moderación en 3 capas (`ADR-024`), bloqueo entre usuarios (`CU-30`), cambio de contraseña (`CU-31`), `RN-47` sin excepciones, cabeceras CSP/HSTS, manejo `503` sin trazas y backups cifrados GPG (`backup.yml`) | `app/shared/config/moderacion.py`, `app/shared/web/aspectos.py`, `app/main.py` |
+| **Persistencia e integridad física** | `19/19` colecciones de aplicación con validador `$jsonSchema`, índices ESR/TTL y transacciones ACID `rs0` | `app/shared/db/mongo.py`, `tests/shared/test_arquitectura.py` |
+| **Unidad III (GUI)** | `ADR-017` a `ADR-024`, i18n `es-PE` / `en-US`, búsqueda, migas de pan, perfil en 2 columnas (`>= 1024 px`), legibilidad `>= 13 px` y WCAG 2.2 AA | `tests/web/`, `tests/e2e/navegador/`, `docs/entregables/ENTREGABLE3_*.docx` |
+| **Unidad IV (Aplicación e integración)** | Configuración *fail-fast* (`ADR-025`), contratos RFC 9457 e idempotencia (`ADR-026`), refactorización cohesiva e ISP (`ADR-027`), GoF + `ContenedorDependencias` (`ADR-028`), guardas AST por capas (`ADR-029`), PI4 + CI (`ADR-030`) | `docs/unidad4/`, `tests/shared/test_unidad4_s25_s30.py`, `.github/workflows/ci.yml` |
+| **Batería de pruebas recolectada** | `654` pruebas sin E2E (`650` ejecutadas en verde localmente + `4` omitidas de Docker compose) + `366` pruebas `e2e` (`1020` en total); CI automatizado en GitHub Actions | `pytest`, `.github/workflows/ci.yml` |
+
+> **Nota histórica:** Las secciones 1 y siguientes conservan sin alteraciones el dictamen detallado emitido sobre la línea `v2.0.0` el 10 de noviembre de 2026 como parte de la bitácora histórica del proyecto.
+
+---
+
+**Fecha del corte histórico base:** 10 de noviembre de 2026 · **Versión auditada en el corte base:** 2.0.0 (rama `mejoras-v2`, fusionada en `main`) · **Referencias:** SRS v1.9 (`docs/La_Banca_Especificacion_de_Requisitos_2026_v1_9.docx`), solicitud de cambio a SRS v2.0 (`docs/cambios_v2.md`) y Entregable 2 v2.0 corregido (`docs/Entregable_2_v2_Corregido.docx`).
 
 Cuarta versión. Historial: la auditoría inicial (sobre `1621607`) dio 124/136 RF, 44/50 RN y 15/38 RNF en OK; la segunda, 136/136, 50/50 y 18/38; la tercera (v1.0.0, tag `v1.0.0`), 136/136, 50/50 y 34/38. Esta versión audita la **v2.0.0**: los requisitos del SRS v1.9 (con los que modifica la solicitud de cambio, marcados «v2») y los requisitos nuevos de la v2 (sección 7).
 
