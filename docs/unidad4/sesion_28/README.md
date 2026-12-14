@@ -21,7 +21,7 @@
 ## Artefactos
 
 - [01_comparacion_alternativas.csv](01_comparacion_alternativas.csv)
-- [diagrama_patrones.mmd](diagrama_patrones.mmd)
+- [diagrama_patrones.mmd](diagrama_patrones.mmd) ([imagen PNG](diagrama_patrones.png))
 - [02_pruebas_patrones.csv](02_pruebas_patrones.csv)
 - [trazabilidad.csv](trazabilidad.csv)
 - [revision_por_pares.md](revision_por_pares.md)

@@ -14,8 +14,12 @@ Se aplica el taller S25 sobre la configuración real de **La Banca**:
 
 - [01_inventario_configuracion.csv](01_inventario_configuracion.csv) — Inventario clasificado de variables y datos de La Banca.
 - [02_ambientes.csv](02_ambientes.csv) — Matriz comparativa `DEV` / `TEST` / `PROD`.
-- [03_diagrama_variabilidad.mmd](03_diagrama_variabilidad.mmd) — Flujo de configuración tipada, validación y selección de estrategias.
+- [03_diagrama_variabilidad.mmd](03_diagrama_variabilidad.mmd) ([imagen PNG](03_diagrama_variabilidad.png)) — Flujo de configuración tipada, validación y selección de estrategias.
 - [04_pruebas.csv](04_pruebas.csv) — Casos de prueba `TC-25-01` a `TC-25-06` vinculados a `pytest`.
 - [05_matriz_trazabilidad.csv](05_matriz_trazabilidad.csv) — Matriz requisito–decisión–artefacto–prueba.
 - [06_revision_por_pares.md](06_revision_por_pares.md) — Revisión cruzada con observaciones reproducibles y reflexión individual.
 - [ADR-025.md](ADR-025.md) — Registro de decisión arquitectónica.
+
+## Declaración de uso de IA
+
+En este proyecto las herramientas de asistencia con inteligencia artificial se utilizaron únicamente como apoyo en la redacción y estructuración de archivos `README.md` y documentación técnica en Markdown del repositorio para agilizar el proceso. No se emplearon en la redacción de los documentos formales en formato Word (`.docx`) ni sustituyeron las decisiones de diseño e ingeniería del equipo.

@@ -1,10 +1,10 @@
 flowchart LR
     GUI["Navegador / API Consumer"] -->|"HTTP JSON + Idempotency-Key"| EP["Presentation: cu05/endpoint.py"]
     EP -->|"DTO CrearPublicacionRequest"| HD["Application: CrearPublicacionHandler"]
-    HD -->|"usa contrato"| PR["<<Protocol>> IPublicationRepository"]
-    HD -->|"usa contrato"| ID["<<Protocol>> IIdempotenciaStore"]
-    HD -->|"usa contrato"| FL["<<Protocol>> IFiltroModeracion"]
-    HD -->|"usa contrato"| IM["<<ABC>> ImageStorage"]
+    HD -->|"usa contrato"| PR["«Protocol» IPublicationRepository"]
+    HD -->|"usa contrato"| ID["«Protocol» IIdempotenciaStore"]
+    HD -->|"usa contrato"| FL["«Protocol» IFiltroModeracion"]
+    HD -->|"usa contrato"| IM["«ABC» ImageStorage"]
     MPR["Infraestructura: MongoCrearPublicacionRepository"] -.->|implementa| PR
     MID["Infraestructura: MongoIdempotenciaStore"] -.->|implementa| ID
     MFL["Aplicacion: FiltroAutomatico"] -.->|implementa| FL

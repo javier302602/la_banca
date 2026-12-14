@@ -17,10 +17,11 @@
 ## Artefactos de la sesión
 
 - [contrato_api_openapi.yaml](contrato_api_openapi.yaml)
-- [componentes_s26.mmd](componentes_s26.mmd)
-- [secuencias_s26.mmd](secuencias_s26.mmd)
+- [componentes_s26.mmd](componentes_s26.mmd) ([imagen PNG](componentes_s26.png))
+- [secuencias_s26.mmd](secuencias_s26.mmd) ([imagen PNG](secuencias_s26.png))
 - [matriz_errores.csv](matriz_errores.csv)
 - [matriz_pruebas.csv](matriz_pruebas.csv)
 - [matriz_trazabilidad.csv](matriz_trazabilidad.csv)
+- [lista_verificacion.csv](lista_verificacion.csv)
 - [revision_por_pares.md](revision_por_pares.md)
 - [ADR-026.md](ADR-026.md)

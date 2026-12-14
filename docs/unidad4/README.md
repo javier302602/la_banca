@@ -19,3 +19,7 @@ Paquete completo de artefactos de arquitectura, contratos, mantenibilidad, patro
 ```powershell
 pytest -v tests/shared/test_arquitectura.py tests/shared/test_unidad4_s25_s30.py tests/shared/test_unidad4_trazabilidad.py
 ```
+
+## Declaración de uso de IA
+
+En este proyecto las herramientas de asistencia con inteligencia artificial se utilizaron únicamente como apoyo en la redacción y estructuración de archivos `README.md` y documentación técnica en Markdown del repositorio para agilizar el proceso. No se emplearon en la redacción de los documentos formales en formato Word (`.docx`) ni sustituyeron las decisiones de diseño e ingeniería del equipo.

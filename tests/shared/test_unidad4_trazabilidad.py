@@ -14,6 +14,7 @@ ARCHIVOS_REQUERIDOS = {
     "sesion_25/01_inventario_configuracion.csv",
     "sesion_25/02_ambientes.csv",
     "sesion_25/03_diagrama_variabilidad.mmd",
+    "sesion_25/03_diagrama_variabilidad.png",
     "sesion_25/04_pruebas.csv",
     "sesion_25/05_matriz_trazabilidad.csv",
     "sesion_25/06_revision_por_pares.md",
@@ -21,15 +22,19 @@ ARCHIVOS_REQUERIDOS = {
     "sesion_26/README.md",
     "sesion_26/contrato_api_openapi.yaml",
     "sesion_26/componentes_s26.mmd",
+    "sesion_26/componentes_s26.png",
     "sesion_26/secuencias_s26.mmd",
+    "sesion_26/secuencias_s26.png",
     "sesion_26/matriz_errores.csv",
     "sesion_26/matriz_pruebas.csv",
     "sesion_26/matriz_trazabilidad.csv",
+    "sesion_26/lista_verificacion.csv",
     "sesion_26/revision_por_pares.md",
     "sesion_26/ADR-026.md",
     "sesion_27/README.md",
     "sesion_27/01_diagnostico_mantenibilidad.csv",
     "sesion_27/diagrama_componentes.mmd",
+    "sesion_27/diagrama_componentes.png",
     "sesion_27/matriz_antes_despues.csv",
     "sesion_27/trazabilidad.csv",
     "sesion_27/revision_por_pares.md",
@@ -37,6 +42,7 @@ ARCHIVOS_REQUERIDOS = {
     "sesion_28/README.md",
     "sesion_28/01_comparacion_alternativas.csv",
     "sesion_28/diagrama_patrones.mmd",
+    "sesion_28/diagrama_patrones.png",
     "sesion_28/02_pruebas_patrones.csv",
     "sesion_28/trazabilidad.csv",
     "sesion_28/revision_por_pares.md",
@@ -44,6 +50,7 @@ ARCHIVOS_REQUERIDOS = {
     "sesion_29/README.md",
     "sesion_29/01_diagnostico_responsabilidades.csv",
     "sesion_29/estructura_paquetes.mmd",
+    "sesion_29/estructura_paquetes.png",
     "sesion_29/02_contratos_y_validacion_3_niveles.csv",
     "sesion_29/03_pruebas_s29.csv",
     "sesion_29/trazabilidad.csv",
@@ -51,6 +58,7 @@ ARCHIVOS_REQUERIDOS = {
     "sesion_29/ADR-029.md",
     "sesion_30/README.md",
     "sesion_30/recorrido_e2e_pi4.mmd",
+    "sesion_30/recorrido_e2e_pi4.png",
     "sesion_30/trazabilidad.csv",
     "sesion_30/pruebas_pi4.csv",
     "sesion_30/checklist.csv",
@@ -78,6 +86,9 @@ def test_archivos_unidad4_existen_y_sin_marcadores():
     incompletos = []
     for archivo in sorted(DIR_U4.rglob("*")):
         if not archivo.is_file():
+            continue
+        if archivo.suffix.lower() == ".png":
+            assert archivo.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"), archivo.name
             continue
         contenido = archivo.read_text(encoding="utf-8")
         for marca in MARCADORES_INCOMPLETOS:

@@ -19,7 +19,7 @@ Durante la auditoría del código `v2.6.0` se identificaron tres focos reales de
 ## Artefactos
 
 - [01_diagnostico_mantenibilidad.csv](01_diagnostico_mantenibilidad.csv)
-- [diagrama_componentes.mmd](diagrama_componentes.mmd)
+- [diagrama_componentes.mmd](diagrama_componentes.mmd) ([imagen PNG](diagrama_componentes.png))
 - [matriz_antes_despues.csv](matriz_antes_despues.csv)
 - [trazabilidad.csv](trazabilidad.csv)
 - [revision_por_pares.md](revision_por_pares.md)

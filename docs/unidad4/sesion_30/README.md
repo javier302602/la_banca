@@ -48,7 +48,7 @@ La integración continua en [.github/workflows/ci.yml](../../../.github/workflow
 
 ## Artefactos
 
-- [recorrido_e2e_pi4.mmd](recorrido_e2e_pi4.mmd)
+- [recorrido_e2e_pi4.mmd](recorrido_e2e_pi4.mmd) ([imagen PNG](recorrido_e2e_pi4.png))
 - [trazabilidad.csv](trazabilidad.csv)
 - [pruebas_pi4.csv](pruebas_pi4.csv)
 - [checklist.csv](checklist.csv)

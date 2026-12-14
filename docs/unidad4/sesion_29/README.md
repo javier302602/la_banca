@@ -29,7 +29,7 @@ En sistemas medianos con 31 casos de uso agrupados por dominio funcional, organi
 ## Artefactos
 
 - [01_diagnostico_responsabilidades.csv](01_diagnostico_responsabilidades.csv)
-- [estructura_paquetes.mmd](estructura_paquetes.mmd)
+- [estructura_paquetes.mmd](estructura_paquetes.mmd) ([imagen PNG](estructura_paquetes.png))
 - [02_contratos_y_validacion_3_niveles.csv](02_contratos_y_validacion_3_niveles.csv)
 - [03_pruebas_s29.csv](03_pruebas_s29.csv)
 - [trazabilidad.csv](trazabilidad.csv)
